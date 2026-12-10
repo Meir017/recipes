@@ -10,6 +10,7 @@ available, with a responsive layout and print-friendly styling.
 
 | Recipe | Page |
 | --- | --- |
+| 3 מאפים מבצק יוגורט / Three yogurt-dough pastries | [View recipe](https://meir017.github.io/recipes/yogurt-dough-three-pastries.html) |
 | עוגיות חמאת בוטנים של עומר נאטורה / Peanut butter cookies | [View recipe](https://meir017.github.io/recipes/gluten-free-peanut-butter-cookies.html) |
 | בראוניז רכים ונימוחים ללא גלוטן / Gluten-free brownies | [View recipe](https://meir017.github.io/recipes/gluten-free-brownies.html) |
 | לחמניות גבינה הכי רכות בעולם / Soft cheese rolls | [View recipe](https://meir017.github.io/recipes/soft-cheese-rolls.html) |
