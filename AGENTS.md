@@ -62,6 +62,9 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   Keep text readable, buttons at least 44px tall, and prevent horizontal overflow.
 - Use logical CSS properties such as `margin-inline` and `padding-inline-start`
   so the layout supports both RTL and LTR.
+- In RTL text, isolate numeric ranges, mixed fractions, and dimensions with
+  `<bdi dir="ltr">` so their visual order stays correct without changing the
+  ingredient text copied to the clipboard.
 - Include a jump-to-recipe link, a print button, and a "Copy ingredients" button
   next to the ingredient list, with labels in the recipe's language.
 - Copy only ingredient group headings and ingredient lines, preserving their
