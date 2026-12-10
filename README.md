@@ -69,6 +69,21 @@ To add a recipe manually:
 4. Check the page on desktop and mobile, then add its link to `index.html` and
    the recipe table above.
 
+## Writing repository tools
+
+Use the [`bun-js` skill](.github/skills/bun-js/SKILL.md) when writing JavaScript
+or TypeScript CLI tools, HTTP clients, or future grocery-store price adapters:
+
+```text
+/bun-js Build a read-only product-search tool for a selected store
+```
+
+The skill covers Bun setup, strict TypeScript, native APIs, dependency locking,
+offline tests, and responsible study of existing store integrations. It links
+to Bun's official documentation and requires checking features against the
+installed version. It is guidance, not an implemented shopping integration.
+Bun is only for authoring tools; browsing recipes still requires no installation.
+
 ## Publishing
 
 GitHub Pages publishes directly from the **root of the `main` branch**. Changes

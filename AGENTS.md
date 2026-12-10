@@ -23,6 +23,15 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   content, then hand it to `create-recipe` for HTML generation and validation.
 - Do not modify existing recipes unless requested.
 
+## Repository tools
+
+- Use the `bun-js` skill for JavaScript/TypeScript tooling, including future
+  grocery-store evaluation adapters. Keep tool packages separate from recipe
+  HTML; Bun and tool dependencies must not become requirements for viewing,
+  printing, or publishing the standalone recipes.
+- Verify upstream licenses and permitted access before reusing store tools.
+  Default to read-only evaluation; live cart changes require explicit approval.
+
 ## Recipe content
 
 - Preserve the source language. Use `lang="he"` and `dir="rtl"` for Hebrew;
