@@ -19,6 +19,8 @@ extract the recipe into a clean page, not a copy of the publisher's website.
 - Add each new recipe to `index.html` and the recipe table in `README.md`.
 - The `.github\skills\create-recipe\SKILL.md` skill describes the URL-to-page
   workflow and reuses these guidelines and the template.
+- For remote video recipes, use `create-recipe-from-video` to extract verified
+  content, then hand it to `create-recipe` for HTML generation and validation.
 - Do not modify existing recipes unless requested.
 
 ## Recipe content

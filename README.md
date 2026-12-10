@@ -36,6 +36,21 @@ embeds available photos, and updates the recipe index and this README. An
 identical reference copy of the template is available in
 [`docs`](docs/recipe-template.html).
 
+For a cooking video URL, use the
+[`create-recipe-from-video` skill](.github/skills/create-recipe-from-video/SKILL.md):
+
+```text
+/create-recipe-from-video https://www.youtube.com/watch?v=VIDEO_ID
+```
+
+It extracts the recipe from the creator's description, linked recipe, captions,
+and any necessary media inspection, then hands verified content to
+`create-recipe` for the same HTML and registration workflow. Extraction may use
+`yt-dlp` (preferred), `youtube-dl`, `ffmpeg`, and `ffprobe`; these are authoring
+tools, not dependencies for viewing the site. Missing or conflicting essential
+details require clarification rather than guesses. Large video downloads or
+embeddings require approval; otherwise the page can link to the source video.
+
 To add a recipe manually:
 
 1. Provide the original recipe URL, or copy `docs\recipe-template.html` to a
