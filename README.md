@@ -29,8 +29,11 @@ With Copilot CLI, use the repository's
 /create-recipe https://example.com/recipe
 ```
 
-The skill extracts the source recipe, builds a standalone page from the template,
-embeds available photos, and updates the recipe index and this README.
+The skill extracts the source recipe, builds a standalone page from its
+[bundled HTML template](.github/skills/create-recipe/assets/recipe-template.html),
+embeds available photos, and updates the recipe index and this README. An
+identical reference copy of the template is available in
+[`docs`](docs/recipe-template.html).
 
 To add a recipe manually:
 

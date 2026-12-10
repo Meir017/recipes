@@ -5,8 +5,10 @@ extract the recipe into a clean page, not a copy of the publisher's website.
 
 ## Files and workflow
 
-- Start from `docs\recipe-template.html`. Use `mushroom-cannelloni.html` as a
-  completed design example.
+- Start from `.github\skills\create-recipe\assets\recipe-template.html`, the
+  canonical template bundled with the recipe skill. Keep
+  `docs\recipe-template.html` as an identical reference copy whenever the
+  template changes. Use `mushroom-cannelloni.html` as a completed design example.
 - Save each finished recipe in the repository root with a descriptive,
   lowercase, hyphen-separated English filename, such as `mushroom-cannelloni.html`.
 - Keep each recipe in one file: inline CSS, minimal inline JavaScript only when
@@ -29,9 +31,17 @@ extract the recipe into a clean page, not a copy of the publisher's website.
 - Preserve quantities, units, ingredient alternatives, temperatures, times, and
   the order of instructions. Lightly rephrase instructions without changing
   their meaning.
-- Include servings, difficulty, dietary labels, and timing only when supported
-  by the source. Omit unknown fields rather than guessing. Do not derive kosher
-  or allergy claims from the ingredients.
+- Include servings, difficulty, dietary labels, and overall recipe timing only
+  when supported by the source. Omit unknown fields rather than guessing. Do not
+  derive kosher or allergy claims from the ingredients.
+- Show a duration in minutes beside every numbered preparation step. Preserve
+  source-provided durations and ranges. When a step has no stated duration, add
+  a reasonable estimate, explicitly labeled as estimated in the recipe's language
+  (for example, `זמן משוער: 5 דקות`). Use ranges when appropriate rather than
+  implying false precision.
+- Step durations should cover the full step, including baking or waiting; make
+  active versus passive time clear when useful. Do not change the source's
+  overall timing to match estimates or sum overlapping steps as sequential time.
 - Do not invent tips, missing steps, conversions, or ingredient package sizes.
   If essential content cannot be retrieved, explain the blocker instead of
   making up a recipe.
@@ -50,8 +60,15 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   Keep text readable, buttons at least 44px tall, and prevent horizontal overflow.
 - Use logical CSS properties such as `margin-inline` and `padding-inline-start`
   so the layout supports both RTL and LTR.
-- Keep the page focused on the recipe. A jump-to-recipe link and a print button
-  are sufficient; avoid unnecessary interactions or decorative sections.
+- Include a jump-to-recipe link, a print button, and a "Copy ingredients" button
+  next to the ingredient list, with labels in the recipe's language.
+- Copy only ingredient group headings and ingredient lines, preserving their
+  order, quantities, units, and alternatives as plain text. Show accessible
+  success feedback only after copying succeeds. If clipboard access is blocked
+  or unavailable (including local-file use), show a selectable ingredient list
+  for manual copying and a clear message; never silently fail.
+- Hide copy controls, feedback, and manual-copy fields when printing. Avoid
+  other unnecessary interactions or decorative sections.
 
 ## Images and videos
 
@@ -91,5 +108,11 @@ extract the recipe into a clean page, not a copy of the publisher's website.
 - Check HTML structure, unique IDs, working jump links, and valid embedded media.
 - Open the result in a browser at desktop and mobile widths. Verify the photo
   loads, text is not clipped, there is no horizontal overflow, and printing works.
+- Verify ingredient copying preserves groups and amounts, excludes controls and
+  preparation steps, and provides a manual-copy fallback when copying fails.
+- Check every numbered step has a readable minutes label on screen and in print,
+  source timings are unchanged, and inferred durations are clearly estimates.
 - Confirm no unfilled placeholders, unnecessary external dependencies, or
   temporary artifacts remain. Preserve unrelated files.
+- Follow `.github\copilot-instructions.md` to persist any durable learnings,
+  commit completed task changes, push, and verify publication when applicable.

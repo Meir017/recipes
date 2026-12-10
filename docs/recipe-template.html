@@ -105,6 +105,24 @@
         scroll-margin-top: 24px;
       }
       .ingredients { padding: 24px; background: #f1f2e9; border: 1px solid #e3e6d7; border-radius: 14px; }
+      .ingredient-copy { margin-bottom: 16px; }
+      .ingredient-copy .button { width: 100%; }
+      .copy-status { margin: 8px 0 0; color: var(--green); font-size: 0.85rem; }
+      .copy-status:empty { display: none; }
+      .copy-fallback { margin-top: 12px; }
+      .copy-fallback label { display: block; margin-bottom: 6px; font-size: 0.85rem; }
+      .copy-fallback textarea {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #859173;
+        border-radius: 8px;
+        background: #fffdf8;
+        color: inherit;
+        font: inherit;
+        font-size: 0.9rem;
+        resize: vertical;
+      }
       h2 { margin: 0 0 16px; color: var(--green); font-size: 1.5rem; }
       h3 { margin: 24px 0 8px; font-size: 0.95rem; }
       .ingredients h3:first-of-type { margin-top: 12px; }
@@ -138,6 +156,17 @@
         font-variant-numeric: tabular-nums;
       }
       ol li:last-child { margin-bottom: 0; padding-bottom: 0; border: 0; }
+      .step-time {
+        display: inline-block;
+        margin-bottom: 8px;
+        padding: 2px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--green);
+        font-size: 0.8rem;
+        font-weight: bold;
+      }
+      .step-description { margin: 0; }
       .media-section { margin: 0 40px 32px; }
       .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
       .gallery img, .gallery svg, video {
@@ -188,7 +217,7 @@
         .hero { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; padding: 0 0 16px; }
         .hero-photo { grid-row: auto; }
         .hero-photo img, .hero-photo > svg { max-height: 150px; border-radius: 8px; }
-        .actions, .media-section, .template-note { display: none; }
+        .actions, .media-section, .template-note, .ingredient-copy { display: none; }
         .details { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 12px 0; }
         .recipe { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; padding: 20px 0; }
         .ingredients { padding: 14px; }
@@ -248,6 +277,14 @@
         <div class="recipe" id="recipe">
           <section class="ingredients" aria-labelledby="ingredients-title">
             <h2 id="ingredients-title">מרכיבים</h2>
+            <div class="ingredient-copy">
+              <button class="button" id="copy-ingredients" type="button">העתקת מרכיבים</button>
+              <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+              <div class="copy-fallback" id="copy-fallback" hidden>
+                <label for="ingredients-text">רשימת מרכיבים להעתקה ידנית</label>
+                <textarea id="ingredients-text" rows="8" dir="auto" readonly></textarea>
+              </div>
+            </div>
             <!-- Repeat ingredient groups as needed; omit h3 for an ungrouped list. -->
             <h3>{{INGREDIENT_GROUP}}</h3>
             <ul>
@@ -262,9 +299,21 @@
           <section aria-labelledby="method-title">
             <h2 id="method-title">אופן ההכנה</h2>
             <ol>
-              <li>{{PREPARATION_STEP}}</li>
-              <li>{{PREPARATION_STEP}}</li>
-              <li>{{PREPARATION_STEP}}</li>
+              <!-- Each step needs minutes. Preserve source durations/ranges without
+                   the estimate label; otherwise provide a clearly labeled estimate.
+                   Include the full step's cooking/waiting time, not just active work. -->
+              <li>
+                <span class="step-time">זמן משוער: {{STEP_MINUTES}} דקות</span>
+                <p class="step-description">{{PREPARATION_STEP}}</p>
+              </li>
+              <li>
+                <span class="step-time">זמן משוער: {{STEP_MINUTES}} דקות</span>
+                <p class="step-description">{{PREPARATION_STEP}}</p>
+              </li>
+              <li>
+                <span class="step-time">זמן משוער: {{STEP_MINUTES}} דקות</span>
+                <p class="step-description">{{PREPARATION_STEP}}</p>
+              </li>
             </ol>
           </section>
         </div>
@@ -330,5 +379,46 @@
         </footer>
       </article>
     </main>
+    <script>
+      const copyButton = document.getElementById("copy-ingredients");
+      const copyStatus = document.getElementById("copy-status");
+      const copyFallback = document.getElementById("copy-fallback");
+      const ingredientsText = document.getElementById("ingredients-text");
+
+      copyButton.addEventListener("click", async () => {
+        const text = Array.from(document.querySelectorAll(".ingredients h3, .ingredients li"))
+          .map(element => element.tagName === "H3"
+            ? `\n${element.textContent.trim()}`
+            : `- ${element.textContent.trim()}`)
+          .join("\n")
+          .trim();
+
+        copyStatus.textContent = "";
+        copyFallback.hidden = true;
+
+        function showManualCopy() {
+          ingredientsText.value = text;
+          copyFallback.hidden = false;
+          copyStatus.textContent = "לא ניתן להעתיק אוטומטית. אפשר להעתיק ידנית מהרשימה שלהלן.";
+          ingredientsText.focus();
+          ingredientsText.select();
+        }
+
+        if (!navigator.clipboard?.writeText) {
+          showManualCopy();
+          return;
+        }
+
+        copyButton.disabled = true;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyStatus.textContent = "המרכיבים הועתקו.";
+        } catch {
+          showManualCopy();
+        } finally {
+          copyButton.disabled = false;
+        }
+      });
+    </script>
   </body>
 </html>
