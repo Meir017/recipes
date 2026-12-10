@@ -121,3 +121,7 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   temporary artifacts remain. Preserve unrelated files.
 - Follow `.github\copilot-instructions.md` to persist any durable learnings,
   commit completed task changes, push, and verify publication when applicable.
+- Verify Pages publication using a successful `pages build and deployment`
+  Actions run for the pushed commit and the affected live URLs. The legacy
+  `pages/builds/latest` API can still report an older commit after deployment;
+  do not rely on that endpoint alone.
