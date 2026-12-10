@@ -10,6 +10,7 @@ available, with a responsive layout and print-friendly styling.
 
 | Recipe | Page |
 | --- | --- |
+| בראוניז רכים ונימוחים ללא גלוטן / Gluten-free brownies | [View recipe](https://meir017.github.io/recipes/gluten-free-brownies.html) |
 | לחמניות גבינה הכי רכות בעולם / Soft cheese rolls | [View recipe](https://meir017.github.io/recipes/soft-cheese-rolls.html) |
 | פיצה מבצק טונה / Tuna crust pizza | [View recipe](https://meir017.github.io/recipes/tuna-crust-pizza.html) |
 | סושי ביתי / Homemade sushi: maki, inside-out and fried rolls | [View recipe](https://meir017.github.io/recipes/homemade-sushi.html) |
