@@ -48,8 +48,12 @@ routing back to it. This skill remains responsible for creating the HTML.
 - Exclude website chrome, ads, comments, and unrelated recommendations.
 - If the page is inaccessible or essential details are missing, try an ordinary
   permitted retrieval alternative. Do not bypass paywalls, login, CAPTCHAs, or
-  other access restrictions. If still blocked, explain what is missing and ask
-  the user to paste the recipe or provide the source content.
+  other access restrictions. An already-public archival snapshot of the same
+  recipe URL can supply evidence; cross-check available current source content
+  and link both the original and the dated snapshot in the finished page. Search
+  snippets alone are insufficient when essential steps or amounts remain missing.
+  If still blocked, explain what is missing and ask the user to paste the recipe
+  or provide the source content.
 
 ## 3. Prepare the media
 
