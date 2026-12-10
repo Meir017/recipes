@@ -10,6 +10,7 @@ available, with a responsive layout and print-friendly styling.
 
 | Recipe | Page |
 | --- | --- |
+| אורז עם פטריות וערמונים בתנור / Baked rice with mushrooms and chestnuts | [View recipe](https://meir017.github.io/recipes/baked-rice-mushrooms-chestnuts.html) |
 | קנלוני פטריות / Mushroom cannelloni | [View recipe](https://meir017.github.io/recipes/mushroom-cannelloni.html) |
 
 ## Local use

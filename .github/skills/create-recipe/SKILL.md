@@ -47,6 +47,8 @@ none is available or the intended source is ambiguous.
   error response, and record its format, dimensions, and available credits.
 - Embed it as a correctly typed base64 data URL. Use meaningful alt text in the
   recipe's language. Do not crop away important recipe details or stretch it.
+- Keep each photo's intrinsic aspect ratio in the hero and gallery; do not reuse
+  placeholder proportions that crop a differently shaped source image.
 - Include extra gallery photos only when they help explain the recipe.
 - Follow `AGENTS.md` for optional video, posters, captions, and size limits.
   Never invent media or generate images unless the user explicitly requests it.
