@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{RECIPE_DESCRIPTION}}">
+    <title>{{RECIPE_TITLE}}</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Arial, "Noto Sans Hebrew", sans-serif;
+        color: #322e29;
+        background: #f4f0e9;
+        line-height: 1.8;
+        --muted: #71695f;
+        --green: #4a5940;
+        --accent: #91472e;
+        --line: #e4ddd1;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 48px 24px;
+        background: radial-gradient(ellipse at 90% 0%, #e8eada 0, transparent 50%);
+      }
+      main {
+        max-width: 1100px;
+        margin-inline: auto;
+        overflow: hidden;
+        background: #fffdf8;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: 0 20px 70px #44341d0d;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+        gap: 40px;
+        padding: 40px;
+      }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 20px;
+        color: var(--green);
+        font-size: 0.85rem;
+        font-weight: bold;
+      }
+      .eyebrow::before { content: ""; width: 28px; height: 2px; background: currentColor; }
+      h1 { margin: 0 0 16px; font-size: clamp(2.6rem, 5.5vw, 4.1rem); line-height: 1.12; letter-spacing: -0.06em; overflow-wrap: anywhere; }
+      .description { margin: 0; color: var(--muted); font-size: 1.1rem; }
+      .byline { margin: 18px 0 0; color: var(--muted); font-size: 0.85rem; }
+      figure { min-width: 0; margin: 0; }
+      .hero-photo img, .hero-photo > svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 80px 16px 16px 16px;
+        background: #e5dfd3;
+      }
+      figcaption { margin-top: 8px; color: var(--muted); font-size: 0.75rem; }
+      .hero-photo figcaption { text-align: end; }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 9px 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--green);
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: bold;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .button.primary { background: var(--green); color: white; border-color: var(--green); }
+      .button:hover { background: #eeeee4; }
+      .button.primary:hover { background: #35432d; }
+      .details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 16px;
+        margin: 0 40px;
+        padding: 24px 0;
+        border-block: 1px solid var(--line);
+      }
+      .details div { display: grid; gap: 2px; text-align: center; }
+      dt { color: var(--muted); font-size: 0.8rem; }
+      dd { margin: 0; font-size: 1.1rem; font-weight: bold; }
+      .recipe {
+        display: grid;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+        align-items: start;
+        gap: 44px;
+        padding: 40px;
+        scroll-margin-top: 24px;
+      }
+      .ingredients { padding: 24px; background: #f1f2e9; border: 1px solid #e3e6d7; border-radius: 14px; }
+      h2 { margin: 0 0 16px; color: var(--green); font-size: 1.5rem; }
+      h3 { margin: 24px 0 8px; font-size: 0.95rem; }
+      .ingredients h3:first-of-type { margin-top: 12px; }
+      ul { margin: 0; padding-inline-start: 19px; }
+      ul li { margin-block: 9px; padding-inline-start: 3px; font-size: 0.95rem; }
+      ul li::marker { color: #859173; }
+      ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+      ol li {
+        position: relative;
+        counter-increment: step;
+        min-height: 36px;
+        margin-bottom: 20px;
+        padding-inline-start: 52px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      ol li::before {
+        content: counter(step, decimal-leading-zero);
+        position: absolute;
+        inset-inline-start: 0;
+        top: 2px;
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #f4e8df;
+        color: var(--accent);
+        font-size: 0.85rem;
+        font-weight: bold;
+        font-variant-numeric: tabular-nums;
+      }
+      ol li:last-child { margin-bottom: 0; padding-bottom: 0; border: 0; }
+      .media-section { margin: 0 40px 32px; }
+      .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+      .gallery img, .gallery svg, video {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 14px;
+        background: #ece9df;
+      }
+      .gallery img, .gallery svg { aspect-ratio: 4 / 3; object-fit: cover; }
+      .video-placeholder {
+        display: grid;
+        place-items: center;
+        gap: 12px;
+        aspect-ratio: 16 / 9;
+        padding: 24px;
+        border: 1px dashed #9b927f;
+        border-radius: 14px;
+        background: #f1f2e9;
+        color: var(--green);
+        text-align: center;
+      }
+      .video-placeholder svg { width: 48px; height: 48px; }
+      .template-note { color: var(--muted); font-size: 0.85rem; }
+      footer { margin: 0 40px; padding: 20px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; }
+      a { color: var(--green); text-underline-offset: 3px; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+      @media (max-width: 760px) {
+        body { padding: 16px; }
+        main { border-radius: 18px; }
+        .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px; }
+        .hero-photo { grid-row: 1; }
+        .hero-photo img, .hero-photo > svg { border-start-start-radius: 52px; }
+        .eyebrow { margin-bottom: 12px; }
+        .details { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: 24px; gap: 20px 12px; }
+        .recipe { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 28px 24px; }
+        .media-section { margin-inline: 24px; }
+        .gallery { grid-template-columns: minmax(0, 1fr); }
+        footer { margin-inline: 24px; }
+      }
+
+      @media print {
+        @page { margin: 12mm; }
+        :root { background: white; color: black; }
+        body { padding: 0; background: white; font-size: 11pt; }
+        main { max-width: none; overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
+        .hero { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; padding: 0 0 16px; }
+        .hero-photo { grid-row: auto; }
+        .hero-photo img, .hero-photo > svg { max-height: 150px; border-radius: 8px; }
+        .actions, .media-section, .template-note { display: none; }
+        .details { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 12px 0; }
+        .recipe { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; padding: 20px 0; }
+        .ingredients { padding: 14px; }
+        h1 { font-size: 28pt; }
+        h2 { font-size: 16pt; }
+        h2, h3 { break-after: avoid; }
+        ul li { margin-block: 5px; font-size: 10pt; }
+        ol li { margin-bottom: 12px; padding-inline-start: 38px; padding-bottom: 12px; }
+        ol li::before { width: 26px; height: 26px; font-size: 10pt; }
+        li, header, .details, footer { break-inside: avoid; }
+        footer { margin: 0; padding: 12px 0 0; }
+        a { color: inherit; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Replace placeholders, remove unsupported facts and unused optional sections. -->
+    <main>
+      <article aria-labelledby="recipe-title">
+        <header>
+          <div class="hero">
+            <div>
+              <p class="eyebrow">{{RECIPE_CATEGORY}}</p>
+              <h1 id="recipe-title">{{RECIPE_TITLE}}</h1>
+              <p class="description">{{RECIPE_DESCRIPTION}}</p>
+              <p class="byline">{{AUTHOR}} · {{PUBLISHER}}</p>
+              <div class="actions">
+                <a class="button primary" href="#recipe">למתכון</a>
+                <button class="button" type="button" onclick="window.print()">הדפסה</button>
+              </div>
+            </div>
+            <figure class="hero-photo">
+              <!-- Replace this SVG with the image below, or remove the figure if no photo is available.
+              <img src="data:image/jpeg;base64,{{HERO_IMAGE_BASE64}}" width="{{IMAGE_WIDTH}}" height="{{IMAGE_HEIGHT}}" alt="{{HERO_IMAGE_ALT}}" fetchpriority="high">
+              -->
+              <svg viewBox="0 0 480 360" role="img" aria-labelledby="hero-placeholder-title">
+                <title id="hero-placeholder-title">מקום לתמונת המנה</title>
+                <rect width="480" height="360" fill="#e8e9dc"></rect>
+                <circle cx="240" cy="170" r="115" fill="#fffdf8"></circle>
+                <circle cx="240" cy="170" r="88" fill="none" stroke="#d4d8c6" stroke-width="2"></circle>
+                <path d="M206 187q34-70 68-34-12 58-68 34Z" fill="#9ba98b"></path>
+                <path d="m215 181 49-26" fill="none" stroke="#4a5940" stroke-width="3" stroke-linecap="round"></path>
+                <text x="240" y="321" text-anchor="middle" fill="#4a5940" font-family="Arial, sans-serif" font-size="18">תמונת המנה</text>
+              </svg>
+              <figcaption>{{PHOTO_CREDIT}}</figcaption>
+            </figure>
+          </div>
+          <!-- Omit any fact the source does not provide; add servings only when known. -->
+          <dl class="details">
+            <div><dt>זמן עבודה</dt><dd>{{PREP_TIME}}</dd></div>
+            <div><dt>זמן כולל</dt><dd>{{TOTAL_TIME}}</dd></div>
+            <div><dt>רמת קושי</dt><dd>{{DIFFICULTY}}</dd></div>
+            <div><dt>מנות</dt><dd>{{SERVINGS}}</dd></div>
+          </dl>
+        </header>
+
+        <div class="recipe" id="recipe">
+          <section class="ingredients" aria-labelledby="ingredients-title">
+            <h2 id="ingredients-title">מרכיבים</h2>
+            <!-- Repeat ingredient groups as needed; omit h3 for an ungrouped list. -->
+            <h3>{{INGREDIENT_GROUP}}</h3>
+            <ul>
+              <li>{{QUANTITY_UNIT_AND_INGREDIENT}}</li>
+              <li>{{QUANTITY_UNIT_AND_INGREDIENT}}</li>
+            </ul>
+            <h3>{{SECOND_INGREDIENT_GROUP}}</h3>
+            <ul>
+              <li>{{QUANTITY_UNIT_AND_INGREDIENT}}</li>
+            </ul>
+          </section>
+          <section aria-labelledby="method-title">
+            <h2 id="method-title">אופן ההכנה</h2>
+            <ol>
+              <li>{{PREPARATION_STEP}}</li>
+              <li>{{PREPARATION_STEP}}</li>
+              <li>{{PREPARATION_STEP}}</li>
+            </ol>
+          </section>
+        </div>
+
+        <!-- Optional gallery: use only for additional relevant source photos. -->
+        <section class="media-section" aria-labelledby="gallery-title">
+          <h2 id="gallery-title">תמונות מההכנה</h2>
+          <div class="gallery">
+            <figure>
+              <!-- Replace the SVG with:
+              <img src="data:image/jpeg;base64,{{STEP_IMAGE_BASE64}}" width="{{IMAGE_WIDTH}}" height="{{IMAGE_HEIGHT}}" alt="{{STEP_IMAGE_ALT}}" loading="lazy">
+              -->
+              <svg viewBox="0 0 480 360" role="img" aria-labelledby="step-placeholder-title">
+                <title id="step-placeholder-title">מקום לתמונה של שלב ההכנה</title>
+                <rect width="480" height="360" fill="#e8e9dc"></rect>
+                <rect x="150" y="105" width="180" height="135" rx="14" fill="none" stroke="#859173" stroke-width="4"></rect>
+                <circle cx="202" cy="146" r="15" fill="#859173"></circle>
+                <path d="m163 224 54-52 35 33 33-43 32 62" fill="none" stroke="#859173" stroke-width="4" stroke-linejoin="round"></path>
+              </svg>
+              <figcaption>{{STEP_PHOTO_CAPTION_AND_CREDIT}}</figcaption>
+            </figure>
+            <figure>
+              <svg viewBox="0 0 480 360" role="img" aria-labelledby="detail-placeholder-title">
+                <title id="detail-placeholder-title">מקום לתמונה נוספת של המתכון</title>
+                <rect width="480" height="360" fill="#eee5dc"></rect>
+                <circle cx="240" cy="180" r="82" fill="none" stroke="#a47c60" stroke-width="4"></circle>
+                <path d="M210 180h60m-30-30v60" fill="none" stroke="#a47c60" stroke-width="4" stroke-linecap="round"></path>
+              </svg>
+              <figcaption>{{ADDITIONAL_PHOTO_CAPTION_AND_CREDIT}}</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- Optional video: replace the static placeholder with a real video or a source-video link.
+        <section class="media-section" aria-labelledby="video-title">
+          <h2 id="video-title">סרטון הכנה</h2>
+          <video controls preload="none" playsinline poster="data:image/jpeg;base64,{{VIDEO_POSTER_BASE64}}" aria-label="{{VIDEO_DESCRIPTION}}">
+            <source src="data:video/mp4;base64,{{VIDEO_BASE64}}" type="video/mp4">
+            <track kind="captions" src="data:text/vtt;base64,{{CAPTIONS_BASE64}}" srclang="he" label="עברית" default>
+            הדפדפן אינו תומך בניגון וידאו.
+          </video>
+          <p class="byline">{{VIDEO_CREDIT}}</p>
+        </section>
+        Omit the track when source captions are unavailable. For a non-embedded video, use:
+        <a href="{{SOURCE_VIDEO_URL}}">לסרטון ההכנה באתר המקור (נדרש חיבור לאינטרנט)</a>
+        -->
+        <section class="media-section" aria-labelledby="video-placeholder-title">
+          <h2 id="video-placeholder-title">סרטון הכנה</h2>
+          <div class="video-placeholder">
+            <div>
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="5" y="10" width="38" height="28" rx="5"></rect>
+                <path d="m20 17 11 7-11 7Z"></path>
+              </svg>
+              <p>מקום לסרטון הכנה</p>
+            </div>
+          </div>
+          <p class="template-note">תבנית בלבד: יש להחליף במדיה אמיתית או להסיר את האזור.</p>
+        </section>
+
+        <footer>
+          מקור המתכון: <a href="{{SOURCE_URL}}">{{RECIPE_TITLE}} — {{AUTHOR}}, {{PUBLISHER}}</a>.
+        </footer>
+      </article>
+    </main>
+  </body>
+</html>
