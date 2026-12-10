@@ -31,6 +31,10 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   printing, or publishing the standalone recipes.
 - Verify upstream licenses and permitted access before reusing store tools.
   Default to read-only evaluation; live cart changes require explicit approval.
+- Shopping tools live in `tools\shopping`; use its shared `StoreAdapter`,
+  bounded HTTP client and per-store result/error contract. Keep offline adapter
+  tests and source/license evidence with each integration. Run its test,
+  typecheck and format-check scripts without rewriting recipe HTML.
 
 ## Recipe content
 

@@ -72,7 +72,7 @@ To add a recipe manually:
 ## Writing repository tools
 
 Use the [`bun-js` skill](.github/skills/bun-js/SKILL.md) when writing JavaScript
-or TypeScript CLI tools, HTTP clients, or future grocery-store price adapters:
+or TypeScript CLI tools, HTTP clients, or grocery-store price adapters:
 
 ```text
 /bun-js Build a read-only product-search tool for a selected store
@@ -81,8 +81,14 @@ or TypeScript CLI tools, HTTP clients, or future grocery-store price adapters:
 The skill covers Bun setup, strict TypeScript, native APIs, dependency locking,
 offline tests, and responsible study of existing store integrations. It links
 to Bun's official documentation and requires checking features against the
-installed version. It is guidance, not an implemented shopping integration.
+installed version. The skill provides authoring guidance for tools such as the
+shopping package below.
 Bun is only for authoring tools; browsing recipes still requires no installation.
+
+The [shopping tools](tools/shopping/README.md) now provide a shared store adapter
+interface and read-only multi-store product-search CLI. Store configuration,
+source provenance and limitations are documented with the package; no cart
+changes or checkout are automated.
 
 ## Publishing
 
