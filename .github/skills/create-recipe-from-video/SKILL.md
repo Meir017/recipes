@@ -58,6 +58,9 @@ registration, validation, and publication. Do not maintain another HTML template
   Use `--write-auto-subs` instead of `--write-subs` only when selecting an
   available automatic track. Inspect the resulting files and retain cue
   timestamps while removing repeated rolling-caption text.
+- Compare caption coverage with the video duration. A creator-provided track
+  may stop early; inspect an available source-language automatic track for the
+  uncovered portion rather than assuming the manual track covers the recipe.
 - Preserve the original language, ingredient groupings, quantities, units,
   alternatives, temperatures, timings, and sequence. Caption timestamps and
   video runtime are evidence locations, not cooking durations.

@@ -10,6 +10,7 @@ available, with a responsive layout and print-friendly styling.
 
 | Recipe | Page |
 | --- | --- |
+| סושי ביתי / Homemade sushi: maki, inside-out and fried rolls | [View recipe](https://meir017.github.io/recipes/homemade-sushi.html) |
 | בלונדיז חמאה חומה ושוקולד צ'יפס / Brown butter chocolate chip blondies | [View recipe](https://meir017.github.io/recipes/brown-butter-chocolate-chip-blondies.html) |
 | אורז עם פטריות וערמונים בתנור / Baked rice with mushrooms and chestnuts | [View recipe](https://meir017.github.io/recipes/baked-rice-mushrooms-chestnuts.html) |
 | קנלוני פטריות / Mushroom cannelloni | [View recipe](https://meir017.github.io/recipes/mushroom-cannelloni.html) |
