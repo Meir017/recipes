@@ -11,7 +11,7 @@ function fail(path: string, message: string): never {
 function isObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
-function object(
+export function object(
   value: unknown,
   path: string,
   keys?: readonly string[],
@@ -23,7 +23,7 @@ function object(
     }
   return value;
 }
-function string(value: unknown, path: string): string {
+export function string(value: unknown, path: string): string {
   if (typeof value !== "string" || !value.trim() || value.includes("{{"))
     fail(path, "expected nonempty text without template placeholders");
   return value;
@@ -38,7 +38,7 @@ function number(value: unknown, path: string, integer = false): number {
     fail(path, "expected a positive number");
   return value;
 }
-function array<T>(
+export function array<T>(
   value: unknown,
   path: string,
   read: (value: unknown, path: string) => T,
@@ -53,7 +53,7 @@ function optional<T>(
 ): T | undefined {
   return value === undefined || value === null ? undefined : read(value, path);
 }
-function choice<T extends string>(
+export function choice<T extends string>(
   value: unknown,
   path: string,
   choices: readonly T[],
@@ -61,7 +61,7 @@ function choice<T extends string>(
   const found = choices.find((item) => item === value);
   return found ?? fail(path, `expected ${choices.join(" or ")}`);
 }
-function id(value: unknown, path: string): string {
+export function id(value: unknown, path: string): string {
   const result = string(value, path);
   if (
     !/^[a-z][a-z0-9-]*$/.test(result) ||
@@ -70,7 +70,7 @@ function id(value: unknown, path: string): string {
     fail(path, "expected a lowercase hyphen-separated identifier");
   return result;
 }
-function url(value: unknown, path: string): string {
+export function url(value: unknown, path: string): string {
   const text = string(value, path);
   let parsed: URL;
   try {
@@ -520,13 +520,18 @@ export function parseRecipe(value: unknown): RecipeData {
   return data;
 }
 
-export function recipeDataScript(html: string) {
+export function recipeDataScript(
+  html: string,
+  scriptId: "recipe-data" | "index-data" = "recipe-data",
+) {
   const matches = [
     ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi),
   ].flatMap((match) => {
     const attributes = match[1] ?? "";
     if (
-      !/(?:^|\s)id\s*=\s*(["'])recipe-data\1(?:\s|$)/i.test(attributes) ||
+      attributes
+        .match(/(?:^|\s)id\s*=\s*(["'])(.*?)\1(?:\s|$)/i)?.[2]
+        ?.toLowerCase() !== scriptId ||
       !/(?:^|\s)type\s*=\s*(["'])application\/json\1(?:\s|$)/i.test(attributes)
     )
       return [];
@@ -534,7 +539,7 @@ export function recipeDataScript(html: string) {
   });
   const result = matches[0];
   if (matches.length !== 1 || !result)
-    fail("recipe-data", "expected exactly one application/json script");
+    fail(scriptId, "expected exactly one application/json script");
   return result;
 }
 

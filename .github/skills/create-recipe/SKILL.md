@@ -190,6 +190,9 @@ routing back to it. This skill remains responsible for creating the HTML.
 - Add the recipe to the landing page in `index.html` and the recipe table in
   `README.md`. Preserve existing recipes and links. Use a relative local link in
   the index and the repository's existing GitHub Pages URL pattern in the README.
+- Register the recipe in the index's `index-data` JSON with its stable file slug,
+  localized card text and ingredient search keywords. Run the same renderer on
+  `index.html`; never maintain its cards and sidebar separately.
 - Reuse `tools\recipes`; do not add per-recipe packages, runtime dependencies,
   deployment builds or separate generated assets. Follow
   `.github\copilot-instructions.md` for persisting learnings,

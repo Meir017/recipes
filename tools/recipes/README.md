@@ -11,7 +11,28 @@ product popovers are enhancements. The switch does not save a preference.
 
 All current recipe pages use this format. `mushroom-cannelloni.html` is the
 complete example. `bun test` also checks every root recipe page against its
-embedded data and the current template; `index.html` is not a recipe.
+embedded data and the current template.
+
+## Index, navigation and offline search
+
+`index.html` has its own `index-data` JSON, not recipe data. Edit its ordered
+`recipes` entries (stable file `id`, localized `title`, `description`, `details`
+and ingredient `keywords`), then run `bun run render ..\..\index.html`.
+The shared CLI detects the data block and uses `assets\index-template.html`.
+Use `--check` to detect stale generated markup.
+
+The renderer generates both cards and sidebar links as static HTML. The browser
+filters both lists locally across titles, descriptions, details, keywords and
+file slugs; all search terms must match. Search ignores case, diacritics and
+apostrophe variants. No fetching, storage, server or deployment build is used.
+The sidebar is sticky on desktop and a native expandable panel on mobile.
+Without JavaScript, the search controls stay hidden and all recipe links work.
+Printing includes the full collection even when a search is active.
+
+Index text and UI labels follow the recipe locale-map convention; every declared
+locale must be complete. Add new recipes to the index JSON and the root README,
+not directly to its generated lists. Tests check that the index registers every
+root recipe exactly once, as well as deterministic rendering and search behavior.
 
 ## Commands
 

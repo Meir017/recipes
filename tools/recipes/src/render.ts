@@ -23,6 +23,17 @@ export function serializeRecipe(value: unknown) {
       `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`,
   );
 }
+export function richText(raw: string, dir: "rtl" | "ltr") {
+  if (dir !== "rtl") return escapeHtml(raw);
+  return raw
+    .split(
+      /((?<![\d/-])(?:\d+ )?\d+\/\d+(?![\d/])|(?<![\d.-])\d+(?:\.\d+)?\s*[–x×-]\s*\d+(?:\.\d+)?(?![\d.-]))/g,
+    )
+    .map((part, index) =>
+      index % 2 ? `<bdi dir="ltr">${escapeHtml(part)}</bdi>` : escapeHtml(part),
+    )
+    .join("");
+}
 
 export function renderRecipe(
   value: unknown,
@@ -51,17 +62,7 @@ export function renderRecipe(
       return String(value);
     });
   }
-  function rich(raw: string) {
-    if (config?.dir !== "rtl") return e(raw);
-    return raw
-      .split(
-        /((?<![\d/-])(?:\d+ )?\d+\/\d+(?![\d/])|(?<![\d.-])\d+(?:\.\d+)?\s*[–x×-]\s*\d+(?:\.\d+)?(?![\d.-]))/g,
-      )
-      .map((part, index) =>
-        index % 2 ? `<bdi dir="ltr">${e(part)}</bdi>` : e(part),
-      )
-      .join("");
-  }
+  const rich = (raw: string) => richText(raw, config.dir);
   const t = (value: Localized) => rich(local(value));
   const money = (agorot: number) =>
     new Intl.NumberFormat(locale, {

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="אוסף מתכונים בעמודים נקיים, נוחים לקריאה ולהדפסה.">
+    <meta name="description" content="רק מה שצריך כדי לבשל. מתכונים בעמודים נקיים, נוחים לקריאה ולהדפסה.">
     <title>מתכונים</title>
     <style>
       :root {
@@ -14,121 +14,328 @@
         line-height: 1.8;
       }
       * { box-sizing: border-box; }
-      body { margin: 0; padding: 64px 24px; }
-      main { max-width: 800px; margin-inline: auto; }
+      [hidden] { display: none !important; }
+      body { max-width: 1160px; margin-inline: auto; padding: 48px 24px; }
+      a { color: #4a5940; text-underline-offset: 3px; }
+      a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+        outline: 2px solid #91472e; outline-offset: 4px;
+      }
+      .visually-hidden, .skip-link:not(:focus) {
+        position: absolute; width: 1px; height: 1px; padding: 0;
+        overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+      }
+      .skip-link:focus { display: inline-block; padding: 12px; background: #fffdf8; }
       .eyebrow { margin: 0 0 12px; color: #4a5940; font-size: 0.9rem; font-weight: bold; }
       h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.2; }
-      .intro { margin: 16px 0 36px; color: #71695f; font-size: 1.1rem; }
-      ul { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
+      .intro { max-width: 740px; margin: 16px 0 24px; color: #71695f; font-size: 1.1rem; }
+      .search-panel { max-width: 740px; margin-block: 0 28px; }
+      .search-panel label { display: block; margin-bottom: 8px; color: #4a5940; font-weight: bold; }
+      .search-controls { display: flex; gap: 10px; }
+      input, button { min-height: 48px; border: 1px solid #b8b2a5; border-radius: 12px; font: inherit; }
+      input { flex: 1; min-width: 0; width: 100%; padding: 10px 16px; background: #fffdf8; color: inherit; }
+      input::placeholder { color: #71695f; opacity: 1; }
+      button { padding: 10px 16px; background: #4a5940; color: #fff; cursor: pointer; }
+      button:disabled { background: #eeece4; color: #71695f; cursor: default; }
+      #search-help, .no-script { margin-block: 8px 0; color: #71695f; font-size: 0.85rem; }
+      .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 28px; }
+      .sidebar { position: sticky; top: 24px; min-width: 0; border: 1px solid #dedfce; border-radius: 18px; background: #f0f1e7; }
+      summary { padding: 16px 20px; color: #4a5940; font-weight: bold; cursor: pointer; min-height: 56px; }
+      nav { max-height: calc(100vh - 130px); overflow-y: auto; padding: 0 12px 12px; scrollbar-width: thin; }
+      ul { margin: 0; padding: 0; list-style: none; }
+      nav a { display: flex; align-items: center; min-height: 44px; padding: 10px 8px; border-radius: 8px; font-size: 0.9rem; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; }
+      nav a:hover { background: #e4e8d9; }
+      nav a:focus-visible { outline-offset: -2px; }
+      main { min-width: 0; scroll-margin-block-start: 24px; }
+      .results-count { margin: 0 0 16px; color: #71695f; font-size: 0.9rem; }
+      .recipe-list { display: grid; gap: 20px; }
       .recipe-card {
-        display: block;
-        padding: 28px;
-        border: 1px solid #e4ddd1;
-        border-radius: 18px;
-        background: #fffdf8;
-        color: inherit;
-        text-decoration: none;
-        box-shadow: 0 12px 40px #44341d08;
+        display: block; padding: 28px; border: 1px solid #e4ddd1; border-radius: 18px;
+        background: #fffdf8; color: inherit; text-decoration: none;
+        box-shadow: 0 12px 40px #44341d08; overflow-wrap: anywhere;
       }
       .recipe-card:hover { border-color: #859173; background: #fafbf3; }
-      .recipe-card:focus-visible { outline: 2px solid #91472e; outline-offset: 5px; }
-      h2 { margin: 0 0 8px; color: #4a5940; font-size: 1.5rem; }
+      .recipe-card h3 { margin: 0 0 8px; color: #4a5940; font-size: 1.5rem; line-height: 1.5; }
       .recipe-card p { margin: 0; color: #71695f; }
       .recipe-card .details { margin-top: 16px; font-size: 0.9rem; }
       .recipe-card .cta { display: inline-block; margin-top: 20px; color: #4a5940; font-weight: bold; }
+      .empty-state { padding: 28px; border: 1px dashed #b8b2a5; border-radius: 18px; background: #fffdf8; color: #71695f; }
       footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e4ddd1; font-size: 0.85rem; }
-      footer a { color: #4a5940; text-underline-offset: 3px; }
-      footer a:focus-visible { outline: 2px solid #91472e; outline-offset: 4px; }
+      @media (max-width: 899px) {
+        .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+        .sidebar { position: static; }
+        nav { max-height: 280px; }
+      }
       @media (max-width: 600px) {
-        body { padding: 36px 20px; }
-        .recipe-card { padding: 24px; }
+        body { padding: 28px 16px; }
+        .recipe-card { padding: 22px; }
+        input { padding-inline: 12px; }
+        button { padding-inline: 12px; }
+      }
+      @media print {
+        :root { background: #fff; color: #000; }
+        body { max-width: none; padding: 0; font-size: 11pt; }
+        .skip-link, .search-panel, .sidebar, .no-script, .results-count, .empty-state, .cta { display: none !important; }
+        .layout, .recipe-list { display: block; }
+        .recipe-list > li[hidden] { display: block !important; }
+        .recipe-card { margin-bottom: 12px; padding: 12px; box-shadow: none; break-inside: avoid; }
+        footer { margin-top: 20px; }
       }
     </style>
   </head>
   <body>
-    <main>
-      <header>
-        <p class="eyebrow">מהמטבח לשולחן</p>
-        <h1>מתכונים</h1>
-        <p class="intro">רק מה שצריך כדי לבשל. מתכונים בעמודים נקיים, נוחים לקריאה ולהדפסה.</p>
-      </header>
-      <ul aria-label="רשימת מתכונים">
-        <li>
-          <a class="recipe-card" href="yogurt-dough-three-pastries.html">
-            <h2>3 מאפים מבצק יוגורט</h2>
-            <p>כדורי בייגל, סמבוסק ופיצות קטנות מבצק ללא התפחה וללא לישה, לפי Shirel Blank.</p>
-            <p class="details">170 מעלות טורבו · זמן אפייה נפרד לכל מאפה · כולל קישור לסרטון המקור</p>
-            <span class="cta">למתכון המלא <span aria-hidden="true">←</span></span>
-          </a>
-        </li>
-        <li>
-          <a class="recipe-card" href="gluten-free-peanut-butter-cookies.html">
-            <h2>עוגיות חמאת בוטנים של עומר נאטורה</h2>
-            <p>חמאת בוטנים חלקה ולא ממותקת, סוכר חום ומעט מלח גס, לפי FoodYourThoughts.</p>
-            <p class="details">15 דקות אפייה · 180 מעלות · אפשרות להקפאה לצורת כיפה</p>
-            <span class="cta">למתכון המלא <span aria-hidden="true">←</span></span>
-          </a>
-        </li>
-        <li>
-          <a class="recipe-card" href="gluten-free-brownies.html">
-            <h2>בראוניז רכים ונימוחים ללא גלוטן</h2>
-            <p>בראוניז שוקולד עם קמח שקדים וקורנפלור, לפי המתכון של אפרת ליכטנשטט.</p>
-            <p class="details">כ־<bdi dir="ltr">25–30</bdi> דקות אפייה · 170 מעלות, לא טורבו · כ־3 שעות קירור</p>
-            <span class="cta">למתכון המלא <span aria-hidden="true">←</span></span>
-          </a>
-        </li>
-        <li>
-          <a class="recipe-card" href="soft-cheese-rolls.html">
-            <h2>לחמניות גבינה הכי רכות בעולם</h2>
-            <p>לחמניות שמרים עם גבינה לבנה או קוטג׳, בציפוי ביצה ושומשום, לפי קרוטית.</p>
-            <p class="details"><bdi dir="ltr">15–25</bdi> דקות אפייה · 180 מעלות · כולל זמני התפחה</p>
-            <span class="cta">למתכון המלא <span aria-hidden="true">←</span></span>
-          </a>
-        </li>
-        <li>
-          <a class="recipe-card" href="tuna-crust-pizza.html">
-            <h2>פיצה מבצק טונה</h2>
-            <p>בסיס טונה, גבינה לבנה וביצה, עם רסק עגבניות, פסטו וגבינה מגוררת.</p>
-            <p class="details">עד 30 דקות עבודה · 200 מעלות · מאת רון יוחננוב</p>
-            <span class="cta">למתכון המלא <span aria-hidden="true">←</span></span>
-          </a>
-        </li>
-        <li>
-          <a class="recipe-card" href="homemade-sushi.html">
-            <h2>סושי ביתי — מאקי, אינסייד־אאוט ורול מטוגן</h2>
-            <p>אורז מתובל, ירקות וסלמון בשלושה סוגי רולים, לפי המדריך של שמעון זקן.</p>
-            <p class="details">למתחילים · טמפורה ופנקו ביתיים · סרטון הדרכה מלא</p>
-            <span class="cta">למתכון המלא <span aria-hidden="true">←</span></span>
-          </a>
-        </li>
-        <li>
-          <a class="recipe-card" href="brown-butter-chocolate-chip-blondies.html">
-            <h2>בלונדיז חמאה חומה ושוקולד צ'יפס</h2>
-            <p>ריבועי בלונדיז עם חמאה חומה, סוכר חום כהה, וניל וברנדי.</p>
-            <p class="details"><bdi>25–30</bdi> דקות אפייה · 180 מעלות · תבנית <bdi>24 × 24</bdi></p>
-            <span class="cta">למתכון המלא <span aria-hidden="true">←</span></span>
-          </a>
-        </li>
-        <li>
-          <a class="recipe-card" href="baked-rice-mushrooms-chestnuts.html">
-            <h2>אורז עם פטריות וערמונים בתנור</h2>
-            <p>אורז בתבנית אחת עם פטריות, ערמונים, בצל, סויה וסילאן.</p>
-            <p class="details">כ־60 דקות אפייה · 200 מעלות · טבעוני</p>
-            <span class="cta">למתכון המלא <span aria-hidden="true">←</span></span>
-          </a>
-        </li>
-        <li>
-          <a class="recipe-card" href="mushroom-cannelloni.html">
-            <h2>קנלוני פטריות</h2>
-            <p>פטריות ושלוש גבינות ברוטב עגבניות ושמנת.</p>
-            <p class="details">20 דקות עבודה · שעה בסך הכול · חלבי</p>
-            <span class="cta">למתכון המלא <span aria-hidden="true">←</span></span>
-          </a>
-        </li>
-      </ul>
-      <footer>
-        <a href="https://github.com/meir017/recipes">הפרויקט ב־GitHub</a>
-      </footer>
-    </main>
+    <a class="skip-link" href="#recipes">דילוג לרשימת המתכונים</a>
+    <header class="page-header"><p class="eyebrow">מהמטבח לשולחן</p><h1>מתכונים</h1><p class="intro">רק מה שצריך כדי לבשל. מתכונים בעמודים נקיים, נוחים לקריאה ולהדפסה.</p>
+      <div class="search-panel" role="search" aria-label="חיפוש מתכון" data-interactive hidden>
+        <label for="recipe-search">חיפוש מתכון</label>
+        <div class="search-controls"><input id="recipe-search" type="search" placeholder="שם מתכון או מרכיב…" aria-describedby="search-help" aria-controls="recipe-list recipe-navigation" autocomplete="off" spellcheck="false"><button id="clear-search" type="button" disabled>ניקוי</button></div>
+        <p id="search-help">חיפוש בשם, בתיאור ובמרכיבים. כמה מילים מצמצמות את התוצאות.</p>
+      </div>
+      <noscript><p class="no-script">כל המתכונים זמינים כאן. חיפוש וסינון דורשים JavaScript.</p></noscript>
+    </header>
+    <div class="layout"><aside class="sidebar"><details id="navigation-disclosure" open><summary>ניווט מהיר</summary>
+      <nav aria-label="ניווט מהיר"><ul id="recipe-navigation"><li data-recipe="yogurt-dough-three-pastries"><a href="yogurt-dough-three-pastries.html">3 מאפים מבצק יוגורט</a></li><li data-recipe="gluten-free-peanut-butter-cookies"><a href="gluten-free-peanut-butter-cookies.html">עוגיות חמאת בוטנים של עומר נאטורה</a></li><li data-recipe="gluten-free-brownies"><a href="gluten-free-brownies.html">בראוניז רכים ונימוחים ללא גלוטן</a></li><li data-recipe="soft-cheese-rolls"><a href="soft-cheese-rolls.html">לחמניות גבינה הכי רכות בעולם</a></li><li data-recipe="tuna-crust-pizza"><a href="tuna-crust-pizza.html">פיצה מבצק טונה</a></li><li data-recipe="homemade-sushi"><a href="homemade-sushi.html">סושי ביתי — מאקי, אינסייד־אאוט ורול מטוגן</a></li><li data-recipe="brown-butter-chocolate-chip-blondies"><a href="brown-butter-chocolate-chip-blondies.html">בלונדיז חמאה חומה ושוקולד צ&#39;יפס</a></li><li data-recipe="baked-rice-mushrooms-chestnuts"><a href="baked-rice-mushrooms-chestnuts.html">אורז עם פטריות וערמונים בתנור</a></li><li data-recipe="mushroom-cannelloni"><a href="mushroom-cannelloni.html">קנלוני פטריות</a></li></ul></nav>
+    </details></aside>
+    <main id="recipes" tabindex="-1" aria-labelledby="recipes-title"><h2 class="visually-hidden" id="recipes-title">רשימת המתכונים</h2>
+      <p class="results-count" id="results-count" role="status" aria-live="polite" aria-atomic="true">9 מתוך 9 מתכונים</p>
+      <ul class="recipe-list" id="recipe-list"><li data-recipe="yogurt-dough-three-pastries"><a class="recipe-card" href="yogurt-dough-three-pastries.html"><h3>3 מאפים מבצק יוגורט</h3><p>כדורי בייגל, סמבוסק ופיצות קטנות מבצק ללא התפחה וללא לישה, לפי Shirel Blank.</p><p class="details">170 מעלות טורבו · זמן אפייה נפרד לכל מאפה · כולל קישור לסרטון המקור</p><span class="cta">למתכון המלא <span aria-hidden="true">←</span></span></a></li><li data-recipe="gluten-free-peanut-butter-cookies"><a class="recipe-card" href="gluten-free-peanut-butter-cookies.html"><h3>עוגיות חמאת בוטנים של עומר נאטורה</h3><p>חמאת בוטנים חלקה ולא ממותקת, סוכר חום ומעט מלח גס, לפי FoodYourThoughts.</p><p class="details">15 דקות אפייה · 180 מעלות · אפשרות להקפאה לצורת כיפה</p><span class="cta">למתכון המלא <span aria-hidden="true">←</span></span></a></li><li data-recipe="gluten-free-brownies"><a class="recipe-card" href="gluten-free-brownies.html"><h3>בראוניז רכים ונימוחים ללא גלוטן</h3><p>בראוניז שוקולד עם קמח שקדים וקורנפלור, לפי המתכון של אפרת ליכטנשטט.</p><p class="details">כ־<bdi dir="ltr">25–30</bdi> דקות אפייה · 170 מעלות, לא טורבו · כ־3 שעות קירור</p><span class="cta">למתכון המלא <span aria-hidden="true">←</span></span></a></li><li data-recipe="soft-cheese-rolls"><a class="recipe-card" href="soft-cheese-rolls.html"><h3>לחמניות גבינה הכי רכות בעולם</h3><p>לחמניות שמרים עם גבינה לבנה או קוטג׳, בציפוי ביצה ושומשום, לפי קרוטית.</p><p class="details"><bdi dir="ltr">15–25</bdi> דקות אפייה · 180 מעלות · כולל זמני התפחה</p><span class="cta">למתכון המלא <span aria-hidden="true">←</span></span></a></li><li data-recipe="tuna-crust-pizza"><a class="recipe-card" href="tuna-crust-pizza.html"><h3>פיצה מבצק טונה</h3><p>בסיס טונה, גבינה לבנה וביצה, עם רסק עגבניות, פסטו וגבינה מגוררת.</p><p class="details">עד 30 דקות עבודה · 200 מעלות · מאת רון יוחננוב</p><span class="cta">למתכון המלא <span aria-hidden="true">←</span></span></a></li><li data-recipe="homemade-sushi"><a class="recipe-card" href="homemade-sushi.html"><h3>סושי ביתי — מאקי, אינסייד־אאוט ורול מטוגן</h3><p>אורז מתובל, ירקות וסלמון בשלושה סוגי רולים, לפי המדריך של שמעון זקן.</p><p class="details">למתחילים · טמפורה ופנקו ביתיים · סרטון הדרכה מלא</p><span class="cta">למתכון המלא <span aria-hidden="true">←</span></span></a></li><li data-recipe="brown-butter-chocolate-chip-blondies"><a class="recipe-card" href="brown-butter-chocolate-chip-blondies.html"><h3>בלונדיז חמאה חומה ושוקולד צ&#39;יפס</h3><p>ריבועי בלונדיז עם חמאה חומה, סוכר חום כהה, וניל וברנדי.</p><p class="details"><bdi dir="ltr">25–30</bdi> דקות אפייה · 180 מעלות · תבנית <bdi dir="ltr">24 × 24</bdi></p><span class="cta">למתכון המלא <span aria-hidden="true">←</span></span></a></li><li data-recipe="baked-rice-mushrooms-chestnuts"><a class="recipe-card" href="baked-rice-mushrooms-chestnuts.html"><h3>אורז עם פטריות וערמונים בתנור</h3><p>אורז בתבנית אחת עם פטריות, ערמונים, בצל, סויה וסילאן.</p><p class="details">כ־60 דקות אפייה · 200 מעלות · טבעוני</p><span class="cta">למתכון המלא <span aria-hidden="true">←</span></span></a></li><li data-recipe="mushroom-cannelloni"><a class="recipe-card" href="mushroom-cannelloni.html"><h3>קנלוני פטריות</h3><p>פטריות ושלוש גבינות ברוטב עגבניות ושמנת.</p><p class="details">20 דקות עבודה · שעה בסך הכול · חלבי</p><span class="cta">למתכון המלא <span aria-hidden="true">←</span></span></a></li></ul>
+      <p class="empty-state" id="no-results" hidden>לא נמצאו מתכונים. נסו מילים אחרות או נקו את החיפוש.</p>
+    </main></div>
+    <footer><a href="https://github.com/meir017/recipes">הפרויקט ב־GitHub</a></footer>
+    <script type="application/json" id="index-data">
+{
+  "schemaVersion": 1,
+  "defaultLocale": "he",
+  "locales": {
+    "he": {
+      "dir": "rtl",
+      "ui": {
+        "skip": "דילוג לרשימת המתכונים",
+        "navigation": "ניווט מהיר",
+        "recipes": "רשימת המתכונים",
+        "search": "חיפוש מתכון",
+        "searchPlaceholder": "שם מתכון או מרכיב…",
+        "clear": "ניקוי",
+        "resultsCount": "{count} מתוך {total} מתכונים",
+        "noResults": "לא נמצאו מתכונים. נסו מילים אחרות או נקו את החיפוש.",
+        "searchHelp": "חיפוש בשם, בתיאור ובמרכיבים. כמה מילים מצמצמות את התוצאות.",
+        "openRecipe": "למתכון המלא",
+        "project": "הפרויקט ב־GitHub",
+        "noScript": "כל המתכונים זמינים כאן. חיפוש וסינון דורשים JavaScript."
+      }
+    }
+  },
+  "title": {
+    "he": "מתכונים"
+  },
+  "eyebrow": {
+    "he": "מהמטבח לשולחן"
+  },
+  "description": {
+    "he": "רק מה שצריך כדי לבשל. מתכונים בעמודים נקיים, נוחים לקריאה ולהדפסה."
+  },
+  "repositoryUrl": "https://github.com/meir017/recipes",
+  "recipes": [
+    {
+      "id": "yogurt-dough-three-pastries",
+      "title": {
+        "he": "3 מאפים מבצק יוגורט"
+      },
+      "description": {
+        "he": "כדורי בייגל, סמבוסק ופיצות קטנות מבצק ללא התפחה וללא לישה, לפי Shirel Blank."
+      },
+      "details": {
+        "he": "170 מעלות טורבו · זמן אפייה נפרד לכל מאפה · כולל קישור לסרטון המקור"
+      },
+      "keywords": {
+        "he": "2 כוסות קמח לבן 250 גרם גבינה לבנה / יוגורט 2 כפות שמן זית ¼ כוס מים שקית אבקת אפייה ½ כפית מלח גבינה מגורדת רוטב עגבניות לפיצה תוספות לבחירתכם ביצה להברשה שומשום מים לטבילה תערובת בייגל — חלופה לשומשום לכדורי הבייגל Shirel Blank cakesbyshirel ללא התפחה · ללא לישה"
+      }
+    },
+    {
+      "id": "gluten-free-peanut-butter-cookies",
+      "title": {
+        "he": "עוגיות חמאת בוטנים של עומר נאטורה"
+      },
+      "description": {
+        "he": "חמאת בוטנים חלקה ולא ממותקת, סוכר חום ומעט מלח גס, לפי FoodYourThoughts."
+      },
+      "details": {
+        "he": "15 דקות אפייה · 180 מעלות · אפשרות להקפאה לצורת כיפה"
+      },
+      "keywords": {
+        "he": "1¾ כוס (335 גרם) סוכר חום בהיר 2 ביצים ½ כפית תמצית וניל 1¾ כוס (450 גרם) חמאת בוטנים חלקה לא ממותקת קצת מלח גס FoodYourThoughts עוגיות · חמאת בוטנים"
+      }
+    },
+    {
+      "id": "gluten-free-brownies",
+      "title": {
+        "he": "בראוניז רכים ונימוחים ללא גלוטן"
+      },
+      "description": {
+        "he": "בראוניז שוקולד עם קמח שקדים וקורנפלור, לפי המתכון של אפרת ליכטנשטט."
+      },
+      "details": {
+        "he": "כ־25–30 דקות אפייה · 170 מעלות, לא טורבו · כ־3 שעות קירור"
+      },
+      "keywords": {
+        "he": "200 גרם שוקולד מריר קצוץ או מטבעות שוקולד מריר 3 ביצים 1 כוס (200 גרם) סוכר ½ כוס (120 מ״ל) שמן צמחי, שמן זרעי חמנית או שמן זית למי שאוהב ⅓ כוס קורנפלור ½ כוס קמח שקדים ¼ כפית מלח מטבעות שוקולד חלב או מלח גס אגוזים או שוקולד צ׳יפס — אפשרויות נוספות מהוראות המקור אפרת ליכטנשטט אז מה את עושה כל היום? קינוח שוקולד · ללא גלוטן"
+      }
+    },
+    {
+      "id": "soft-cheese-rolls",
+      "title": {
+        "he": "לחמניות גבינה הכי רכות בעולם"
+      },
+      "description": {
+        "he": "לחמניות שמרים עם גבינה לבנה או קוטג׳, בציפוי ביצה ושומשום, לפי קרוטית."
+      },
+      "details": {
+        "he": "15–25 דקות אפייה · 180 מעלות · כולל זמני התפחה"
+      },
+      "keywords": {
+        "he": "500 גרם קמח רגיל 180 מ״ל (¾ כוס) חלב או מים 10 גרם (כף) שמרים יבשים או 30 גרם שמרים טריים 1 גביע (250 גרם) גבינה לבנה או קוטג׳ תנובה 4 כפות מייפל או סוכר 3 כפות שמן זית 1 כפית גדושה מלח 1 ביצה טרופה שומשום רחלי קרוט קרוטית לחמניות שמרים · גבינה לבנה או קוטג׳"
+      }
+    },
+    {
+      "id": "tuna-crust-pizza",
+      "title": {
+        "he": "פיצה מבצק טונה"
+      },
+      "description": {
+        "he": "בסיס טונה, גבינה לבנה וביצה, עם רסק עגבניות, פסטו וגבינה מגוררת."
+      },
+      "details": {
+        "he": "עד 30 דקות עבודה · 200 מעלות · מאת רון יוחננוב"
+      },
+      "keywords": {
+        "he": "קופסת טונה (עדיף במים) 2 כפות גבינה לבנה 1 ביצה מלח פלפל שחור 2 כפות רסק עגבניות איכותי 1 כף רוטב פסטו מוכן גבינת מוצרלה או כל גבינה שאוהבים, מגוררת תוספות לפי בחירה (לא חובה) רון יוחננוב mako אוכל טוב פיצה · בסיס מטונה"
+      }
+    },
+    {
+      "id": "homemade-sushi",
+      "title": {
+        "he": "סושי ביתי — מאקי, אינסייד־אאוט ורול מטוגן"
+      },
+      "description": {
+        "he": "אורז מתובל, ירקות וסלמון בשלושה סוגי רולים, לפי המדריך של שמעון זקן."
+      },
+      "details": {
+        "he": "למתחילים · טמפורה ופנקו ביתיים · סרטון הדרכה מלא"
+      },
+      "keywords": {
+        "he": "חצי שקית אורז לסושי — כ־2 כוסות לפי ההדגמה מים לשטיפה ולהשריה כ־2 כוסות מים רותחים — כוס מים לכל כוס אורז כרבע כוס מים נוספת, לפי מצב האורז לאחר 6 דקות בישול כפית וחצי מלח 3 כפות קרם קוקוס או נוזל אגוז הקוקוס 3 כפות סוכר כ־6 כפות חומץ אורז כפית מלח דפי אצה לסושי כ־6 מלפפונים טריים וארוכים כ־4 גזרים טריים וארוכים בטטה אבוקדו — מופיע ברשימת הקניות, אך הכנתו אינה מודגמת סלמון מעושן בפרוסות, 200 גרם, או נתח סלמון מעושן של 300 גרם שומשום לציפוי רול האינסייד־אאוט כוס קמח ביצה אחת, או שתיים כפי שמציע היוצר חצי כוס מים ככפית סודה לשתייה כוס קוביות קרח פירורי לחם פנקו יפניים לציפוי שמן לטיגון רוטב סויה רוטב טריאקי ג׳ינג׳ר כבוש אבקת וואסאבי ומים להכנתה שמעון זקן / Shimon Zaken YouTube סושי ביתי · שלוש צורות גלגול"
+      }
+    },
+    {
+      "id": "brown-butter-chocolate-chip-blondies",
+      "title": {
+        "he": "בלונדיז חמאה חומה ושוקולד צ'יפס"
+      },
+      "description": {
+        "he": "ריבועי בלונדיז עם חמאה חומה, סוכר חום כהה, וניל וברנדי."
+      },
+      "details": {
+        "he": "25–30 דקות אפייה · 180 מעלות · תבנית 24 × 24"
+      },
+      "keywords": {
+        "he": "200 גרם חמאה, חתוכה לקוביות 2 ביצים 2 כוסות (280 גרם) קמח לבן רגיל 3 כפיות תמצית וניל איכותית 1 כפית ברנדי 1¾ כוסות (400 גרם) סוכר חום כהה ¾ כפית מלח דק ¾ כוס שוקולד צ'יפס איכותי קרן אגם חמאה חומה · שוקולד צ'יפס"
+      }
+    },
+    {
+      "id": "baked-rice-mushrooms-chestnuts",
+      "title": {
+        "he": "אורז עם פטריות וערמונים בתנור"
+      },
+      "description": {
+        "he": "אורז בתבנית אחת עם פטריות, ערמונים, בצל, סויה וסילאן."
+      },
+      "details": {
+        "he": "כ־60 דקות אפייה · 200 מעלות · טבעוני"
+      },
+      "keywords": {
+        "he": "2 כוסות אורז (פרסי, יסמין, בסמטי או סוג אחר) 1 סלסלת פטריות שמפיניון, קצוצות דק 1 שקית ערמונים קלופים בוואקום, קצוצים דק 1 בצל לבן, קצוץ דק 3 שיני שום כתושות ¼ כוס סויה ½ כוס שמן חמניות או קנולה 2 כפות סילאן 1 כפית מלח ו־¼ כפית פלפל שחור טחון 4 כוסות מים מיכל רוזנבך Touch Food בתבנית אחת · טבעוני"
+      }
+    },
+    {
+      "id": "mushroom-cannelloni",
+      "title": {
+        "he": "קנלוני פטריות"
+      },
+      "description": {
+        "he": "פטריות ושלוש גבינות ברוטב עגבניות ושמנת."
+      },
+      "details": {
+        "he": "20 דקות עבודה · שעה בסך הכול · חלבי"
+      },
+      "keywords": {
+        "he": "2 חבילות פטריות שמפיניון, חתוכות לקוביות 3 פטריות פורטבלו, חתוכות לקוביות מעט שמן זית לטיגון 3 שיני שום קצוצות מלח ופלפל שחור חופן בזיליקום קצוץ 250 גרם גבינה לבנה או ריקוטה 100 גרם גבינה צהובה מגורדת 100 גרם פרמזן מגורדת חבילת קנלוני 1 בצל קצוץ מעט שמן זית לטיגון 1 שן שום קצוצה 350 גרם עגבניות מרוסקות 1/4 כפית סוכר חופן בזיליקום קצוץ 1 מכל שמנת מתוקה או שמנת לבישול 15% מעט אורגנו (לא חובה) מלח ופלפל שחור דנה אלמוסני mako אוכל מהתנור לשולחן · חלבי"
+      }
+    }
+  ]
+}
+</script>
+    <script>
+      (function indexInteractions(data, filter) {
+  const locale = document.documentElement.lang, config = Object.hasOwn(data.locales, locale) ? data.locales[locale] : void 0;
+  if (!config)
+    throw Error(`Unknown rendered locale: ${locale}`);
+  const input = document.getElementById("recipe-search"), clear = document.getElementById("clear-search"), count = document.getElementById("results-count"), empty = document.getElementById("no-results"), navigation = document.getElementById("navigation-disclosure");
+  if (!(input instanceof HTMLInputElement) || !(clear instanceof HTMLButtonElement) || !count || !empty || !(navigation instanceof HTMLDetailsElement))
+    throw Error("Missing generated index controls");
+  const search = input, clearButton = clear, resultsCount = count, emptyState = empty, disclosure = navigation, countLabel = config.ui.resultsCount;
+  if (!countLabel)
+    throw Error("Missing index results-count label");
+  const label = countLabel, rows = Array.from(document.querySelectorAll("[data-recipe]"));
+  function update() {
+    const matches = new Set(filter(data.recipes, locale, search.value));
+    for (const row of rows)
+      row.hidden = !matches.has(row.dataset.recipe ?? "");
+    resultsCount.textContent = label.replaceAll("{count}", String(matches.size)).replaceAll("{total}", String(data.recipes.length));
+    emptyState.hidden = matches.size !== 0;
+    clearButton.disabled = search.value.length === 0;
+  }
+  function reset() {
+    search.value = "";
+    update();
+    search.focus();
+  }
+  search.addEventListener("input", update);
+  search.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.isComposing && search.value) {
+      event.preventDefault();
+      reset();
+    }
+  });
+  clearButton.addEventListener("click", reset);
+  const desktop = matchMedia("(min-width: 900px)");
+  function setNavigation() {
+    disclosure.open = desktop.matches;
+  }
+  desktop.addEventListener("change", setNavigation);
+  setNavigation();
+  update();
+  document.querySelectorAll("[data-interactive]").forEach((element) => {
+    element.hidden = !1;
+  });
+})(JSON.parse(document.getElementById("index-data").textContent), function filterIndex(recipes, locale, query) {
+  function normalize(value) {
+    return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/['"\u2018\u2019\u05F3\u05F4]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  return recipes.filter((recipe) => {
+    const fields = [
+      recipe.title,
+      recipe.description,
+      recipe.details,
+      recipe.keywords
+    ].map((value) => {
+      const localized = value[locale];
+      if (localized === void 0)
+        throw Error(`Missing index translation: ${locale}`);
+      return localized;
+    }), content = normalize([recipe.id, ...fields].join(" "));
+    return terms.every((term) => content.includes(term));
+  }).map((recipe) => recipe.id);
+});
+    </script>
   </body>
 </html>

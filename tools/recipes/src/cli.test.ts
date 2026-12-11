@@ -89,6 +89,20 @@ test("CLI checks and regenerates safely, preserving the selected locale and fail
     expect((await cli(["--help"])).code).toBe(0);
     expect((await cli([])).code).toBe(1);
     expect((await cli(["--not-a-real-flag"])).code).toBe(1);
+    const indexInput = join(directory, "index.html");
+    const indexHtml = (
+      await Bun.file(new URL("../../../index.html", import.meta.url)).text()
+    ).replace(/\r\n/g, "\n");
+    await Bun.write(
+      indexInput,
+      indexHtml
+        .replace('id="recipe-list"', 'id="stale-list"')
+        .replace(/\n/g, "\r\n"),
+    );
+    expect((await cli([indexInput, "--check"])).code).toBe(1);
+    expect((await cli([indexInput])).code).toBe(0);
+    expect(await Bun.file(indexInput).text()).toBe(indexHtml);
+    expect((await cli([indexInput, "--check"])).code).toBe(0);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

@@ -28,6 +28,11 @@ explicitly linked external videos require internet access.
 
 No installation, build tools, or server are needed.
 
+The index has quick-navigation links and a search bar for recipe names,
+descriptions and ingredients. Search filters the cards and navigation entirely
+in your browser, including offline; it makes no requests or saved searches.
+On mobile, quick navigation can be expanded above the results.
+
 Recipes with shopping data start with prices hidden. Use the price switch to
 reveal store links and partial costs without hiding ingredients or preparation.
 The switch works without JavaScript; opening store links requires internet.
@@ -74,7 +79,9 @@ To add a recipe manually:
    Localized text/UI labels are separate from shared quantities and stable IDs,
    ready for future author-supplied translations.
 4. Check the page on desktop and mobile, with and without JavaScript, then add
-   its link to `index.html` and the recipe table above.
+   its entry to `index.html`'s `index-data` JSON and the recipe table above.
+   Include ingredient search keywords and regenerate the index with the same
+   authoring renderer; its sidebar and cards come from that one object.
 
 All recipe pages use JSON-backed authoring. Edit the embedded data and regenerate
 rather than editing the derived HTML. This is an authoring tool only: the published site and saved
