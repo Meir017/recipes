@@ -92,13 +92,24 @@ routing back to it. This skill remains responsible for creating the HTML.
   candidates, not verified ingredient matches: check the actual product, form,
   package size and units. Do not silently substitute brands, ingredient
   alternatives or dietary requirements, or treat a product ID as a barcode.
-- When a candidate can be verified, include a compact, localized shopping section
-  separate from the original ingredients and source credit. Use only a verified
-  non-null official product `url`; never invent product or cart URLs. Label links
-  as viewing a product, requiring internet, not "add to cart" or "order".
-  Escape external text when inserting it into HTML. Omit unverified matches,
-  unavailable links and empty shopping sections; disclose lookup limitations in
-  the completion response without blocking an otherwise complete recipe.
+- For verified matches, place compact store badges beside the ingredient, with
+  an embedded official logo and a readable store name. Show prices, product
+  details and the product link on hover, keyboard focus or tap; support Escape,
+  dismissal and small screens. Keep the original ingredient in its own
+  `.ingredient-text` span: copying must select only those spans and group
+  headings, never the badges or product details.
+- Keep popovers compact: show product name, package, price, catalog conditions
+  and observation date first. Put longer matching, costing and provenance notes
+  behind a localized details toggle rather than showing a full-height card.
+- Default to a clean recipe view. A localized, initially off price switch reveals
+  store badges, shopping notes and partial costs without hiding ingredients or
+  preparation. Keep the native switch usable without JavaScript; store links
+  still work when revealed, and all shopping UI stays out of print.
+- Use only verified, non-null official product URLs; never invent product or
+  cart URLs. Label links as viewing a product and requiring internet, not "add
+  to cart" or "order". Escape external text, embed logos for offline use and
+  keep store UI out of print. Omit unverified matches and disclose lookup
+  limitations without blocking an otherwise complete recipe.
 - If showing catalog prices, divide integer `priceAgorot` by 100 for ILS display
   and preserve missing prices as unknown, not zero. State the branch when known,
   observation date (`observedAt`), available source date (`sourceUpdatedAt`) and
@@ -109,6 +120,12 @@ routing back to it. This skill remains responsible for creating the HTML.
   delivery, or calculate equivalent baskets. Do not publish a recipe price
   range, total, "cheapest" claim or cart button from raw search results. Those
   require a separately implemented and verified comparison/cart workflow.
+- If the user requests a verified partial cost, use only manually verified
+  matches with known recipe amounts, package sizes and compatible price units.
+  State which lines are included and excluded, separate ingredient alternatives,
+  disclose rounding and distinguish consumed-quantity cost from buying full
+  packages. Never label an incomplete subtotal as the total recipe cost or
+  assume missing quantities, package sizes or mass/volume conversions.
 
 ## 4. Prepare the media
 
@@ -129,11 +146,31 @@ routing back to it. This skill remains responsible for creating the HTML.
 ## 5. Build and register the page
 
 - Copy this skill's `assets\recipe-template.html` to `<recipe-slug>.html` in the
-  repository root and fill in the copy, not the bundled template.
+  repository root. Edit the copy's single `recipe-data` JSON object, not generated
+  markup or the bundled template. Follow the
+  [authoring tool contract](../../../tools/recipes/README.md) and its
+  [types](../../../tools/recipes/src/types.ts).
+- Keep stable ingredient/group/step IDs and structured timing, quantities, media,
+  source credit and shopping snapshots in that object. Store translatable text
+  in locale maps and interface labels in `locales[language].ui`. Add translations
+  only when requested and verified; every declared locale must be complete.
+  Omit unsupported optional data, use explicit `null` for unknown prices and
+  shopping provenance, and never infer missing quantity conversions.
+- Replace data placeholders, then generate static HTML from the repository root:
+
+  ```powershell
+  bun run --cwd tools\recipes render ..\..\<recipe-slug>.html
+  bun run --cwd tools\recipes render ..\..\<recipe-slug>.html --check
+  ```
+
+  Restore the authoring package with `bun install --frozen-lockfile` inside
+  `tools\recipes` only if its dependencies are missing. This is authoring only:
+  no build runs when viewing, printing or publishing the finished page. Keep
+  existing legacy recipes unchanged unless migration is requested.
 - Match `lang` and `dir` to the source language; translate interface labels when
   necessary, not the recipe itself unless requested.
-- Fill in the recipe content and available facts, retain the original-source
-  link and credits, and remove all unused optional sections and template notes.
+- Fill in the recipe content and available facts and retain the original-source
+  link and credits in JSON. The renderer omits absent optional sections.
 - Add a minutes label to every numbered preparation step using the template's
   `.step-time` styling. Keep stated durations or ranges; otherwise give a
   reasonable, explicitly labeled estimate. Include passive cooking or waiting
@@ -148,8 +185,9 @@ routing back to it. This skill remains responsible for creating the HTML.
 - Add the recipe to the landing page in `index.html` and the recipe table in
   `README.md`. Preserve existing recipes and links. Use a relative local link in
   the index and the repository's existing GitHub Pages URL pattern in the README.
-- Do not add a package manager, dependencies, a build system, or extra generated
-  assets. Follow `.github\copilot-instructions.md` for persisting learnings,
+- Reuse `tools\recipes`; do not add per-recipe packages, runtime dependencies,
+  deployment builds or separate generated assets. Follow
+  `.github\copilot-instructions.md` for persisting learnings,
   committing, and pushing after completion. Do not change publishing settings
   unless requested.
 
@@ -161,6 +199,10 @@ routing back to it. This skill remains responsible for creating the HTML.
   marked as estimates, and all source-provided timing remains unchanged.
 - Check valid HTML structure, unique IDs, working local links, image decoding,
   and that no `{{PLACEHOLDERS}}` remain in the finished page.
+- Run the renderer's `--check` mode after final edits. Confirm the page contains
+  one `recipe-data` block and full static recipe content with JavaScript disabled;
+  store badges must still work as ordinary official product links. JSON is the
+  authoring source, not a browser-only rendering dependency.
 - Open the finished page in a browser at desktop and mobile widths. Confirm
   readable RTL/LTR text, loaded images, and no clipping or horizontal overflow.
 - Check print styles and controls; optional galleries and videos should not
@@ -180,5 +222,6 @@ routing back to it. This skill remains responsible for creating the HTML.
 
 The bundled `assets\recipe-template.html` is the canonical template. Keep
 `docs\recipe-template.html` as an identical reference copy whenever the template
-changes. Both copies include media placeholders, ingredient copying with its
-manual fallback, and per-step minutes labels.
+changes. Both copies contain the same JSON authoring scaffold and layout tokens.
+Keep localization and all recipe details in JSON; generate the static content,
+ingredient-copying fallback, media and per-step labels with `tools\recipes`.

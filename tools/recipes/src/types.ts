@@ -1,0 +1,131 @@
+export type Localized = Record<string, string>;
+export interface Quantity {
+  amount: number;
+  unit: "g" | "ml" | "unit";
+}
+export interface Ingredient {
+  id: string;
+  text: Localized;
+  quantity?: Quantity;
+  offerIds: string[];
+}
+export interface EmbeddedImage {
+  src: string;
+  width: number;
+  height: number;
+  alt: Localized;
+  credit?: Localized;
+}
+export interface Offer {
+  store: string;
+  name: Localized;
+  url: string;
+  priceAgorot: number | null;
+  currency: "ILS";
+  priceBasis: "package" | "unknown";
+  priceKind: "regular" | "conditional" | "unknown";
+  package: Localized;
+  quantity?: Quantity;
+  detail: Localized;
+  observedOn: string;
+  sourceUpdatedAt: string | null;
+  storeId: string | null;
+  badgeLabel?: Localized;
+}
+export interface RecipeData {
+  schemaVersion: 1;
+  id: string;
+  defaultLocale: string;
+  locales: Record<string, { dir: "rtl" | "ltr"; ui: Record<string, string> }>;
+  title: Localized;
+  description: Localized;
+  category?: Localized;
+  source: {
+    url: string;
+    author?: Localized;
+    publisher?: Localized;
+    archive?: { url: string; label: Localized };
+  };
+  hero?: EmbeddedImage;
+  gallery: EmbeddedImage[];
+  video?: {
+    label: Localized;
+    credit?: Localized;
+    src?: string;
+    poster?: string;
+    captions?: { src: string; language: string; label: Localized };
+    sourceUrl?: string;
+  };
+  facts: { label: Localized; value: Localized }[];
+  ingredientGroups: { id: string; title?: Localized; items: Ingredient[] }[];
+  steps: {
+    id: string;
+    text: Localized;
+    timing: {
+      min: number;
+      max: number;
+      estimated: boolean;
+      note?: Localized;
+      sourceMinutes?: { min: number; max: number }[];
+    };
+  }[];
+  timingNote?: Localized;
+  shopping?: {
+    hint: Localized;
+    stores: Record<
+      string,
+      { name: Localized; origin: string; logo: string; conditions: Localized }
+    >;
+    offers: Record<string, Offer>;
+    cost?: {
+      kind: "partial";
+      basis: "consumption";
+      variants: {
+        id: string;
+        label: Localized;
+        lines: { ingredientId: string; offerId: string }[];
+      }[];
+      notes: Localized[];
+    };
+  };
+}
+
+export const UI_KEYS = [
+  "jump",
+  "print",
+  "showPrices",
+  "ingredients",
+  "method",
+  "copy",
+  "copied",
+  "copyFailed",
+  "manualCopy",
+  "minutes",
+  "estimatedTime",
+  "source",
+  "gallery",
+  "video",
+  "sourceVideo",
+  "closeOffer",
+  "viewProduct",
+  "viewProductShort",
+  "offerMoreDetails",
+  "offerLabel",
+  "unknownPrice",
+  "observedOn",
+  "sourceDateUnknown",
+  "sourceUpdated",
+  "branchUnknown",
+  "branch",
+  "catalogWarning",
+  "notCosted",
+  "consumedCost",
+  "partialCost",
+  "partialIntro",
+  "costDetails",
+  "roundingNote",
+  "logoCredit",
+  "unitG",
+  "unitMl",
+  "unitUnit",
+] as const;

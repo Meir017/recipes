@@ -1,0 +1,95 @@
+import { expect, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { extractRecipe } from "./data.ts";
+import { renderRecipe } from "./render.ts";
+
+test("CLI checks and regenerates safely, preserving the selected locale and failures", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "recipe-authoring-test-"));
+  const templatePath = fileURLToPath(
+    new URL(
+      "../../../.github/skills/create-recipe/assets/recipe-template.html",
+      import.meta.url,
+    ),
+  );
+  const template = await Bun.file(templatePath).text();
+  const data = extractRecipe(
+    await Bun.file(
+      new URL("../../../mushroom-cannelloni.html", import.meta.url),
+    ).text(),
+  );
+  const translatedTitle = "Synthetic English fixture";
+  data.defaultLocale = "he";
+  data.locales.en = { dir: "ltr", ui: { ...data.locales.he?.ui } };
+  function addSyntheticTranslation(value: unknown): void {
+    if (!value || typeof value !== "object") return;
+    if (
+      !Array.isArray(value) &&
+      "he" in value &&
+      typeof value.he === "string"
+    ) {
+      Object.assign(value, { en: `English fixture: ${value.he}` });
+    } else
+      for (const child of Object.values(value)) addSyntheticTranslation(child);
+  }
+  addSyntheticTranslation(data);
+  data.title.en = translatedTitle;
+  const input = join(directory, "recipe.html");
+  const output = join(directory, "new.html");
+  async function cli(args: string[]) {
+    const child = Bun.spawn(
+      [
+        process.execPath,
+        "--no-install",
+        "--no-env-file",
+        fileURLToPath(new URL("cli.ts", import.meta.url)),
+        ...args,
+      ],
+      { cwd: directory, stdout: "pipe", stderr: "pipe" },
+    );
+    const [code, stdout, stderr] = await Promise.all([
+      child.exited,
+      new Response(child.stdout).text(),
+      new Response(child.stderr).text(),
+    ]);
+    return { code, stdout, stderr };
+  }
+  try {
+    const original = renderRecipe(data, template, "en");
+    const stale = original.replace(
+      `<h1 id="recipe-title">${translatedTitle}</h1>`,
+      '<h1 id="recipe-title">Stale markup</h1>',
+    );
+    await Bun.write(input, stale);
+    expect((await cli([input, "--check"])).code).toBe(1);
+    expect(await Bun.file(input).text()).toBe(stale);
+    expect((await cli([input])).code).toBe(0);
+    expect(await Bun.file(input).text()).toBe(original);
+    expect((await cli([input, "--check"])).code).toBe(0);
+    expect((await cli([input, "--output", output])).code).toBe(0);
+    const refusal = await cli([input, "--output", output]);
+    expect(refusal.code).toBe(1);
+    expect(refusal.stderr).toContain("already exists");
+    expect(await Bun.file(output).text()).toBe(original);
+    expect(
+      (await cli([input, "--output", templatePath, "--check"])).stderr,
+    ).toContain("never overwrite a template");
+    expect((await cli([input, "--locale", "fr"])).stderr).toContain(
+      "Unsupported locale",
+    );
+    const invalid = original.replace(
+      '"schemaVersion": 1',
+      '"schemaVersion": 999',
+    );
+    await Bun.write(input, invalid);
+    expect((await cli([input])).code).toBe(1);
+    expect(await Bun.file(input).text()).toBe(invalid);
+    expect((await cli(["--help"])).code).toBe(0);
+    expect((await cli([])).code).toBe(1);
+    expect((await cli(["--not-a-real-flag"])).code).toBe(1);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}, 30_000);

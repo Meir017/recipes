@@ -76,6 +76,21 @@ describe("Shufersal public catalog", () => {
     },
   );
 
+  test.each([
+    ["/קטגוריות/מוצר/p/P_123", "/online/he/קטגוריות/מוצר/p/P_123"],
+    ["/online/he/p/P_123", "/online/he/p/P_123"],
+    ["p/P_123", "/online/he/p/P_123"],
+  ])(
+    "resolves catalog product path %s in the storefront",
+    async (url, path) => {
+      const { client } = adapter(catalog([product({ url })]));
+      const offer = (await client.search("מוצר")).products[0];
+      expect(offer?.url).toBe(
+        new URL(path, "https://www.shufersal.co.il").href,
+      );
+    },
+  );
+
   test("retains decimal weighted price without inventing a fixed package", async () => {
     const { client } = adapter(
       catalog([

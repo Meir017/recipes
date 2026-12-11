@@ -1,0 +1,113 @@
+# JSON-backed recipe authoring
+
+The embedded `<script type="application/json" id="recipe-data">` is the editable
+source for new recipe pages. The Bun renderer generates static HTML, inline
+styles and small progressive-enhancement scripts from it. **Reading, printing
+and publishing the finished HTML require no Bun, dependencies, server or build.**
+The native price switch defaults off for a clean recipe view. It reveals store
+badges and partial costs without hiding ingredients or preparation, including
+without JavaScript. Badges remain ordinary product links; ingredient copying and
+product popovers are enhancements. The switch does not save a preference.
+
+Existing legacy recipes remain supported as standalone HTML. Do not migrate
+them unless requested. `mushroom-cannelloni.html` is the complete JSON example.
+
+## Commands
+
+From this directory, using the pinned Bun version in `package.json`:
+
+```powershell
+bun install --frozen-lockfile
+bun run render ..\..\mushroom-cannelloni.html
+bun run render ..\..\mushroom-cannelloni.html --check
+bun test
+bun run typecheck
+bun run format:check
+```
+
+For a new recipe, copy
+`..\..\.github\skills\create-recipe\assets\recipe-template.html` to a new root
+HTML file. Edit only its `recipe-data` object, then run `render` on the copy.
+Replace every data placeholder, including the numeric step durations (use JSON
+numbers, not quoted strings). Omit unsupported optional facts and media rather
+than guessing them. The template's layout tokens are filled by the renderer.
+Keep `..\..\docs\recipe-template.html` identical to the canonical template.
+
+Rendering defaults to the input page's language, or `defaultLocale` for a fresh
+template. `--locale en` selects another **complete, author-supplied** translation;
+`--output ..\..\recipe-en.html` writes a new file without changing the input.
+Existing output files cannot be overwritten through `--output`: edit and render
+that file in place instead. Template files are protected. Validation finishes
+before an atomic replacement, and errors exit nonzero without changing the input.
+
+`--check` does not write. It detects stale markup, styles and interaction code.
+Direct edits to generated HTML will be replaced; change JSON content or the
+canonical template instead. The renderer makes no network requests and performs
+no shopping lookups, cart actions, commits or publishing.
+
+## Data contract
+
+[`src/types.ts`](src/types.ts) defines schema version 1; runtime validation reports
+field paths for malformed data, unknown fields, placeholders and broken links
+between ingredient/offer/cost IDs. Values are plain text, never authored HTML.
+HTML and embedded JSON are escaped, including script-closing text.
+
+| Field                      | Authoring rules                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `schemaVersion`      | Stable lowercase recipe slug; currently version `1`.                                                                                                                                                                                                                                                                                                                   |
+| `defaultLocale`, `locales` | BCP 47 language tags, each with `dir` and complete `ui` labels. Single-brace UI arguments such as `{store}` and `{price}` are expanded by the renderer.                                                                                                                                                                                                                |
+| Localized text             | Objects such as `{"he":"קנלוני פטריות"}`. Includes titles, ingredient/step text, facts, credits, product descriptions and labels. Every declared locale must be complete; no language fallback or automatic translation.                                                                                                                                               |
+| `source`                   | Original HTTP(S) URL and optional localized author/publisher. Optional `archive` holds its URL and localized label.                                                                                                                                                                                                                                                    |
+| `hero`, `gallery`, `video` | Optional media; use `gallery: []` when absent. Images contain embedded `src`, intrinsic dimensions, localized `alt` and optional credit. Raster image data URLs only. An embedded video needs a poster; optional captions are embedded WebVTT. Alternatively use `video.sourceUrl` for an explicitly internet-dependent link. Verify actual media decoding separately. |
+| `facts`                    | Only source-supported localized label/value pairs; `[]` is valid.                                                                                                                                                                                                                                                                                                      |
+| `ingredientGroups`         | Stable group and ingredient IDs; localized text and optional headings. Each item has `offerIds: []` unless a product was verified. Optional `quantity` is `{amount, unit}` with positive amounts in `g`, `ml` or `unit`, not an inferred conversion.                                                                                                                   |
+| `steps`                    | Stable IDs, localized text and `timing: {min, max, estimated}` in minutes. Localized `note` clarifies overlapping/passive time; `sourceMinutes` records explicit source durations. Keep those timings in the text/note too; the renderer never changes the source's overall timing or infers estimates.                                                                |
+| `timingNote`               | Optional localized explanation of step timing and overlap.                                                                                                                                                                                                                                                                                                             |
+| `shopping`                 | Optional verified authoring-time snapshot, described below. Never live APIs in recipe HTML.                                                                                                                                                                                                                                                                            |
+
+Stable ingredient/step IDs, quantities, offers and cost inputs are shared across
+languages; only localized text and UI labels change. Adding a locale does not
+alter source facts or imply that a translation has been verified.
+
+## Shopping and conservative costs
+
+`shopping.stores` maps IDs to a localized name, official HTTPS `origin`, embedded
+logo and localized pricing conditions. `shopping.offers` maps IDs to verified
+products: store ID, localized name/package/detail, official product URL,
+`currency: "ILS"`, integer `priceAgorot` (or `null`), `priceBasis`, `priceKind`,
+optional verified package `quantity`, `observedOn` (`YYYY-MM-DD`),
+`sourceUpdatedAt` and `storeId` (explicit `null` when unknown). Optional
+`badgeLabel` distinguishes alternatives. The common localized `shopping.hint`
+explains the links and matching limitations. Provenance shown in popovers is
+taken from each offer, not inferred from a different store's observation.
+
+Costing is opt-in and deliberately supports only **partial consumed-quantity
+subtotals**, never checkout baskets or a full recipe-price claim:
+
+```json
+{
+  "kind": "partial",
+  "basis": "consumption",
+  "variants": [
+    {
+      "id": "white",
+      "label": { "he": "עם גבינה לבנה" },
+      "lines": [{ "ingredientId": "filling-cheese", "offerId": "white-cheese" }]
+    }
+  ],
+  "notes": [{ "he": "יתר המרכיבים אינם נכללים בחישוב." }]
+}
+```
+
+Put this object in `shopping.cost` only after verifying the selected matches and
+quantities. Each variant selects one offer per included ingredient, and variants
+must cover the same ingredient IDs. Only regular, known package prices with
+matching explicit recipe/package units qualify. Each consumed cost is rounded
+to integer agorot before summing. Missing/conditional prices, incompatible units,
+unknown quantities and double-counted alternatives fail explicitly. Zero is a
+valid verified price, never a substitute for missing data.
+
+Document exclusions and whole-package/fulfillment limitations in localized
+`notes`; the widget always labels the result partial. Verify store matches,
+dates, quantity provenance, source fidelity, responsive layout, copying,
+no-JavaScript reading and printing as required by `AGENTS.md`.

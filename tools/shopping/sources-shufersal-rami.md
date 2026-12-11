@@ -25,6 +25,11 @@ No upstream executable, account login or cart/order operation was run.
   Weighted items do not acquire a fictional package; their price basis is unknown.
   Product URLs are accepted only on the official origin. Codes remain internal
   IDs rather than automatically becoming barcodes.
+- Catalog paths beginning `/קטגוריות/...` are storefront-relative despite the
+  leading slash: prefix `/online/he` when resolving them. A public product-page
+  check confirmed the prefixed path returns the matching product heading;
+  resolving against the origin root returned a generic page with HTTP 200.
+  Preserve paths that already include `/online/` and reject external origins.
 - No branch selection or delivery address is established by this public request.
   Supplying `storeId` is rejected rather than attaching a branch label to prices
   from an unselected context.

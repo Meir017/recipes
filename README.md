@@ -28,6 +28,10 @@ explicitly linked external videos require internet access.
 
 No installation, build tools, or server are needed.
 
+Recipes with shopping data start with prices hidden. Use the price switch to
+reveal store links and partial costs without hiding ingredients or preparation.
+The switch works without JavaScript; opening store links requires internet.
+
 ## Adding a recipe
 
 With Copilot CLI, use the repository's
@@ -64,10 +68,18 @@ To add a recipe manually:
    descriptive, lowercase, hyphen-separated HTML filename in the repository root.
 2. Follow [AGENTS.md](AGENTS.md) for content fidelity, design, accessibility,
    embedded media, and printing.
-3. Replace all template placeholders and remove unused media sections. Preserve
-   the source language and credit the original author and media creators.
-4. Check the page on desktop and mobile, then add its link to `index.html` and
-   the recipe table above.
+3. Fill in the template's embedded `recipe-data` JSON, preserving the source
+   language and credits. Use the [authoring renderer](tools/recipes/README.md)
+   to generate static HTML; omit unknown facts and unused media in the data.
+   Localized text/UI labels are separate from shared quantities and stable IDs,
+   ready for future author-supplied translations.
+4. Check the page on desktop and mobile, with and without JavaScript, then add
+   its link to `index.html` and the recipe table above.
+
+For JSON-backed pages, edit the embedded data and regenerate rather than editing
+the derived HTML. This is an authoring tool only: the published site and saved
+recipes still need no installation or build. Existing legacy recipe pages do not
+need migration.
 
 ## Writing repository tools
 

@@ -12,8 +12,13 @@ extract the recipe into a clean page, not a copy of the publisher's website.
 - Save each finished recipe in the repository root with a descriptive,
   lowercase, hyphen-separated English filename, such as `mushroom-cannelloni.html`.
 - Keep each recipe in one file: inline CSS, minimal inline JavaScript only when
-  needed, and embedded media. Do not add a framework, build step, external fonts,
-  CDN assets, or separate asset files.
+  needed, and embedded media. Do not add a framework, viewing/deployment build
+  step, external fonts, CDN assets, or separate asset files.
+- For new pages, edit the template's embedded `recipe-data` JSON and generate
+  static HTML with `tools\recipes` as documented in its README. Keep stable IDs,
+  locale-specific text/UI labels and shared facts in JSON; do not hand-edit
+  generated markup. Finished pages must remain readable/printable without
+  JavaScript or Bun. Do not migrate legacy recipes unless requested.
 - Replace all `{{PLACEHOLDERS}}` and remove template notes and unused sections.
   The template itself intentionally keeps its placeholders.
 - Add each new recipe to `index.html` and the recipe table in `README.md`.

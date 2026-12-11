@@ -45,6 +45,13 @@ function productUrl(value: unknown): string | null {
   if (typeof value !== "string" || !value) return null;
   try {
     const url = new URL(value, `${ORIGIN}/online/he/`);
+    if (
+      value.startsWith("/") &&
+      !value.startsWith("//") &&
+      !url.pathname.startsWith("/online/")
+    ) {
+      url.pathname = `/online/he${url.pathname}`;
+    }
     return url.origin === ORIGIN && !url.username && !url.password
       ? url.href
       : null;
