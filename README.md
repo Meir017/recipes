@@ -25,6 +25,13 @@ available, with a responsive layout and print-friendly styling.
 Open `index.html` or any recipe HTML file directly in your browser. Recipe pages
 work offline, including their embedded images. Original-source links and any
 explicitly linked external videos require internet access.
+Recipes with step-video ranges embed a YouTube player beside every step,
+stacked below that step's text on mobile. Each player uses the step's start/end
+range, loads lazily and never autoplays; no recipe JavaScript is needed. Internet is
+required for playback. If embedding is blocked, small fallback links open
+YouTube at the step's start (source links do not stop at the range's end).
+Cooking times remain separate from video timestamps. Players and their captions
+are omitted from print.
 
 No installation, build tools, or server are needed.
 
@@ -80,6 +87,8 @@ and any necessary media inspection, then hands verified content to
 tools, not dependencies for viewing the site. Missing or conflicting essential
 details require clarification rather than guesses. Large video downloads or
 embeddings require approval; otherwise the page can link to the source video.
+The handoff maps each preparation step to a verified start/end range in the
+original video, with evidence; missing ranges require clarification, not guesses.
 
 To add a recipe manually:
 

@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { extractRecipe, parseRecipe, recipeDataScript } from "./data.ts";
 import { calculateCosts } from "./cost.ts";
 import { renderRecipe } from "./render.ts";
-import { UI_KEYS, type RecipeData } from "./types.ts";
+import { STEP_VIDEO_UI_KEYS, UI_KEYS, type RecipeData } from "./types.ts";
+import { videoTimestamp, youtubeClipUrls } from "./step-video.ts";
 
 const template = await Bun.file(
   new URL(
@@ -61,6 +62,138 @@ function fixture(): RecipeData {
 function mushroom() {
   return extractRecipe(mushroomHtml);
 }
+function videoFixture() {
+  const data = fixture();
+  const ui = data.locales.he?.ui;
+  const step = data.steps[0];
+  if (!ui || !step) throw new Error("Missing fixture content");
+  Object.assign(
+    ui,
+    Object.fromEntries(STEP_VIDEO_UI_KEYS.map((key) => [key, key])),
+  );
+  ui.stepVideo = "Step {step}: {range} (YouTube, internet required)";
+  ui.stepVideoFallback = "Player unavailable? Open YouTube (no end limit)";
+  data.video = {
+    label: { he: "Video" },
+    sourceUrl: "https://youtu.be/KCA7EBy1RAw",
+    youtube: { id: "KCA7EBy1RAw", durationSeconds: 100 },
+  };
+  step.videoRange = {
+    startSeconds: 0,
+    endSeconds: 25,
+    evidence: { he: "Caption cues 0:00–0:25: mixing." },
+  };
+  return data;
+}
+
+describe("step video clips", () => {
+  test("embeds each step's bounded video beside its text without JavaScript or changing cooking timings", () => {
+    const data = videoFixture();
+    data.steps.push({
+      id: "bake",
+      text: { he: "Bake the mixture" },
+      timing: { min: 20, max: 20, estimated: false },
+      videoRange: {
+        startSeconds: 30,
+        endSeconds: 50,
+        evidence: { he: "Caption cues 0:30–0:50: baking." },
+      },
+    });
+    const timing = structuredClone(data.steps[0]?.timing);
+    const html = renderRecipe(data, template);
+    expect(html.match(/<iframe\b/g)).toHaveLength(2);
+    expect(html.match(/class="step-with-video"/g)).toHaveLength(2);
+    expect(html).toContain(
+      'title="Step 1: \u20660:00–0:25\u2069 (YouTube, internet required)" loading="lazy"',
+    );
+    expect(html).toContain('<bdi dir="ltr">0:00–0:25</bdi>');
+    expect(html).toContain(
+      'href="https://www.youtube.com/watch?v=KCA7EBy1RAw&amp;t=0s"',
+    );
+    expect(html).toContain(
+      "youtube-nocookie.com/embed/KCA7EBy1RAw?start=0&amp;end=25&amp;autoplay=0",
+    );
+    expect(html).toContain(
+      "youtube-nocookie.com/embed/KCA7EBy1RAw?start=30&amp;end=50&amp;autoplay=0",
+    );
+    expect(html).not.toContain("step-video-link");
+    expect(html).not.toContain("step-video-player");
+    expect(html).toContain("Player unavailable? Open YouTube (no end limit)");
+    const parsed = extractRecipe(html);
+    expect(parsed.steps[0]?.timing).toEqual(timing);
+    expect(renderRecipe(parsed, template)).toBe(html);
+    expect(html).toContain(".step-clip { display: none !important;");
+    expect(html).toContain("display: none !important;");
+  });
+  test("uses absolute video seconds and formats hour-long source ranges independently of cooking minutes", () => {
+    const range = {
+      startSeconds: 3671,
+      endSeconds: 3700,
+      evidence: { he: "Verified captions" },
+    };
+    const urls = youtubeClipUrls("KCA7EBy1RAw", range);
+    expect(new URL(urls.embed).searchParams.get("end")).toBe("3700");
+    expect(urls.source).toEndWith("&t=3671s");
+    expect(videoTimestamp(range.startSeconds)).toBe("1:01:11");
+    expect(videoTimestamp(range.endSeconds)).toBe("1:01:40");
+    const data = videoFixture();
+    if (!data.video?.youtube) throw new Error("Missing fixture video");
+    data.steps.push({
+      id: "second",
+      text: { he: "A concurrent action" },
+      timing: { min: 5, max: 10, estimated: false },
+      videoRange: { ...range, startSeconds: 10, endSeconds: 25 },
+    });
+    expect(parseRecipe(data).steps).toHaveLength(2);
+  });
+  test.each([
+    [-1, 25],
+    [0.5, 25],
+    [0, 25.5],
+    [25, 25],
+    [26, 25],
+    [0, 101],
+    [0, Infinity],
+    [NaN, 25],
+    [0, Number.MAX_SAFE_INTEGER + 1],
+  ])(
+    "rejects invalid or out-of-bounds range %s–%s",
+    (startSeconds, endSeconds) => {
+      const data = videoFixture();
+      const step = data.steps[0];
+      if (!step?.videoRange) throw new Error("Missing fixture range");
+      step.videoRange = { ...step.videoRange, startSeconds, endSeconds };
+      expect(() => parseRecipe(data)).toThrow("videoRange");
+    },
+  );
+  test("requires complete step evidence, matching source metadata and localized controls", () => {
+    const data = videoFixture();
+    const step = data.steps[0];
+    if (!step || !data.video?.youtube) throw new Error("Missing fixture video");
+    const clip = step.videoRange;
+    delete step.videoRange;
+    expect(() => parseRecipe(data)).toThrow("required for every");
+    step.videoRange = clip;
+    data.video.sourceUrl =
+      "https://www.youtube.com.evil.example/watch?v=KCA7EBy1RAw";
+    expect(() => parseRecipe(data)).toThrow("must match");
+    data.video.sourceUrl = "https://www.youtube.com/watch?v=KCA7EBy1RAw";
+    data.video.youtube.id = 'bad"video';
+    expect(() => parseRecipe(data)).toThrow("video ID");
+    data.video.youtube.id = "KCA7EBy1RAw";
+    if (!step.videoRange) throw new Error("Missing fixture range");
+    step.videoRange.evidence = {};
+    expect(() => parseRecipe(data)).toThrow("evidence.he");
+    step.videoRange.evidence = { he: "Verified captions" };
+    const ui = data.locales.he?.ui;
+    if (!ui) throw new Error("Missing fixture locale");
+    delete ui.stepVideoFallback;
+    expect(() => parseRecipe(data)).toThrow("ui.stepVideoFallback");
+    ui.stepVideoFallback = "Open source";
+    delete data.video.youtube;
+    expect(() => parseRecipe(data)).toThrow("requires video.youtube");
+  });
+});
 
 describe("static JSON authoring", () => {
   test("escapes untrusted content, script terminators and replacement metacharacters", () => {

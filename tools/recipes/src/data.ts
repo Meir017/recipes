@@ -1,5 +1,6 @@
 import {
   UI_KEYS,
+  STEP_VIDEO_UI_KEYS,
   type Localized,
   type Quantity,
   type RecipeData,
@@ -166,10 +167,16 @@ export function parseRecipe(value: unknown): RecipeData {
     if (!/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(locale))
       fail("locales", `invalid language tag ${locale}`);
     const config = object(raw, `locales.${locale}`, ["dir", "ui"]);
-    const labels = object(config.ui, `locales.${locale}.ui`, UI_KEYS);
+    const labels = object(config.ui, `locales.${locale}.ui`, [
+      ...UI_KEYS,
+      ...STEP_VIDEO_UI_KEYS,
+    ]);
     const ui: Record<string, string> = {};
     for (const key of UI_KEYS)
       ui[key] = string(labels[key], `locales.${locale}.ui.${key}`);
+    for (const key of STEP_VIDEO_UI_KEYS)
+      if (labels[key] !== undefined)
+        ui[key] = string(labels[key], `locales.${locale}.ui.${key}`);
     locales[locale] = {
       dir: choice(config.dir, `locales.${locale}.dir`, ["rtl", "ltr"]),
       ui,
@@ -263,6 +270,7 @@ export function parseRecipe(value: unknown): RecipeData {
         "poster",
         "captions",
         "sourceUrl",
+        "youtube",
       ]);
       const src = optional(video.src, `${path}.src`, (value, path) =>
         encoded(value, path, "video"),
@@ -278,6 +286,34 @@ export function parseRecipe(value: unknown): RecipeData {
         src,
         poster,
         sourceUrl,
+        youtube: optional(video.youtube, `${path}.youtube`, (raw, path) => {
+          const youtube = object(raw, path, ["id", "durationSeconds"]);
+          const videoId = string(youtube.id, `${path}.id`);
+          if (!/^[A-Za-z0-9_-]{11}$/.test(videoId))
+            fail(`${path}.id`, "expected an 11-character YouTube video ID");
+          const source = sourceUrl ? new URL(sourceUrl) : undefined;
+          const host = source?.hostname;
+          const sourceId =
+            host === "youtu.be"
+              ? source?.pathname.slice(1)
+              : ["youtube.com", "www.youtube.com", "m.youtube.com"].includes(
+                    host ?? "",
+                  )
+                ? source?.pathname === "/watch"
+                  ? source.searchParams.get("v")
+                  : source?.pathname.match(/^\/(?:shorts|embed)\/([^/]+)$/)?.[1]
+                : undefined;
+          if (sourceId !== videoId)
+            fail(path, "YouTube ID must match video.sourceUrl");
+          return {
+            id: videoId,
+            durationSeconds: number(
+              youtube.durationSeconds,
+              `${path}.durationSeconds`,
+              true,
+            ),
+          };
+        }),
         credit: optional(video.credit, `${path}.credit`, localized),
         captions: optional(video.captions, `${path}.captions`, (raw, path) => {
           if (!src) fail(path, "captions require an embedded video");
@@ -325,7 +361,13 @@ export function parseRecipe(value: unknown): RecipeData {
       },
     ),
     steps: array(v.steps, "steps", (raw, path) => {
-      const step = object(raw, path, ["id", "section", "text", "timing"]);
+      const step = object(raw, path, [
+        "id",
+        "section",
+        "text",
+        "timing",
+        "videoRange",
+      ]);
       const timing = object(step.timing, `${path}.timing`, [
         "min",
         "max",
@@ -346,6 +388,34 @@ export function parseRecipe(value: unknown): RecipeData {
         id: id(step.id, `${path}.id`),
         section: optional(step.section, `${path}.section`, localized),
         text: localized(step.text, `${path}.text`),
+        videoRange: optional(
+          step.videoRange,
+          `${path}.videoRange`,
+          (raw, path) => {
+            const clip = object(raw, path, [
+              "startSeconds",
+              "endSeconds",
+              "evidence",
+            ]);
+            const start = clip.startSeconds;
+            if (
+              typeof start !== "number" ||
+              !Number.isSafeInteger(start) ||
+              start < 0
+            )
+              fail(
+                `${path}.startSeconds`,
+                "expected nonnegative integer seconds",
+              );
+            const end = number(clip.endSeconds, `${path}.endSeconds`, true);
+            if (end <= start) fail(path, "end must be greater than start");
+            return {
+              startSeconds: start,
+              endSeconds: end,
+              evidence: localized(clip.evidence, `${path}.evidence`),
+            };
+          },
+        ),
         timing: {
           ...(numeric
             ? range(timing, `${path}.timing`, [
@@ -370,6 +440,27 @@ export function parseRecipe(value: unknown): RecipeData {
   };
   if (!data.ingredientGroups.length || !data.steps.length)
     fail("recipe", "ingredients and steps are required");
+  for (const [index, step] of data.steps.entries()) {
+    if (data.video?.youtube) {
+      if (!step.videoRange)
+        fail(
+          `steps[${index}].videoRange`,
+          "required for every YouTube-backed step",
+        );
+      if (step.videoRange.endSeconds > data.video.youtube.durationSeconds)
+        fail(
+          `steps[${index}].videoRange`,
+          "range exceeds the source video duration",
+        );
+    } else if (step.videoRange) {
+      fail(`steps[${index}].videoRange`, "requires video.youtube metadata");
+    }
+  }
+  if (data.video?.youtube) {
+    for (const [locale, config] of Object.entries(locales))
+      for (const key of STEP_VIDEO_UI_KEYS)
+        string(config.ui[key], `locales.${locale}.ui.${key}`);
+  }
   const ingredients = data.ingredientGroups.flatMap((group) => group.items);
   unique(
     ingredients.map((item) => item.id),

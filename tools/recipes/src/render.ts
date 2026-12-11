@@ -1,6 +1,11 @@
 import { calculateCosts, consumedCost } from "./cost.ts";
 import { parseRecipe, recipeDataScript, text } from "./data.ts";
 import { recipeInteractions } from "./interactions.ts";
+import {
+  stepVideoStyles,
+  videoTimestamp,
+  youtubeClipUrls,
+} from "./step-video.ts";
 import type { EmbeddedImage, Ingredient, Localized } from "./types.ts";
 
 export function escapeHtml(value: string) {
@@ -76,6 +81,7 @@ export function renderRecipe(
       dateStyle: "short",
       timeZone: "UTC",
     }).format(new Date(`${value}T00:00:00Z`));
+  const youtube = data.video?.youtube;
   function image(item: EmbeddedImage, hero = false) {
     return `<figure${hero ? ' class="hero-photo"' : ""}><img src="${e(item.src)}" width="${item.width}" height="${item.height}" alt="${e(local(item.alt))}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'}>${item.credit ? `<figcaption>${t(item.credit)}</figcaption>` : ""}</figure>`;
   }
@@ -172,7 +178,7 @@ export function renderRecipe(
     ${data.facts.length ? `<dl class="details">${data.facts.map((fact) => `<div><dt>${t(fact.label)}</dt><dd>${t(fact.value)}</dd></div>`).join("")}</dl>` : ""}</header>
     ${data.introNotes?.length ? `<aside class="source-note">${data.introNotes.map((note) => `<p>${t(note)}</p>`).join("")}</aside>` : ""}
     ${costHtml}
-    <div class="recipe" id="recipe"><section class="ingredients" aria-labelledby="ingredients-title">
+    <div class="recipe${youtube ? " recipe-with-video" : ""}" id="recipe"><section class="ingredients" aria-labelledby="ingredients-title">
       <h2 id="ingredients-title">${e(ui("ingredients"))}</h2>
       <div class="ingredient-copy" data-interactive hidden><button class="button" id="copy-ingredients" type="button">${e(ui("copy"))}</button>
         <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
@@ -183,7 +189,7 @@ export function renderRecipe(
     </section><section aria-labelledby="method-title"><h2 id="method-title">${e(ui("method"))}</h2>
       ${data.timingNote ? `<p class="timing-note">${t(data.timingNote)}</p>` : ""}
       <ol>${data.steps
-        .map((step) => {
+        .map((step, index) => {
           const time = step.timing;
           if (!time.label && (time.min === undefined || time.max === undefined))
             throw new Error(`Missing timing for ${step.id}`);
@@ -191,7 +197,18 @@ export function renderRecipe(
             time.min === time.max
               ? String(time.min)
               : `${time.min}–${time.max}`;
-          return `<li data-step="${step.id}">${step.section ? `<h3 class="step-section">${t(step.section)}</h3>` : ""}<span class="step-time">${time.label ? t(time.label) : `${time.estimated ? `${e(ui("estimatedTime"))} ` : ""}${rich(minutes)} ${e(ui("minutes"))}`}${time.note ? ` · ${t(time.note)}` : ""}</span><p class="step-description">${t(step.text)}</p></li>`;
+          let clip = "";
+          if (youtube && step.videoRange) {
+            const range = step.videoRange;
+            const urls = youtubeClipUrls(youtube.id, range);
+            const interval = `${videoTimestamp(range.startSeconds)}–${videoTimestamp(range.endSeconds)}`;
+            const label = format(ui("stepVideo"), {
+              step: index + 1,
+              range: `\u2066${interval}\u2069`,
+            });
+            clip = `<figure class="step-clip"><iframe src="${e(urls.embed)}" title="${e(label)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe><figcaption><bdi dir="ltr">${e(interval)}</bdi><a href="${e(urls.source)}" target="_blank" rel="noopener noreferrer">${e(ui("stepVideoFallback"))}</a></figcaption></figure>`;
+          }
+          return `<li${youtube ? ` class="step-with-video" id="method-step-${step.id}"` : ""} data-step="${step.id}">${youtube ? '<div class="step-content">' : ""}${step.section ? `<h3 class="step-section">${t(step.section)}</h3>` : ""}<span class="step-time">${time.label ? t(time.label) : `${time.estimated ? `${e(ui("estimatedTime"))} ` : ""}${rich(minutes)} ${e(ui("minutes"))}`}${time.note ? ` · ${t(time.note)}` : ""}</span><p class="step-description">${t(step.text)}</p>${youtube ? "</div>" : ""}${clip}</li>`;
         })
         .join("")}</ol>
     </section></div>
@@ -219,6 +236,7 @@ export function renderRecipe(
     DESCRIPTION: e(local(data.description)),
     CONTENT: body,
     STORE_STYLES: styles,
+    STEP_VIDEO_STYLES: youtube ? stepVideoStyles : "",
     INTERACTIONS: `(${recipeInteractions.toString()})(JSON.parse(document.getElementById("recipe-data").textContent));`,
   };
   for (const [key, replacement] of Object.entries(replacements)) {

@@ -113,7 +113,18 @@ extract the recipe into a clean page, not a copy of the publisher's website.
 - Embed small video files and captions when practical. Ask before downloading or
   embedding large videos. If a video cannot be embedded, use a clearly labeled
   source-video link that notes it requires internet, or omit the optional section.
-  Do not bypass access restrictions or add third-party player iframes.
+  Do not bypass access restrictions. YouTube step demonstrations may use the
+  shared renderer's per-step `youtube-nocookie.com` iframes, without
+  autoplay or an external player API. Keep other third-party iframes out.
+- Video-derived steps must carry verified source-video time ranges and evidence
+  separately from cooking durations. For YouTube, provide the video ID and
+  duration plus every step's `videoRange` in JSON; never guess missing mappings.
+  Embed an actual player beside each step on desktop and below its text on
+  mobile, with that step's absolute `start` and `end` seconds. Use native lazy
+  loading, not link buttons or a shared selectable sidebar. Embed markup must
+  not depend on recipe JavaScript; retain small source links for blocked players.
+  Explain that internet is required and source links enforce only the start.
+  Hide the players and their captions in print.
 - Remove all media placeholders from finished pages. If no suitable photo is
   available, use a text-only hero; never ship broken URLs or fake media controls.
 

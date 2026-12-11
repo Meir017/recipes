@@ -96,6 +96,64 @@ Stable ingredient/step IDs, quantities, offers and cost inputs are shared across
 languages; only localized text and UI labels change. Adding a locale does not
 alter source facts or imply that a translation has been verified.
 
+## YouTube step ranges
+
+Opt in with verified metadata on the existing `video` object and a range for
+**every** preparation step. Preserve the existing cooking-minute `timing`:
+
+```json
+{
+  "video": {
+    "label": { "en": "Original cooking video" },
+    "sourceUrl": "https://www.youtube.com/watch?v=KCA7EBy1RAw",
+    "youtube": { "id": "KCA7EBy1RAw", "durationSeconds": 2089 }
+  },
+  "steps": [
+    {
+      "id": "wash-rice",
+      "text": { "en": "Wash the rice and optionally soak it." },
+      "timing": {
+        "label": {
+          "en": "Estimated washing: 5 minutes; optional soak: at least 30 minutes"
+        },
+        "estimated": true
+      },
+      "videoRange": {
+        "startSeconds": 58,
+        "endSeconds": 143,
+        "evidence": {
+          "en": "Creator captions around 0:59–2:23: washing and optional soaking."
+        }
+      }
+    }
+  ]
+}
+```
+
+This is a partial authoring example, not a complete recipe object. Source-video
+offsets are integer seconds, with `0 <= startSeconds < endSeconds <= durationSeconds`.
+Ranges may overlap or appear out of order. An enclosing range can include
+intervening demonstrations; disclose that in its localized `evidence`. Never
+derive a range from cooking times or treat clip length as cooking duration.
+The video ID must match its public YouTube source URL. Other providers retain
+their ordinary source-video link; this player does not embed arbitrary URLs.
+
+Every declared locale needs these additional `ui` labels only when opted in:
+`stepVideo` (accessible iframe title, using `{step}` and `{range}` and noting
+internet is required), and `stepVideoFallback` (blocked-player source link;
+note that it requires internet and does not enforce the end). The canonical
+template includes Hebrew labels. Recipes without step clips remain unchanged.
+
+The renderer emits an actual privacy-enhanced YouTube iframe beside **each**
+step, stacked below that step's text on mobile. These are native lazy-loaded
+embeds, not buttons, and need no recipe JavaScript, autoplay or YouTube API
+script. `start` and `end` are both **absolute** source-video seconds, not a
+duration; YouTube can seek to a nearby keyframe. Small timestamped source links
+remain below the players and enforce only the start time. Offline, file-origin
+restrictions, embedding-disabled videos or blocking can prevent playback; the
+source link always remains available. Players and their captions are not
+printed. The existing native embedded-video flow is unchanged.
+
 ## Shopping and conservative costs
 
 `shopping.stores` maps IDs to a localized name, official HTTPS `origin`, embedded

@@ -106,7 +106,38 @@ registration, validation, and publication. Do not maintain another HTML template
   for clarification, a transcript, or the written recipe before creating HTML.
   Do not fill gaps with a plausible recipe.
 
-## 4. Hand verified content to create-recipe
+## 4. Map every preparation step to the source timeline
+
+- Give every final preparation step a stable ID and a verified video range.
+  Record `startSeconds` and `endSeconds` as integer offsets from the beginning
+  of the original video, plus localized `evidence` identifying the caption
+  cues or inspected frames/audio and the action they demonstrate. Use the same
+  IDs in the `create-recipe` handoff and the page's `steps` array.
+- Inspect the first and last relevant cues/frames, rounding the start down and
+  end up when needed so the demonstration is not cut off. Include the action
+  and necessary explanation, not unrelated introductions or outros. Verify
+  `0 <= startSeconds < endSeconds <=` the metadata's video duration.
+- Map the final written step, not just its first verb. If its actions occur
+  in separate parts of the video, use an enclosing range and disclose the
+  intervening content in `evidence`, or split the preparation step without
+  changing the recipe. Ranges may overlap for shared or parallel demonstrations;
+  they need not be consecutive or in chronological order.
+- Never derive these offsets from cooking minutes, estimated step durations,
+  video runtime proportions, or equally divided chapters. Keep cooking/waiting
+  durations in `timing` unchanged. The source clip's length is not a cooking
+  instruction, especially for edited or time-lapse videos.
+- If an action is not demonstrated or its boundaries cannot be verified, report
+  the missing mapping and request source evidence or clarification. Do not
+  fabricate a range just to enable the player.
+- For YouTube, hand off the verified 11-character video ID, canonical public
+  source URL, and metadata duration in whole seconds as
+  `video.youtube: {id, durationSeconds}`. Put each verified range in
+  `steps[].videoRange: {startSeconds, endSeconds, evidence}`. Follow
+  `tools\recipes\README.md` for the renderer's conditional localized UI labels.
+  Other providers still need timeline evidence in the handoff, but must use a
+  source link rather than an invented YouTube embed.
+
+## 5. Hand verified content to create-recipe
 
 Invoke `create-recipe` through the available skill mechanism, or resume its
 loaded instructions if it is already active. Do not reinvoke an active skill.
@@ -123,10 +154,18 @@ can read):
 - Provenance for critical facts: description, written recipe, caption cues, or
   inspected frames/audio with timestamps. Identify automatic transcripts/OCR
   and how uncertain values were resolved. Do not mark unresolved facts verified.
+- The per-step video ranges and evidence from section 4, kept separate from
+  cooking minutes, and the original video's verified ID and duration.
 - Verified image paths or URLs, dimensions, format, alt-text context and credits;
   available caption files; and whether any video download or embedding was
-  approved. If not embedding, supply the public source-video link, not an
-  expiring stream URL, and require an internet-access label.
+  approved. Supply the public source-video link, not an expiring stream URL,
+  and require an internet-access label. YouTube step clips use the renderer's
+  actual privacy-enhanced iframe beside each step, stacked below that step's
+  text on mobile, with verified absolute `start` and `end` seconds. Do not
+  substitute link buttons or a shared selectable player, or download/re-encode
+  clips. Use native lazy loading and accessible titles; retain small timestamped
+  fallback links for blocked players. Embed markup needs no recipe JavaScript.
+  No autoplay or player API dependency; hide players and captions when printing.
 
 Tell `create-recipe` that extraction is complete and to consume this verified
 video handoff rather than route back to this skill or require a recipe webpage.

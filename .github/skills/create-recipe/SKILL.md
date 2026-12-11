@@ -138,6 +138,12 @@ routing back to it. This skill remains responsible for creating the HTML.
 - Include extra gallery photos only when they help explain the recipe.
 - Follow `AGENTS.md` for optional video, posters, captions, and size limits.
   Never invent media or generate images unless the user explicitly requests it.
+- For a verified YouTube handoff, preserve `video.youtube` metadata and every
+  step's `videoRange` with source evidence. Keep these original-video seconds
+  separate from cooking-minute `timing`. Use the shared renderer's actual
+  per-step embedded players and timestamped fallback links, not authored iframe
+  HTML. Complete its conditional UI labels in every declared locale; do not
+  invent missing ranges or silently drop a step's demonstration.
 - If no suitable media can be retrieved, omit that optional section and note
   the limitation plainly. Never leave broken images or template placeholders.
 - Keep temporary downloads outside the repository and clean up task-specific
@@ -215,6 +221,13 @@ routing back to it. This skill remains responsible for creating the HTML.
   readable RTL/LTR text, loaded images, and no clipping or horizontal overflow.
 - Check print styles and controls; optional galleries and videos should not
   clutter the printed recipe.
+- For step clips, verify every range against its source cues/frames and video
+  duration. Every step must show its own actual iframe with the correct absolute
+  `start`/`end` seconds, native lazy loading and no autoplay, not a link button.
+  Verify players sit beside their steps on desktop and below the corresponding
+  text on mobile, need no recipe JavaScript, and have accessible titles
+  and timestamped fallback links when embedding fails. Keep players and their
+  captions out of print.
 - Verify the copy button copies every ingredient and group heading in order,
   excludes UI, shopping details and preparation text, reports success only after
   copying succeeds, and offers manual copying when clipboard access fails or is

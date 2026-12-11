@@ -16,6 +16,11 @@ export interface EmbeddedImage {
   alt: Localized;
   credit?: Localized;
 }
+export interface VideoRange {
+  startSeconds: number;
+  endSeconds: number;
+  evidence: Localized;
+}
 export interface Offer {
   store: string;
   name: Localized;
@@ -66,6 +71,7 @@ export interface RecipeData {
     poster?: string;
     captions?: { src: string; language: string; label: Localized };
     sourceUrl?: string;
+    youtube?: { id: string; durationSeconds: number };
   };
   facts: { label: Localized; value: Localized }[];
   ingredientGroups: { id: string; title?: Localized; items: Ingredient[] }[];
@@ -73,6 +79,7 @@ export interface RecipeData {
     id: string;
     section?: Localized;
     text: Localized;
+    videoRange?: VideoRange;
     timing: {
       min?: number;
       max?: number;
@@ -102,6 +109,8 @@ export interface RecipeData {
     };
   };
 }
+
+export const STEP_VIDEO_UI_KEYS = ["stepVideo", "stepVideoFallback"] as const;
 
 export const UI_KEYS = [
   "jump",
