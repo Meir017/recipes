@@ -157,16 +157,19 @@ export function renderRecipe(
       ${data.category ? `<p class="eyebrow">${t(data.category)}</p>` : ""}
       <h1 id="recipe-title">${t(data.title)}</h1><p class="description">${t(data.description)}</p>
       ${
-        data.source.author || data.source.publisher
-          ? `<p class="byline">${[data.source.author, data.source.publisher]
-              .filter((value): value is Localized => value !== undefined)
-              .map(t)
-              .join(" · ")}</p>`
-          : ""
+        data.byline
+          ? `<p class="byline">${t(data.byline)}</p>`
+          : data.source.author || data.source.publisher
+            ? `<p class="byline">${[data.source.author, data.source.publisher]
+                .filter((value): value is Localized => value !== undefined)
+                .map(t)
+                .join(" · ")}</p>`
+            : ""
       }
       <div class="actions"><a class="button primary" href="#recipe">${e(ui("jump"))}</a><button class="button" type="button" data-interactive hidden onclick="window.print()">${e(ui("print"))}</button>${hasOffers ? `<label class="button prices-toggle"><input type="checkbox" role="switch" id="show-prices"><span class="price-switch" aria-hidden="true"></span>${e(ui("showPrices"))}</label>` : ""}</div>
     </div>${data.hero ? image(data.hero, true) : ""}</div>
     ${data.facts.length ? `<dl class="details">${data.facts.map((fact) => `<div><dt>${t(fact.label)}</dt><dd>${t(fact.value)}</dd></div>`).join("")}</dl>` : ""}</header>
+    ${data.introNotes?.length ? `<aside class="source-note">${data.introNotes.map((note) => `<p>${t(note)}</p>`).join("")}</aside>` : ""}
     ${costHtml}
     <div class="recipe" id="recipe"><section class="ingredients" aria-labelledby="ingredients-title">
       <h2 id="ingredients-title">${e(ui("ingredients"))}</h2>
@@ -181,17 +184,20 @@ export function renderRecipe(
       <ol>${data.steps
         .map((step) => {
           const time = step.timing;
+          if (!time.label && (time.min === undefined || time.max === undefined))
+            throw new Error(`Missing timing for ${step.id}`);
           const minutes =
             time.min === time.max
               ? String(time.min)
               : `${time.min}–${time.max}`;
-          return `<li data-step="${step.id}"><span class="step-time">${time.estimated ? `${e(ui("estimatedTime"))} ` : ""}${rich(minutes)} ${e(ui("minutes"))}${time.note ? ` · ${t(time.note)}` : ""}</span><p class="step-description">${t(step.text)}</p></li>`;
+          return `<li data-step="${step.id}">${step.section ? `<h3 class="step-section">${t(step.section)}</h3>` : ""}<span class="step-time">${time.label ? t(time.label) : `${time.estimated ? `${e(ui("estimatedTime"))} ` : ""}${rich(minutes)} ${e(ui("minutes"))}`}${time.note ? ` · ${t(time.note)}` : ""}</span><p class="step-description">${t(step.text)}</p></li>`;
         })
         .join("")}</ol>
     </section></div>
+    ${data.notes?.map((note) => `<section class="recipe-notes" aria-labelledby="note-${note.id}"><h2 id="note-${note.id}">${t(note.title)}</h2>${note.paragraphs.map((paragraph) => `<p>${t(paragraph)}</p>`).join("")}${note.items.length ? `<ul>${note.items.map((item) => `<li>${t(item)}</li>`).join("")}</ul>` : ""}</section>`).join("") ?? ""}
     ${data.gallery.length ? `<section class="media-section" aria-labelledby="gallery-title"><h2 id="gallery-title">${e(ui("gallery"))}</h2><div class="gallery">${data.gallery.map((item) => image(item)).join("")}</div></section>` : ""}
     ${video}
-    <footer>${e(ui("source"))} <a href="${e(data.source.url)}">${t(data.title)}${data.source.author ? ` — ${t(data.source.author)}` : ""}${data.source.publisher ? `, ${t(data.source.publisher)}` : ""}</a>${data.source.archive ? ` · <a href="${e(data.source.archive.url)}">${t(data.source.archive.label)}</a>` : ""}.${hasOffers ? ` <span class="shopping-only">${e(ui("logoCredit"))}</span>` : ""}</footer>
+    <footer>${e(ui("source"))} <a href="${e(data.source.url)}">${data.source.label ? t(data.source.label) : `${t(data.title)}${data.source.author ? ` — ${t(data.source.author)}` : ""}${data.source.publisher ? `, ${t(data.source.publisher)}` : ""}`}</a>${data.source.archive ? ` · <a href="${e(data.source.archive.url)}">${t(data.source.archive.label)}</a>` : ""}.${data.source.note ? ` ${t(data.source.note)}` : ""}${data.source.references?.map((reference) => ` <a href="${e(reference.url)}">${t(reference.label)}</a>`).join("") ?? ""}${hasOffers ? ` <span class="shopping-only">${e(ui("logoCredit"))}</span>` : ""}</footer>
   </article></main>${popover}`;
   const script = recipeDataScript(template);
   let output = template.replace(

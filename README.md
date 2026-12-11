@@ -76,10 +76,10 @@ To add a recipe manually:
 4. Check the page on desktop and mobile, with and without JavaScript, then add
    its link to `index.html` and the recipe table above.
 
-For JSON-backed pages, edit the embedded data and regenerate rather than editing
-the derived HTML. This is an authoring tool only: the published site and saved
-recipes still need no installation or build. Existing legacy recipe pages do not
-need migration.
+All recipe pages use JSON-backed authoring. Edit the embedded data and regenerate
+rather than editing the derived HTML. This is an authoring tool only: the published site and saved
+recipes still need no installation or build. The authoring tests check every
+recipe against the shared template.
 
 ## Writing repository tools
 

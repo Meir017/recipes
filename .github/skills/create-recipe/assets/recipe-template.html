@@ -229,6 +229,11 @@
         font-weight: bold;
       }
       .step-description { margin: 0; }
+      .step-section { margin: 0 0 10px; color: var(--green); font-size: 1.05rem; }
+      .source-note, .recipe-notes { margin: 24px 40px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 12px; }
+      .source-note { background: #f7f5ee; font-size: 0.9rem; }
+      .source-note p, .recipe-notes p { margin: 0 0 10px; }
+      .source-note p:last-child, .recipe-notes p:last-child { margin-bottom: 0; }
       .timing-note, .shopping-note { margin: 0 0 20px; color: var(--muted); font-size: 0.85rem; }
       .ingredients ul { padding: 0; list-style: none; }
       .ingredients li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 0; }
@@ -341,6 +346,7 @@
         .recipe { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 28px 24px; }
         .recipe-cost { margin-inline: 24px; padding: 16px; }
         .media-section { margin-inline: 24px; }
+        .source-note, .recipe-notes { margin-inline: 24px; }
         .gallery { grid-template-columns: minmax(0, 1fr); }
         footer { margin-inline: 24px; }
       }
@@ -359,6 +365,7 @@
         .details div:nth-child(3) { border-inline-start: 1px solid var(--line); }
         .recipe { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; padding: 20px 0; }
         .ingredients { padding: 14px; }
+        .source-note, .recipe-notes { margin: 12px 0; padding: 12px; }
         .ingredients li { display: list-item; }
         .ingredients ul { padding-inline-start: 19px; list-style: disc; }
         h1 { font-size: 28pt; }

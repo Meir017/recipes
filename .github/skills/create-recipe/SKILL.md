@@ -156,6 +156,11 @@ routing back to it. This skill remains responsible for creating the HTML.
   only when requested and verified; every declared locale must be complete.
   Omit unsupported optional data, use explicit `null` for unknown prices and
   shopping provenance, and never infer missing quantity conversions.
+- Preserve source caveats and storage notes in `introNotes`/`notes`, method
+  variations in step `section` headings, and book/adaptation/sponsorship credit
+  in `source.note` or `source.references`. For compound or open-ended waiting,
+  use an exact localized `timing.label`; do not turn optional or overlapping
+  waits into an invented finite total.
 - Replace data placeholders, then generate static HTML from the repository root:
 
   ```powershell

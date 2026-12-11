@@ -191,6 +191,59 @@ describe("static JSON authoring", () => {
     expect(html).toContain('class="ingredient-offers shopping-only"');
     expect(html).toContain('id="method-title"');
   });
+  test("preserves grouped methods, exact compound timings, notes and source references", () => {
+    const data = fixture();
+    data.byline = { he: "Original byline" };
+    data.introNotes = [
+      { he: "Demo amounts differ from shopping list amounts." },
+    ];
+    data.notes = [
+      {
+        id: "storage",
+        title: { he: "Storage & source notes" },
+        paragraphs: [
+          { he: "An ingredient's missing instruction remains unknown." },
+        ],
+        items: [{ he: "Freeze in a sealed container." }],
+      },
+    ];
+    data.source.label = { he: "Original linked attribution" };
+    data.source.note = { he: "Adapted from a cookbook." };
+    data.source.references = [
+      { url: "https://example.com/book", label: { he: "Cookbook" } },
+    ];
+    const step = data.steps[0];
+    if (!step) throw new Error("Missing fixture step");
+    step.section = { he: "First variation" };
+    step.timing = {
+      label: {
+        he: "Estimated: 5 minutes + optional soak of at least 30 minutes",
+      },
+      estimated: true,
+    };
+    const html = renderRecipe(data, template);
+    expect(extractRecipe(html)).toEqual(parseRecipe(data));
+    expect(html).toContain('<h3 class="step-section">First variation</h3>');
+    expect(html).toContain("optional soak of at least 30 minutes");
+    expect(html).toContain('aria-labelledby="note-storage"');
+    expect(html).toContain("<li>Freeze in a sealed container.</li>");
+    expect(html).toContain(
+      ">Original linked attribution</a>. Adapted from a cookbook.",
+    );
+    expect(html).toContain('href="https://example.com/book">Cookbook</a>');
+    expect(html).not.toContain("undefined");
+    step.timing = { estimated: true };
+    expect(() => parseRecipe(data)).toThrow(
+      "numeric range or an exact localized minutes label",
+    );
+    step.timing = { min: 2, label: { he: "Two minutes" }, estimated: true };
+    expect(() => parseRecipe(data)).toThrow("timing.max");
+    step.timing = { min: 2, max: 3, estimated: true };
+    const note = data.notes[0];
+    if (!note) throw new Error("Missing fixture note");
+    data.notes.push(note);
+    expect(() => parseRecipe(data)).toThrow("duplicate");
+  });
   test("keeps lengthy offer notes behind a localized accessible disclosure", () => {
     const data = mushroom();
     const ui = data.locales.he?.ui;

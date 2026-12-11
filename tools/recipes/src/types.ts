@@ -40,8 +40,19 @@ export interface RecipeData {
   title: Localized;
   description: Localized;
   category?: Localized;
+  byline?: Localized;
+  introNotes?: Localized[];
+  notes?: {
+    id: string;
+    title: Localized;
+    paragraphs: Localized[];
+    items: Localized[];
+  }[];
   source: {
     url: string;
+    label?: Localized;
+    note?: Localized;
+    references?: { url: string; label: Localized }[];
     author?: Localized;
     publisher?: Localized;
     archive?: { url: string; label: Localized };
@@ -60,10 +71,12 @@ export interface RecipeData {
   ingredientGroups: { id: string; title?: Localized; items: Ingredient[] }[];
   steps: {
     id: string;
+    section?: Localized;
     text: Localized;
     timing: {
-      min: number;
-      max: number;
+      min?: number;
+      max?: number;
+      label?: Localized;
       estimated: boolean;
       note?: Localized;
       sourceMinutes?: { min: number; max: number }[];

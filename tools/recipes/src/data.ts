@@ -146,6 +146,9 @@ export function parseRecipe(value: unknown): RecipeData {
     "title",
     "description",
     "category",
+    "byline",
+    "introNotes",
+    "notes",
     "source",
     "hero",
     "gallery",
@@ -194,6 +197,9 @@ export function parseRecipe(value: unknown): RecipeData {
   }
   const source = object(v.source, "source", [
     "url",
+    "label",
+    "note",
+    "references",
     "author",
     "publisher",
     "archive",
@@ -206,8 +212,37 @@ export function parseRecipe(value: unknown): RecipeData {
     title: localized(v.title, "title"),
     description: localized(v.description, "description"),
     category: optional(v.category, "category", localized),
+    byline: optional(v.byline, "byline", localized),
+    introNotes: optional(v.introNotes, "introNotes", (raw, path) =>
+      array(raw, path, localized),
+    ),
+    notes: optional(v.notes, "notes", (raw, path) =>
+      array(raw, path, (raw, path) => {
+        const note = object(raw, path, ["id", "title", "paragraphs", "items"]);
+        return {
+          id: id(note.id, `${path}.id`),
+          title: localized(note.title, `${path}.title`),
+          paragraphs: array(note.paragraphs, `${path}.paragraphs`, localized),
+          items: array(note.items, `${path}.items`, localized),
+        };
+      }),
+    ),
     source: {
       url: url(source.url, "source.url"),
+      label: optional(source.label, "source.label", localized),
+      note: optional(source.note, "source.note", localized),
+      references: optional(
+        source.references,
+        "source.references",
+        (raw, path) =>
+          array(raw, path, (raw, path) => {
+            const reference = object(raw, path, ["url", "label"]);
+            return {
+              url: url(reference.url, `${path}.url`),
+              label: localized(reference.label, `${path}.label`),
+            };
+          }),
+      ),
       author: optional(source.author, "source.author", localized),
       publisher: optional(source.publisher, "source.publisher", localized),
       archive: optional(source.archive, "source.archive", (raw, path) => {
@@ -290,19 +325,37 @@ export function parseRecipe(value: unknown): RecipeData {
       },
     ),
     steps: array(v.steps, "steps", (raw, path) => {
-      const step = object(raw, path, ["id", "text", "timing"]);
-      const timing = object(step.timing, `${path}.timing`);
+      const step = object(raw, path, ["id", "section", "text", "timing"]);
+      const timing = object(step.timing, `${path}.timing`, [
+        "min",
+        "max",
+        "label",
+        "estimated",
+        "note",
+        "sourceMinutes",
+      ]);
       if (typeof timing.estimated !== "boolean")
         fail(`${path}.timing.estimated`, "expected a boolean");
+      const numeric = timing.min !== undefined || timing.max !== undefined;
+      if (!numeric && !timing.label)
+        fail(
+          `${path}.timing`,
+          "provide a numeric range or an exact localized minutes label",
+        );
       return {
         id: id(step.id, `${path}.id`),
+        section: optional(step.section, `${path}.section`, localized),
         text: localized(step.text, `${path}.text`),
         timing: {
-          ...range(timing, `${path}.timing`, [
-            "estimated",
-            "note",
-            "sourceMinutes",
-          ]),
+          ...(numeric
+            ? range(timing, `${path}.timing`, [
+                "estimated",
+                "note",
+                "sourceMinutes",
+                "label",
+              ])
+            : {}),
+          label: optional(timing.label, `${path}.timing.label`, localized),
           estimated: timing.estimated,
           note: optional(timing.note, `${path}.timing.note`, localized),
           sourceMinutes: optional(
@@ -330,6 +383,7 @@ export function parseRecipe(value: unknown): RecipeData {
     data.steps.map((step) => step.id),
     "steps",
   );
+  unique(data.notes?.map((note) => note.id) ?? [], "notes");
   if (v.shopping !== undefined && v.shopping !== null) {
     const shopping = object(v.shopping, "shopping", [
       "hint",

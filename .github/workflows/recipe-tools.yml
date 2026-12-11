@@ -6,14 +6,14 @@ on:
       - "tools/recipes/**"
       - ".github/skills/create-recipe/assets/recipe-template.html"
       - "docs/recipe-template.html"
-      - "mushroom-cannelloni.html"
+      - "*.html"
       - ".github/workflows/recipe-tools.yml"
   pull_request:
     paths:
       - "tools/recipes/**"
       - ".github/skills/create-recipe/assets/recipe-template.html"
       - "docs/recipe-template.html"
-      - "mushroom-cannelloni.html"
+      - "*.html"
       - ".github/workflows/recipe-tools.yml"
 
 permissions:
@@ -34,4 +34,3 @@ jobs:
       - run: bun test
       - run: bun run typecheck
       - run: bun run format:check
-      - run: bun run render ../../mushroom-cannelloni.html --check
