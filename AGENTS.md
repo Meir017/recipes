@@ -24,7 +24,7 @@ extract the recipe into a clean page, not a copy of the publisher's website.
 - Add each new recipe to `index.html` and the recipe table in `README.md`.
 - The index is also JSON-backed: edit its `index-data` entries, including
   ingredient search keywords. Regenerate with
-  `bun run --cwd tools\recipes render ..\..\index.html`.
+  `npm run build` from the repository root (requires Bun).
   The renderer generates both cards and quick-navigation links; keep search
   entirely client-side and all links usable without scripts.
 - The `.github\skills\create-recipe\SKILL.md` skill describes the URL-to-page

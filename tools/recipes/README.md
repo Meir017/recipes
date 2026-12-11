@@ -21,6 +21,10 @@ and ingredient `keywords`), then run `bun run render ..\..\index.html`.
 The shared CLI detects the data block and uses `assets\index-template.html`.
 Use `--check` to detect stale generated markup.
 
+From the repository root, `npm run build` delegates to this same renderer;
+`npm run build -- --check` validates without writing. Bun must be installed,
+but the root package has no dependencies and needs no install step.
+
 The renderer generates both cards and sidebar links as static HTML. The browser
 filters both lists locally across titles, descriptions, details, keywords and
 file slugs; all search terms must match. Search ignores case, diacritics and

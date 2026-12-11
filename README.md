@@ -37,6 +37,20 @@ Recipes with shopping data start with prices hidden. Use the price switch to
 reveal store links and partial costs without hiding ingredients or preparation.
 The switch works without JavaScript; opening store links requires internet.
 
+## Regenerating the index
+
+With npm and Bun installed, run from the repository root:
+
+```powershell
+npm run build
+```
+
+This regenerates `index.html` from its embedded `index-data` JSON using the
+existing authoring renderer and index template. No `npm install` is needed.
+Use `npm run build -- --check` to check for stale output without writing.
+This optional authoring step does not change the site's client-side behavior;
+viewing and publishing the committed HTML still require no build.
+
 ## Adding a recipe
 
 With Copilot CLI, use the repository's

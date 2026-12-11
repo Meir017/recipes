@@ -1,0 +1,7 @@
+{
+  "name": "recipes",
+  "private": true,
+  "scripts": {
+    "build": "bun run --cwd tools/recipes render ../../index.html"
+  }
+}
