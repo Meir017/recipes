@@ -1,7 +1,7 @@
 ---
 import { serializeRecipe } from "../../src/render.ts";
-import { initializeTheme } from "../../src/theme.ts";
 import SiteHeader from "../components/SiteHeader.astro";
+import ThemeScript from "../components/ThemeScript.astro";
 import themeStyles from "../styles/theme.css?raw";
 interface Props {
   locale: string;
@@ -27,10 +27,6 @@ const {
   themeLabel,
   catalogLabel,
 } = Astro.props;
-const scripts = `const themeButton = document.getElementById("theme-toggle");
-if (!(themeButton instanceof HTMLButtonElement)) throw new Error("Missing theme toggle");
-(${initializeTheme.toString()})(document.documentElement, themeButton, matchMedia("(prefers-color-scheme: dark)"));
-${interactions}`;
 ---
 
 <!doctype html>
@@ -40,6 +36,7 @@ ${interactions}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <ThemeScript />
     <style is:inline set:html={`${css}\n${themeStyles}`}></style>
   </head>
   <body>
@@ -53,6 +50,6 @@ ${interactions}`;
       id={dataId}
       set:html={`\n${serializeRecipe(data)}\n`}
     ></script>
-    <script is:inline set:html={scripts}></script>
+    <script is:inline set:html={interactions}></script>
   </body>
 </html>

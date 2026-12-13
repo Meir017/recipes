@@ -48,8 +48,10 @@ On mobile, quick navigation can be expanded above the results.
 
 Every recipe has a “Back to catalog” link that also works offline. The catalog
 and recipes share a sun/moon theme toggle and follow the device color scheme,
-including without JavaScript. Manual theme choices apply only to the current
-page; no preference is stored. Printing always uses the light palette.
+including without JavaScript. Explicit theme choices are saved in browser local
+storage and restored across navigation and reloads. If storage is blocked, the
+toggle still works for the current page; a warning is logged. File-URL storage
+sharing depends on the browser. Printing always uses the light palette.
 
 Recipes with shopping data start with prices hidden. Use the price switch to
 reveal store links and partial costs without hiding ingredients or preparation.

@@ -82,9 +82,11 @@ extract the recipe into a clean page, not a copy of the publisher's website.
 - Every page uses the shared `Page.astro` layout and `SiteHeader.astro`.
   Recipe headers include a localized `backToCatalog` link to `index.html`;
   every page has the shared `darkMode` toggle. Keep both labels in locale UI JSON.
-- Keep shared light/dark tokens in `tools\recipes\site\styles\theme.css` and theme
-  behavior in `tools\recipes\src\theme.ts`. Inline them in generated HTML; follow
-  the system without JavaScript, keep manual choices page-local, and print light.
+- Keep shared light/dark tokens in `tools\recipes\site\styles\theme.css` and the
+  inline theme script in `tools\recipes\site\components\ThemeScript.astro`.
+  Restore explicit choices from `recipes:theme` localStorage in the head before
+  paint, persist changes across navigation, otherwise follow the system, and
+  always print light. Blocked storage must not break reading or theme controls.
 
 - Use the template's warm off-white background, cream card, muted olive accents,
   terracotta step numbers, generous spacing, and rounded corners.

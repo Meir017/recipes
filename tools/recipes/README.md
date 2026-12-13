@@ -26,8 +26,14 @@ Keep the canonical recipe template and its `docs` copy identical when changing C
 `Page.astro` also composes `SiteHeader.astro`: recipes get a localized catalog
 link to `index.html`, and every page gets the same theme toggle. Shared palette
 and header styles live in `site\styles\theme.css`, imported as raw text and
-embedded in the HTML. `src\theme.ts` initializes the toggle independently of
-index search or recipe interactions. Recipe locales require `darkMode` and
+embedded in the HTML. `ThemeScript.astro` uses Astro's
+[documented inline-script theme pattern](https://docs.astro.build/en/tutorial/6-islands/2/),
+running in the head before styles/body to prevent a wrong-theme flash.
+Only explicit choices are saved under `recipes:theme` in localStorage; without
+a saved choice, system changes remain live. Browser-history restores re-read
+the choice. Blocked storage logs a warning and leaves the toggle functional;
+cross-file persistence for `file:` URLs is browser-dependent. No client router
+or external JavaScript is needed. Recipe locales require `darkMode` and
 `backToCatalog` UI labels; index locales retain their existing `darkMode` label.
 
 The full-site command validates filename/recipe-ID agreement and complete index
@@ -67,8 +73,9 @@ Without JavaScript, the search controls stay hidden and all recipe links work.
 Printing includes the full collection even when a search is active.
 
 Every page follows the device color scheme, including without JavaScript. Its
-48px sun/moon button overrides the theme for the current page only; no preference
-is stored. Printing always uses the light palette. Keep its localized `darkMode`
+48px sun/moon button saves an explicit light/dark choice across navigation and
+reloads when browser storage is available. Printing always uses the light palette
+without changing the saved choice. Keep its localized `darkMode`
 label fixed and expose the current dark state with `aria-pressed`, following the
 [WAI-ARIA toggle-button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/).
 The moon offers dark mode and the sun offers light mode, using inline decorative

@@ -3,7 +3,6 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "vitest";
 import { extractIndex, parseIndex, type IndexData } from "../src/index.ts";
 import { filterIndex } from "../src/index-interactions.ts";
-import { initializeTheme } from "../src/theme.ts";
 import { recipeDataScript } from "../src/data.ts";
 
 const template = await readFile(
@@ -76,35 +75,12 @@ test("index filters titles, descriptions, ingredients and slugs using all query 
     "Missing index translation",
   );
 });
-test("theme follows the system until toggled, then preserves the explicit page choice", async () => {
-  const root: Pick<HTMLElement, "dataset"> = { dataset: {} };
-  const attributes = new Map<string, string>();
-  const button = Object.assign(new EventTarget(), {
-    hidden: true,
-    setAttribute: (name: string, value: string) => {
-      attributes.set(name, value);
-    },
-  });
-  const preference = Object.assign(new EventTarget(), { matches: true });
-  initializeTheme(root, button, preference);
-  expect(button.hidden).toBe(false);
-  expect(root.dataset.theme).toBe("dark");
-  expect(attributes.get("aria-pressed")).toBe("true");
-  preference.matches = false;
-  preference.dispatchEvent(new Event("change"));
-  expect(root.dataset.theme).toBe("light");
-  expect(attributes.get("aria-pressed")).toBe("false");
-  button.dispatchEvent(new Event("click"));
-  expect(root.dataset.theme).toBe("dark");
-  expect(attributes.get("aria-pressed")).toBe("true");
-  preference.dispatchEvent(new Event("change"));
-  expect(root.dataset.theme).toBe("dark");
-  button.dispatchEvent(new Event("click"));
-  expect(root.dataset.theme).toBe("light");
-  expect(attributes.get("aria-pressed")).toBe("false");
-  preference.matches = true;
-  preference.dispatchEvent(new Event("change"));
-  expect(root.dataset.theme).toBe("light");
+test("the shared Astro theme script runs in the document head before styles", async () => {
+  const rendered = await renderIndex(fixture(), template);
+  const head = rendered.slice(0, rendered.indexOf("</head>"));
+  expect(head).toContain("recipes:theme");
+  expect(head.indexOf("<script")).toBeLessThan(head.indexOf("<style"));
+  expect(head).not.toContain('src="');
 });
 test("theme toggle has a localized stable name, decorative icons and no inert no-script control", async () => {
   const data = fixture();

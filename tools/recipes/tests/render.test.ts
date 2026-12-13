@@ -301,7 +301,7 @@ describe("static JSON authoring", () => {
     expect(html).not.toContain("<img src=x");
     expect(recipeDataScript(html).json).toContain("\\u003c/script\\u003e");
     expect(extractRecipe(html).title.he).toBe(data.title.he);
-    expect(html.match(/<script\b/g)?.length).toBe(2);
+    expect(html.match(/<script\b/g)?.length).toBe(3);
   });
   test("generates static text, accessible controls and RTL-safe numeric sequences", async () => {
     expect(template).toBe(referenceTemplate);
