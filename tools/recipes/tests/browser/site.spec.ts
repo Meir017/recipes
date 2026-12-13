@@ -45,7 +45,7 @@ for (const source of pages) {
         source.data.locales[source.locale]?.ui.backToCatalog ?? "",
       );
     }
-    const structure = await page.evaluate(async () => {
+    const { runtime, ...structure } = await page.evaluate(async () => {
       for (const image of document.images) image.loading = "eager";
       await Promise.all([...document.images].map((image) => image.decode()));
       const ids = [...document.querySelectorAll("[id]")].map((node) => node.id);
@@ -58,6 +58,25 @@ for (const source of pages) {
         externalAssets: document.querySelectorAll(
           'script[src], link[rel="stylesheet"], img:not([src^="data:image/"]), video source:not([src^="data:video/"])',
         ).length,
+        runtime: {
+          scripts: [...document.scripts].map((script) => ({
+            type: script.type,
+            id: script.id,
+            bytes: new TextEncoder().encode(script.textContent ?? "")
+              .byteLength,
+          })),
+          handlers: [...document.querySelectorAll("*")].flatMap((element) =>
+            [...element.attributes]
+              .filter((attribute) => /^on/i.test(attribute.name))
+              .map((attribute) => ({
+                name: attribute.name,
+                value: attribute.value,
+              })),
+          ),
+          javascriptLinks: [...document.querySelectorAll("a[href]")]
+            .map((link) => link.getAttribute("href") ?? "")
+            .filter((href) => /^\s*javascript:/i.test(href)),
+        },
       };
     });
     expect(structure).toEqual({
@@ -66,6 +85,31 @@ for (const source of pages) {
       brokenJumps: 0,
       externalAssets: 0,
     });
+    const dataScripts = runtime.scripts.filter(
+      (script) => script.type === "application/json",
+    );
+    expect(dataScripts).toHaveLength(1);
+    expect(dataScripts[0]?.id).toBe(
+      source.kind === "index" ? "index-data" : "recipe-data",
+    );
+    const executable = runtime.scripts.filter(
+      (script) => script.type !== "application/json",
+    );
+    expect(executable.length).toBeLessThanOrEqual(2);
+    expect(
+      executable.every((script) =>
+        ["", "text/javascript", "module"].includes(script.type),
+      ),
+    ).toBe(true);
+    expect(
+      executable.reduce((bytes, script) => bytes + script.bytes, 0),
+    ).toBeLessThanOrEqual(source.kind === "index" ? 4806 : 9757);
+    expect(runtime.handlers.length).toBeLessThanOrEqual(
+      source.kind === "index" ? 0 : 1,
+    );
+    for (const handler of runtime.handlers)
+      expect(handler).toEqual({ name: "onclick", value: "window.print()" });
+    expect(runtime.javascriptLinks).toEqual([]);
     const json = await page
       .locator(
         `script#${source.kind === "index" ? "index-data" : "recipe-data"}`,
@@ -266,7 +310,20 @@ test("index search, theme keyboard toggle, system changes and light printing", a
   await expect(toggle).toBeHidden();
 });
 
-test("ingredient copying preserves only grouped ingredients and exposes blocked-clipboard fallback", async ({
+test("print action invokes the browser print command", async ({ page }) => {
+  await page.goto(url(mushroom.slug));
+  await page.evaluate(() => {
+    window.print = () => Reflect.set(window, "printInvoked", true);
+  });
+  const label = mushroom.data.locales[mushroom.locale]?.ui.print;
+  if (!label) throw new Error("Missing print label");
+  await page.getByRole("button", { name: label, exact: true }).click();
+  expect(await page.evaluate(() => Reflect.get(window, "printInvoked"))).toBe(
+    true,
+  );
+});
+
+test("ingredient copying preserves only grouped ingredients and handles blocked or unavailable clipboard access", async ({
   page,
 }) => {
   await page.goto(url(mushroom.slug));
@@ -287,31 +344,35 @@ test("ingredient copying preserves only grouped ingredients and exposes blocked-
   await expect(page.locator("#copy-status")).toHaveText(
     mushroom.data.locales[mushroom.locale]?.ui.copied ?? "",
   );
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: {
-        writeText: async () => {
-          throw new DOMException("Clipboard blocked", "NotAllowedError");
-        },
-      },
-    });
-  });
-  await page.locator("#copy-ingredients").click();
-  const textarea = page.locator("#ingredients-text");
-  await expect(textarea).toBeVisible();
-  await expect(textarea).toHaveValue(ingredientText);
-  await expect(textarea).toBeFocused();
-  await expect(page.locator("#copy-status")).toHaveText(
-    mushroom.data.locales[mushroom.locale]?.ui.copyFailed ?? "",
-  );
-  expect(
-    await textarea.evaluate((node) => {
-      if (!(node instanceof HTMLTextAreaElement))
-        throw new Error("Expected copy textarea");
-      return node.selectionEnd - node.selectionStart;
-    }),
-  ).toBe(ingredientText.length);
+  for (const available of [true, false]) {
+    await page.evaluate((available) => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: available
+          ? {
+              writeText: async () => {
+                throw new DOMException("Clipboard blocked", "NotAllowedError");
+              },
+            }
+          : undefined,
+      });
+    }, available);
+    await page.locator("#copy-ingredients").click();
+    const textarea = page.locator("#ingredients-text");
+    await expect(textarea).toBeVisible();
+    await expect(textarea).toHaveValue(ingredientText);
+    await expect(textarea).toBeFocused();
+    await expect(page.locator("#copy-status")).toHaveText(
+      mushroom.data.locales[mushroom.locale]?.ui.copyFailed ?? "",
+    );
+    expect(
+      await textarea.evaluate((node) => {
+        if (!(node instanceof HTMLTextAreaElement))
+          throw new Error("Expected copy textarea");
+        return node.selectionEnd - node.selectionStart;
+      }),
+    ).toBe(ingredientText.length);
+  }
 });
 
 test("shopping disclosure, product popover and Escape still work", async ({
@@ -408,6 +469,18 @@ test("all pages remain usable without JavaScript, including native price switchi
         await expect(page.locator(".step-time")).toHaveCount(
           source.data.steps.length,
         );
+        expect(
+          await page.locator(".step-description").allTextContents(),
+        ).toEqual(source.data.steps.map((step) => step.text[source.locale]));
+        const sourceCredit = page.locator("article > footer");
+        await expect(
+          sourceCredit.locator("a", { hasText: /.+/ }).first(),
+        ).toHaveAttribute("href", source.data.source.url);
+        await page.emulateMedia({ media: "print" });
+        await expect(sourceCredit).toBeVisible();
+        await expect(page.locator(".ingredient-text").first()).toBeVisible();
+        await expect(page.locator(".step-description").first()).toBeVisible();
+        await page.emulateMedia({ media: "screen" });
         await page.locator(".catalog-link").click();
         await expect(page).toHaveURL(url("index"));
       }

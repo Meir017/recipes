@@ -116,6 +116,28 @@ decoding, printing, no-JavaScript access, search, dark mode and clipboard fallba
 Windows tests use installed Chrome. On Linux, install the pinned test browser
 once with `bun run playwright install --with-deps chromium` (CI does this).
 
+### Browser JavaScript boundary
+
+The browser suite inventories the generated DOM separately from the embedded
+JSON data block. Executable script budgets are ceilings, so removing JavaScript
+does not require relaxing the tests:
+
+| Page    | Inline executable scripts | Script bytes (UTF-8, uncompressed) | Inline event handlers                      |
+| ------- | ------------------------- | ---------------------------------- | ------------------------------------------ |
+| Recipe  | At most 2                 | At most 9,757                      | At most 1, only `onclick="window.print()"` |
+| Catalog | At most 2                 | At most 4,806                      | None                                       |
+
+Recipe scripts currently cover shared theme persistence and ingredient copying/
+shopping popovers; the catalog uses theme persistence and search/navigation.
+Each page also has one non-executable `application/json` data block, excluded
+from the byte budget. External script assets, hydrated islands and
+`javascript:` links are not allowed.
+
+Keep the existing browser regressions when replacing scripted UI with native
+HTML: grouped ingredient copying with blocked/unavailable clipboard fallback,
+print invocation, theme persistence, and readable offline/no-JavaScript content.
+No-JavaScript printing must retain ingredients, preparation and source credit.
+
 For a new recipe, copy
 `..\..\.github\skills\create-recipe\assets\recipe-template.html` to a new root
 HTML file. Edit only its `recipe-data` object, then run `render` on the copy.
