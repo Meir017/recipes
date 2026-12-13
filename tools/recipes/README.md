@@ -33,6 +33,14 @@ The sidebar is sticky on desktop and a native expandable panel on mobile.
 Without JavaScript, the search controls stay hidden and all recipe links work.
 Printing includes the full collection even when a search is active.
 
+The index follows the device color scheme, including without JavaScript. Its
+48px sun/moon button overrides the theme for the current page only; no preference
+is stored. Printing always uses the light palette. Keep its localized `darkMode`
+label fixed and expose the current dark state with `aria-pressed`, following the
+[WAI-ARIA toggle-button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/).
+The moon offers dark mode and the sun offers light mode, using inline decorative
+SVGs as in [web.dev's theme-switch guidance](https://web.dev/articles/building/a-theme-switch-component).
+
 Index text and UI labels follow the recipe locale-map convention; every declared
 locale must be complete. Add new recipes to the index JSON and the root README,
 not directly to its generated lists. Tests check that the index registers every

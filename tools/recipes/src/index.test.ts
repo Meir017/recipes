@@ -5,7 +5,7 @@ import {
   renderIndex,
   type IndexData,
 } from "./index.ts";
-import { filterIndex } from "./index-interactions.ts";
+import { filterIndex, initializeIndexTheme } from "./index-interactions.ts";
 import { recipeDataScript } from "./data.ts";
 
 const template = await Bun.file(
@@ -75,6 +75,50 @@ test("index filters titles, descriptions, ingredients and slugs using all query 
   expect(() => filterIndex(data.recipes, "fr", "test")).toThrow(
     "Missing index translation",
   );
+});
+test("theme follows the system until toggled, then preserves the explicit page choice", () => {
+  const root: Pick<HTMLElement, "dataset"> = { dataset: {} };
+  const attributes = new Map<string, string>();
+  const button = Object.assign(new EventTarget(), {
+    setAttribute: (name: string, value: string) => {
+      attributes.set(name, value);
+    },
+  });
+  const preference = Object.assign(new EventTarget(), { matches: true });
+  initializeIndexTheme(root, button, preference);
+  expect(root.dataset.theme).toBe("dark");
+  expect(attributes.get("aria-pressed")).toBe("true");
+  preference.matches = false;
+  preference.dispatchEvent(new Event("change"));
+  expect(root.dataset.theme).toBe("light");
+  expect(attributes.get("aria-pressed")).toBe("false");
+  button.dispatchEvent(new Event("click"));
+  expect(root.dataset.theme).toBe("dark");
+  expect(attributes.get("aria-pressed")).toBe("true");
+  preference.dispatchEvent(new Event("change"));
+  expect(root.dataset.theme).toBe("dark");
+  button.dispatchEvent(new Event("click"));
+  expect(root.dataset.theme).toBe("light");
+  expect(attributes.get("aria-pressed")).toBe("false");
+  preference.matches = true;
+  preference.dispatchEvent(new Event("change"));
+  expect(root.dataset.theme).toBe("light");
+});
+test("theme toggle has a localized stable name, decorative icons and no inert no-script control", () => {
+  const data = fixture();
+  const rendered = renderIndex(data, template);
+  expect(rendered).toContain(
+    'aria-label="מצב כהה" title="מצב כהה" aria-pressed="false" data-interactive hidden',
+  );
+  expect(rendered).toContain(
+    'class="moon-icon" aria-hidden="true" focusable="false"',
+  );
+  expect(rendered).toContain(
+    'class="sun-icon" aria-hidden="true" focusable="false"',
+  );
+  if (!data.locales.he) throw new Error("Missing fixture locale");
+  delete data.locales.he.ui.darkMode;
+  expect(() => parseIndex(data)).toThrow("ui.darkMode");
 });
 test("index embeds credited photos in cards and decorative menu thumbnails, with text-only support", () => {
   const data = fixture();
