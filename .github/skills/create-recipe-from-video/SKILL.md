@@ -35,6 +35,10 @@ registration, validation, and publication. Do not maintain another HTML template
   ingredient lists, chapters, caption tracks, thumbnails, and recipe links.
   Prefer the creator's linked written recipe when it describes the same dish;
   include that source alongside the video and check for differences.
+- A matching creator-written cross-post can supply quantities missing from an
+  Instagram caption. Retrieve its actual public page or downloader metadata,
+  verify the creator and demonstrated recipe match, and credit both URLs.
+  Search snippets or a JavaScript-only page shell are not full recipe evidence.
 - Inspect metadata without downloading the video. For yt-dlp, the following
   PowerShell example assumes `$url` contains the validated URL:
 

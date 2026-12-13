@@ -10,6 +10,7 @@ available, with a responsive layout and print-friendly styling.
 
 | Recipe | Page |
 | --- | --- |
+| שווארמה עגל ביתית / Homemade veal shawarma | [View recipe](https://meir017.github.io/recipes/homemade-veal-shawarma.html) |
 | פרגיות עם פטריות ובצל ברוטב סילאן / Chicken thighs with mushrooms and silan | [View recipe](https://meir017.github.io/recipes/chicken-thighs-mushrooms-silan.html) |
 | 3 מאפים מבצק יוגורט / Three yogurt-dough pastries | [View recipe](https://meir017.github.io/recipes/yogurt-dough-three-pastries.html) |
 | עוגיות חמאת בוטנים של עומר נאטורה / Peanut butter cookies | [View recipe](https://meir017.github.io/recipes/gluten-free-peanut-butter-cookies.html) |
