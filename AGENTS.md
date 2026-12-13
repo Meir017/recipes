@@ -110,6 +110,10 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   for manual copying and a clear message; never silently fail.
 - Hide copy controls, feedback, and manual-copy fields when printing. Avoid
   other unnecessary interactions or decorative sections.
+- Render ingredient offers with `OfferDetails.astro` using native
+  `<details>/<summary>`, including nested provenance details and normal product
+  links. Shopping disclosures and the price switch must work offline without
+  JavaScript; keep offer titles out of ingredient-copy heading selectors.
 
 ## Images and videos
 

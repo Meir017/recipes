@@ -7,8 +7,9 @@ styles and small progressive-enhancement scripts from it, orchestrated by Bun.
 and publishing the finished HTML require no Bun, dependencies, server or build.**
 The native price switch defaults off for a clean recipe view. It reveals store
 badges and partial costs without hiding ingredients or preparation, including
-without JavaScript. Badges remain ordinary product links; ingredient copying and
-product popovers are enhancements. The switch does not save a preference.
+without JavaScript. Store badges are native disclosures with normal product
+links inside; only ingredient copying needs JavaScript. The switch does not
+save a preference.
 
 All current recipe pages use this format. `mushroom-cannelloni.html` is the
 complete example. `bun run test` checks every root page against its embedded
@@ -124,11 +125,11 @@ does not require relaxing the tests:
 
 | Page    | Inline executable scripts | Script bytes (UTF-8, uncompressed) | Inline event handlers                      |
 | ------- | ------------------------- | ---------------------------------- | ------------------------------------------ |
-| Recipe  | At most 2                 | At most 9,757                      | At most 1, only `onclick="window.print()"` |
+| Recipe  | At most 2                 | At most 3,782                      | At most 1, only `onclick="window.print()"` |
 | Catalog | At most 2                 | At most 4,806                      | None                                       |
 
-Recipe scripts currently cover shared theme persistence and ingredient copying/
-shopping popovers; the catalog uses theme persistence and search/navigation.
+Recipe scripts cover shared theme persistence and ingredient copying;
+the catalog uses theme persistence and search/navigation.
 Each page also has one non-executable `application/json` data block, excluded
 from the byte budget. External script assets, hydrated islands and
 `javascript:` links are not allowed.
@@ -324,8 +325,17 @@ products: store ID, localized name/package/detail, official product URL,
 optional verified package `quantity`, `observedOn` (`YYYY-MM-DD`),
 `sourceUpdatedAt` and `storeId` (explicit `null` when unknown). Optional
 `badgeLabel` distinguishes alternatives. The common localized `shopping.hint`
-explains the links and matching limitations. Provenance shown in popovers is
+explains the links and matching limitations. Provenance shown in disclosures is
 taken from each offer, not inferred from a different store's observation.
+
+`OfferDetails.astro` renders each ingredient's offers at build time as native
+`<details>/<summary>` controls. A second native disclosure holds longer notes
+and provenance; product links remain ordinary HTTPS links inside each offer.
+No positioning, hover, focus-management or disclosure JavaScript is shipped.
+The controls expand in place on click/tap or Enter/Space, not on hover or Escape,
+and stay usable offline without scripts. Expanded details fit the ingredient
+column, inherit the shared theme and stay out of print. Offer titles must not
+use ingredient-group headings: ingredient copying excludes all shopping text.
 
 Costing is opt-in and deliberately supports only **partial consumed-quantity
 subtotals**, never checkout baskets or a full recipe-price claim:

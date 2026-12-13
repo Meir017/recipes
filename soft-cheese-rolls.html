@@ -288,9 +288,11 @@
       .timing-note, .shopping-note { margin: 0 0 20px; color: var(--muted); font-size: 0.85rem; }
       .ingredients ul { padding: 0; list-style: none; }
       .ingredients li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 0; }
-      .ingredient-offers { display: flex; flex-direction: column; gap: 4px; }
+      .ingredients li:has(.store-offer[open]) { grid-template-columns: minmax(0, 1fr); }
+      .ingredient-offers { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+      .store-offer { min-width: 0; }
       .store-button {
-        display: inline-flex;
+        display: flex;
         align-items: center;
         justify-content: center;
         flex: none;
@@ -307,55 +309,48 @@
         font-weight: bold;
         line-height: 1.4;
         cursor: pointer;
+        list-style: none;
       }
-      .store-button:hover, .store-button[aria-expanded="true"] { border-color: var(--green); background-color: var(--store-hover); }
+      .store-button::-webkit-details-marker { display: none; }
+      .store-button:hover, .store-offer[open] > .store-button { border-color: var(--green); background-color: var(--store-hover); }
       .store-button::before { content: ""; display: block; flex: none; width: 22px; height: 22px; background: center / contain no-repeat; }
-      .store-label { display: grid; text-align: start; white-space: nowrap; }
+      .store-button::after { content: "+"; margin-inline-start: auto; }
+      .store-offer[open] > .store-button::after { content: "−"; }
+      .store-label { display: grid; text-align: start; overflow-wrap: anywhere; }
       .store-variant { color: var(--muted); font-size: 0.7rem; font-weight: normal; }      .ingredients .shopping-note { margin-top: 12px; margin-bottom: 0; }
       .recipe-cost { margin: 28px 40px 0; padding: 20px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--note); }
       .recipe-cost h2 { margin-bottom: 4px; font-size: 1.15rem; }
       .cost-totals { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 12px 0; }
       .cost-totals dd { font-size: 1.65rem; color: var(--green); }
       .recipe-cost p { margin: 8px 0; color: var(--muted); font-size: 0.85rem; }
-      .recipe-cost summary { display: flex; align-items: center; min-height: 44px; color: var(--green); font-size: 0.9rem; font-weight: bold; cursor: pointer; }
-      .recipe-cost summary::before { content: "+"; margin-inline-end: 8px; }
-      .recipe-cost details[open] summary::before { content: "−"; }
+      .recipe-cost summary, .offer-extra > summary { display: flex; align-items: center; min-height: 44px; color: var(--green); font-size: 0.9rem; font-weight: bold; cursor: pointer; list-style: none; }
+      .recipe-cost summary::-webkit-details-marker, .offer-extra > summary::-webkit-details-marker { display: none; }
+      .recipe-cost summary::before, .offer-extra > summary::before { content: "+"; margin-inline-end: 8px; }
+      .recipe-cost details[open] > summary::before, .offer-extra[open] > summary::before { content: "−"; }
       .cost-breakdown { margin: 8px 0; font-size: 0.85rem; }
       .cost-breakdown div { display: flex; justify-content: space-between; gap: 16px; margin-block: 6px; }
       .cost-breakdown dd { flex: none; font-size: inherit; }
-      .store-popover {
-        position: fixed;
-        z-index: 10;
-        width: min(280px, calc(100vw - 24px));
-        max-height: calc(100dvh - 24px);
-        overflow-y: auto;
-        padding: 14px;
+      .offer-content {
+        margin-block-start: 6px;
+        padding: 12px;
         border: 1px solid var(--store-border);
-        border-radius: 12px;
+        border-radius: 8px;
         background: var(--surface);
-        box-shadow: 0 8px 28px #322e2924;
-        font-size: 0.8rem;
-        line-height: 1.5;
+        font-size: 0.85rem;
+        line-height: 1.6;
         overflow-wrap: anywhere;
       }
-      .store-popover[hidden] { display: none; }
-      .store-popover h2 { margin: 4px 0 8px; padding-inline-end: 30px; font-size: 0.94rem; line-height: 1.4; }
-      .store-popover p { margin: 0; font-size: inherit; }
-      .store-popover .offer-store { padding-inline-end: 36px; color: var(--green); font-size: 0.72rem; font-weight: bold; }
+      .offer-content p { margin: 0; font-size: inherit; }
+      .offer-content .offer-title { margin-block-end: 8px; font-size: 0.95rem; font-weight: bold; }
       .offer-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-      .store-popover .offer-price { flex: none; color: var(--green); font-size: 1.3rem; font-weight: bold; line-height: 1.35; }
-      .store-popover .offer-package { color: var(--muted); font-size: 0.75rem; }
-      .store-popover .offer-note { color: var(--muted); font-size: 0.72rem; }
-      .store-popover .offer-conditions { margin-block-start: 6px; }
+      .offer-content .offer-price { flex: none; color: var(--green); font-size: 1.3rem; font-weight: bold; line-height: 1.35; }
+      .offer-content .offer-package, .offer-content .offer-note { color: var(--muted); font-size: 0.8rem; }
+      .offer-content .offer-conditions { margin-block-start: 6px; }
       .offer-actions { display: flex; gap: 8px; margin-block-start: 10px; }
       .offer-actions .button { gap: 6px; padding: 8px 10px; font-size: 0.75rem; }
       .offer-actions a { flex: 1; }
-      .offer-actions .offer-toggle { border-color: transparent; font-weight: normal; }
-      .offer-toggle[aria-expanded="true"] { background: var(--control-hover); }
       .offer-extra { margin-block-start: 10px; padding-block-start: 10px; border-block-start: 1px solid var(--line); }
       .offer-extra p + p { margin-block-start: 8px; }
-      .popover-close { position: absolute; inset-block-start: 0; inset-inline-end: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
-      .popover-close:hover { background: var(--control-hover); }
 
       .media-section { margin: 0 40px 32px; }
       .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -370,7 +365,6 @@
 
       .hero.hero-text-only { grid-template-columns: minmax(0, 1fr); }
       [hidden] { display: none !important; }
-      .store-button { text-decoration: none; }
       .store-shufersal::before { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAEZSURBVFhH7ZUhDsJQEERrUDUEhUNzCMIBOAGaW3ADLoBFcYHangBfi8GgMDgUzCPbppAPvyU0CHaSl0Da3ZmFv23icrlcrp+r6E9HNYZiIHp2uRPR30j5cjD2ohA7kYuNWIqZIFw0FPcIBhiLiaB2IeizEmuxFZnAI6foGuEiCEcgmlZB+CwwmwsMaMwQR3EW1IZ6VjQJUOckMOKvYjqm4dcL3duItgGAqZiSCUPXW/FJgK/iAQjAoSqprwnryAGLnuQ3UMtZYSue1xwyW6hH6UK5z+w/p51wFL4KgwkGNGUI9p7VpJY1BXrRMzXuDyOzjMuKeagwBaaEIRRmPB8wSO327iQTpmFKJuzeMCQZd/qucLlc/6QkuQFUlUFR3xsB8wAAAABJRU5ErkJggg=="); }
 .store-hahishook::before { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAqySURBVFhH1ZZ5WNVlFsd/TYvVUzlplksqaqtLG6WVjpWV466Au1RqCGgxoGO4IKKISiAgiOz7IlyWy45yQRQVQWTzomyyKSo7V5BNBD7zcr09TU8z89RM/8z3eX73/pb3Pd/vOe95z3uk/zc89pm1pL3oR8lgtesQ26+OP+ev7zo0eK3rs94rXB6znGcnrZhlJU3UjP3jMNNKGqfrJO01CXytyOHkKk6WHKGgLpbK9hyq2rIpa04n+3YEkYX72C//ssvAZ6RisYOkL62QntCY+C+hLT0uiC3Mw7RbUqt9UA208At0XIeuhof33Sp40MUAfdzsKSYk3xxjvzEFi+2kpRprvw8LrKU313sMz44o3MW9+/VwI4OefDfuJn1D51V/mquKkH89iluXE6C9ku4ce9qynaC/j84iBQPNtdS052N3aiErXR51m/x7orHUVvr4u4DxDfl35GrnHpRGcMd1FA3u4yi1fpYCp+m0lp8lO9SFlqvJdOU50XranPZrUfR3t5O7/VUum08WUbkn4tFHxJXdrHN9KnWes/SchuLfY6G9NHWLv1Zr+d1cNXlvQwGtChNuuYyk3mcKxU7vEP/961w/F6/+fj/vKC2p27hXkcqAiASdFdRE7SNdT6JatgP6uoWRTuKLD7LG5SmFoaf0uIbq15hnJT233n1ESf6dGGiroqfhKuKHukw/FMbDOWk8hvCVwwjUfxtV1WV663Noz7KjozyRvgd91F0MQRm0nZu5qZS7f0115G4x/yYPbqSpxQbnmaLn+MgxDd2voef0qEuU0lJ4UUzD2U2UnTejqSSP/Gh38k/YccHpO67Geoh8qwOxC1T5gfQL7/r74VqAEQqjF4jQG0Kg7vNCRJLwvo/u8kL62gYTtZeurttYxc1Gx1b6UkP5M0S2vvWDbEZ/x/1aepX2XI9ZRFN5EArL5fivmqj2gK4akXBlwpYYU+JK04Vj9DeLJSpJI91sIgkbRxG7fhT+8yQKwu1Q+bpTpjuH9sxMkSu+qFJ3U3ArCn334fmfWEmPaagfYoXzE35plW7C+07uXjpKmzJEeNDDRc8dKGw28EDcF5WdoL5RKQQ00a08TuftK+K+hcZrCuQbRhG06BF85kqcMJhGe8Mt7qYrqA/1o6exinKvz7jloU13XQ4O6SvROSIt0VBLklDzwjbZdFVjYhCq77fQGRkr3O0TYT4l1rCH7oFuAjM3YBk3hR9Cp3GvtwNqirmvVIhtJ4aWVVGfFE6+5x7K4/zoqxXC2kRCDqKrQtSLWmpdZ9Ls9j7UX0HZks5q56djNPSSpO82VM/61OfEeW8kyOB1EuXbSb5ojCz6C2JOmXH8jAFGfsPYHvYq692fxfusGRF+Cwl10EIeZUzwng+ICTRAUeJLctFxErItScraT8rlH4k9u5W4S9YEe75LpNc00i4dJP6KI0Y+41q+dXhumFrAZr+JR0zDtFjvO5oNweNZ6zmUg7FLkOc5IhOTd56Yge8ZM+wTlmOXoMeusBkcTtRjZ/Rn2CUtxztzG/vi5+Ny6itkF62IzDnMLtksvvd/lcjsA0ResmFv7Hz0vUfxtccINnqOwCRoIpt9tT5RCzDy1ko0C5skXkxQX5u8xnBA/le807/jtEie3KpE4nMdyCyTkZjvTPo1f/KrTxKQsY2L5ZHiOYDzpWHi21Eq6i8TLkQM/u8M+xD31E0kiEJV1ZiPsbAtPFdzmMkmiVI9wUAtwNhbK9M09GcBGzxeJOicOYdiF+F8Up8LpTKOJq/lbHEQYZmW1DQpsYlZQJQIZ3KBi3qcT7oJ/iLcqUovsUzDKb51Tv1uUOQW34lUNxZgFjj5FwKMvMfv0giYkP3PAr5y+7MgC0aeY0teVRJ28bq4pqwnoyQEz9ObqWzIIy73CJX1uVhFzhGCR7Da5UlkWfs4I6IhQsuVG2JniPlZ16MxDZisjohp4Js/CwgfFKC19ycBGaYnfhIwUdTtZzh1xY3onIPsls0Ua/YSZkFT2B3+sXpdXRUb1KHdGjSVb9yHYeA1iu0h2uyRzRa7RBtD75exjJjNtuC3Rb58JJ7Hsj/6c439h5c6Aj5a29UCjHwmRAwqGvwwOHhwklOSPtZR8zHxfxNL2adYhP+FHaEf4hi/jvVuL2AWMBWnxK/YK5vDgagF2MWsEp5OZW/Ep5iHTFffP5wzXT3/YPRidp2YpRY3yGMqcs7Ye/xatQBjH609W4UiA6/RwtuRuCQbCkOLhQA9bKKWicm67Aj5mMNxq7CL0xdrOgn7mDV4p/6Ac8K3uJ80YWvIe0L4TFySjLCKWIBNpI4Qq8/u0NkcluuKcRsx83+HDV4jRfKNZ4vfBIx9xr+rFmDo8fJs05BX2RMxEwsRQvOAN9gbMIWjkQuxCHpHGPmAHcHvsc3pRbZ7v4KNSLpDsTrsCZ0httdcIe59zNxfwUL2Eeb+k3COXopl2CcY+Y4VmT94jeM7v9ewiJiBhUjEXWHTBsNfZZL8yhC1gHkm0hADjzEV15suiCP8No3J67jh/jI1XuNpLwkWRS2ertZyKhNtuH3Rn65OFfXFKZw1n0qmqwE3is7gqfsi1co0uhuTqDu/k/b2O6RVhuCYLpyQv8WpQje6VDXiGDlNVJYJa9yedVGT/wQdR2l3RKE4PgU6YpbSLl9CR+BUepuL1O/UaG7lzh5x9qemkn14GeGfSni9J1GZGk51RgxtN0pFN3SC7ppM9fD7ZXFUXj5Oo+gT+svLadizk47mO+yWzxrQOSy9raF+iLkO0jBDn7H1ta2XQRSZHlFGW/JcCUm1JDLWjOCMfTSeSaTyewO6qirJOrKO8DkS4Steoj4vWnQ/VbSl/p2rOx/nZoojvTdTKN3/JDmHZpDptg2VIp56o03EZ/zAGo+hJzS0v8Qye+kbx7QlorEUGOhDLo7bgyZPc8xqBJstn6KmTslA4zXRLoTQ1XidVtH7tRWdo7+thbs5zlTYjqbCdzH3qjJokS+l7vhYCm2n4KMzUjRKolMqTWFz4ASVrr00XkP5a6x0eiwoWmmhDmFY+lb27R2CVcjrojwPp/TGGbguR5W+i87KRHFS1tHs40btjzb0tJRTkWBPzSWFaIIyqBM9ZL33G2RZTOKU6VzR2LZic3o+Og7Sag3Vv8ZyB+mpta5Pn1aUO9HeU8/RswvYIRcHh/84blYk05NliyrXk/6mUrjXStNRB2oPW1GrzCbRcg3B32hzKy+NjtOGKK1fIm7tBJTJx3HOXMuyI5KFhuY/Q/QHz6w99mR8ROFObqrySFE6igMpib5qBXdTtwoP8+l4UC3KqzONtWfpri7j8oH5xG35kDDDmbRUi8TtbafhQhQXkqw5kPQFuo5/MteY/814RM9BsrGJm9tbqXqY1Yhu6EFhCHfqoojPex6PBIkLlRa0XJRxfrVE5uax3Dx/UpCr6BTt2+laf7ZGv1u9xEHS0dj8/Zh3SPrga4+hsbYJiweybgTSItruirpAUrJ1qaiOeCistZ4KH2Ma86Oou19CYrEtO2TTm1cce+THWbukERpT/xs+F0JWug6xNwl6M+9Q3LKuQFFsEoociSk8QETBftzP/439CQubDH3GpC47Kpl+bCWN1kz946G9Qxo356D0lznW0rIvD0rLP7eWFn12WNJ+Y6c0XDPkN0KS/gHEvDkRWHHzLAAAAABJRU5ErkJggg=="); }
 
@@ -412,7 +406,7 @@
         .hero-photo { grid-row: auto; }
         .hero-photo img { border-radius: 8px; max-height: 160px; }
         .eyebrow { margin-bottom: 8px; }
-        .shopping-only, .media-section, .actions, .ingredient-copy, .ingredient-offers, .recipe-cost, .store-popover, .ingredients .shopping-note { display: none; }
+        .shopping-only, .media-section, .actions, .ingredient-copy, .ingredient-offers, .recipe-cost, .ingredients .shopping-note { display: none; }
         .details { grid-template-columns: repeat(4, 1fr); margin: 0; padding: 12px 0; }
         .details div:nth-child(3) { border-inline-start: 1px solid var(--line); }
         .recipe { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; padding: 20px 0; }
@@ -708,94 +702,413 @@
       <ul role="list">
         <li data-ingredient="flour">
             <span class="ingredient-text">500 גרם קמח רגיל</span>
-            <span class="ingredient-offers shopping-only">
-                <a class="store-button store-shufersal" data-offer="flour-p-3107216" data-consumption="עלות 500 גרם במתכון: ‏2.95 ‏₪." href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%99%D7%A1%D7%95%D7%93-%D7%95%D7%AA%D7%91%D7%9C%D7%99%D7%A0%D7%99%D7%9D/%D7%A7%D7%9E%D7%97/%D7%A7%D7%9E%D7%97-%D7%9C%D7%91%D7%9F/p/P_3107216" target="_blank" rel="noopener noreferrer" aria-label="שופרסל — קמח לבן: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        שופרסל
+            <div class="ingredient-offers shopping-only">
+                <details class="store-offer" data-offer="flour-p-3107216">
+  <summary class="store-button store-shufersal" aria-label="שופרסל — קמח לבן: מחיר ופרטי קנייה">
+    <span class="store-label">
+      שופרסל
 
-                      </span>
-                    </a>
-              </span>
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">קמח לבן</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏5.90 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">1000 גרם</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג בלבד; סניף ומחיר בקופה לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־11.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%99%D7%A1%D7%95%D7%93-%D7%95%D7%AA%D7%91%D7%9C%D7%99%D7%A0%D7%99%D7%9D/%D7%A7%D7%9E%D7%97/%D7%A7%D7%9E%D7%97-%D7%9C%D7%91%D7%9F/p/P_3107216" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">מוצר דוגמה שנבדק בקטלוג ובעמוד המוצר. יש לבדוק גודל אריזה, תנאי מחיר והתאמה לכמות ולחלופה שבמתכון; אין המרות אוטומטיות מכוסות, כפות או כפיות.</p>
+      <p class="offer-consumption">עלות 500 גרם במתכון: ‏2.95 ‏₪.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details>
+              </div>
           </li><li data-ingredient="milk">
             <span class="ingredient-text">180 מ״ל (¾ כוס) חלב או מים</span>
-            <span class="ingredient-offers shopping-only">
-                <a class="store-button store-shufersal" data-offer="milk-p-4131074" data-consumption="עלות 180 מ״ל במתכון: ‏1.32 ‏₪." href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%97%D7%9C%D7%91-%D7%98%D7%A8%D7%99/%D7%97%D7%9C%D7%91-%D7%91%D7%A7%D7%A8%D7%98%D7%95%D7%9F-3%25-%D7%A9%D7%95%D7%9E%D7%9F/p/P_4131074" target="_blank" rel="noopener noreferrer" aria-label="שופרסל — חלב בקרטון 3% שומן: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        שופרסל
+            <div class="ingredient-offers shopping-only">
+                <details class="store-offer" data-offer="milk-p-4131074">
+  <summary class="store-button store-shufersal" aria-label="שופרסל — חלב בקרטון 3% שומן: מחיר ופרטי קנייה">
+    <span class="store-label">
+      שופרסל
 
-                      </span>
-                    </a>
-              </span>
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">חלב בקרטון 3% שומן</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏7.35 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">1000 מ״ל</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג בלבד; סניף ומחיר בקופה לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־11.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%97%D7%9C%D7%91-%D7%98%D7%A8%D7%99/%D7%97%D7%9C%D7%91-%D7%91%D7%A7%D7%A8%D7%98%D7%95%D7%9F-3%25-%D7%A9%D7%95%D7%9E%D7%9F/p/P_4131074" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">מוצר דוגמה שנבדק בקטלוג ובעמוד המוצר. יש לבדוק גודל אריזה, תנאי מחיר והתאמה לכמות ולחלופה שבמתכון; אין המרות אוטומטיות מכוסות, כפות או כפיות.</p>
+      <p class="offer-consumption">עלות 180 מ״ל במתכון: ‏1.32 ‏₪.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details>
+              </div>
           </li><li data-ingredient="yeast">
             <span class="ingredient-text">10 גרם (כף) שמרים יבשים או 30 גרם שמרים טריים</span>
-            <span class="ingredient-offers shopping-only">
-                <a class="store-button store-hahishook" data-offer="dry-yeast-2904" href="https://hahishook.com/product/%d7%a9%d7%9e%d7%a8%d7%99%d7%9d-125-%d7%92%d7%a8%d7%9d/" target="_blank" rel="noopener noreferrer" aria-label="החישוק — שמרים יבשים: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        החישוק
-                        <span class="store-variant">יבשים</span>
-                      </span>
-                    </a><a class="store-button store-shufersal" data-offer="dry-yeast-p-453231" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99%D7%9D-%D7%9C%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%91%D7%99%D7%A9%D7%95%D7%9C/%D7%A9%D7%9E%D7%A8%D7%99%D7%9D-%D7%90%D7%91%D7%A7%D7%95%D7%AA-%D7%A1%D7%95%D7%9B%D7%A8-%D7%AA%D7%9E%D7%A6%D7%99%D7%95%D7%AA-%D7%95%D7%A7%D7%A7%D7%90%D7%95/%D7%A9%D7%9E%D7%A8%D7%99%D7%9D-%D7%99%D7%91%D7%A9%D7%99%D7%9D-%D7%A9%D7%9E%D7%A8%D7%99%D7%AA/p/P_453231" target="_blank" rel="noopener noreferrer" aria-label="שופרסל — שמרים יבשים שמרית: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        שופרסל
-                        <span class="store-variant">יבשים</span>
-                      </span>
-                    </a><a class="store-button store-shufersal" data-offer="fresh-yeast-p-453019" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%91%D7%99%D7%A9%D7%95%D7%9C/%D7%A9%D7%9E%D7%A8%D7%99%D7%9D/%D7%A9%D7%9E%D7%A8%D7%99%D7%AA-%D7%A9%D7%9E%D7%A8%D7%99%D7%9D-%D7%98%D7%A8%D7%99%D7%99%D7%9D-%D7%9C%D7%90%D7%A4%D7%99%D7%94/p/P_453019" target="_blank" rel="noopener noreferrer" aria-label="שופרסל — שמרית-שמרים טריים לאפיה: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        שופרסל
-                        <span class="store-variant">טריים</span>
-                      </span>
-                    </a>
-              </span>
+            <div class="ingredient-offers shopping-only">
+                <details class="store-offer" data-offer="dry-yeast-2904">
+  <summary class="store-button store-hahishook" aria-label="החישוק — שמרים יבשים: מחיר ופרטי קנייה">
+    <span class="store-label">
+      החישוק
+      <span class="store-variant">יבשים</span>
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">שמרים יבשים</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏4.50 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">גודל האריזה או יחידת המכירה לא אומתו</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג; תנאי המחיר והמבצעים לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־11.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://hahishook.com/product/%d7%a9%d7%9e%d7%a8%d7%99%d7%9d-125-%d7%92%d7%a8%d7%9d/" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">מוצר דוגמה שנבדק בקטלוג ובעמוד המוצר. יש לבדוק גודל אריזה, תנאי מחיר והתאמה לכמות ולחלופה שבמתכון; אין המרות אוטומטיות מכוסות, כפות או כפיות.</p>
+      <p class="offer-consumption">לא נכלל בתמחור החלקי: אין די נתונים לתמחור הכמות שבמתכון ללא הנחות.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details><details class="store-offer" data-offer="dry-yeast-p-453231">
+  <summary class="store-button store-shufersal" aria-label="שופרסל — שמרים יבשים שמרית: מחיר ופרטי קנייה">
+    <span class="store-label">
+      שופרסל
+      <span class="store-variant">יבשים</span>
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">שמרים יבשים שמרית</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏7.90 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">100 גרם</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג בלבד; סניף ומחיר בקופה לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־11.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99%D7%9D-%D7%9C%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%91%D7%99%D7%A9%D7%95%D7%9C/%D7%A9%D7%9E%D7%A8%D7%99%D7%9D-%D7%90%D7%91%D7%A7%D7%95%D7%AA-%D7%A1%D7%95%D7%9B%D7%A8-%D7%AA%D7%9E%D7%A6%D7%99%D7%95%D7%AA-%D7%95%D7%A7%D7%A7%D7%90%D7%95/%D7%A9%D7%9E%D7%A8%D7%99%D7%9D-%D7%99%D7%91%D7%A9%D7%99%D7%9D-%D7%A9%D7%9E%D7%A8%D7%99%D7%AA/p/P_453231" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">מוצר דוגמה שנבדק בקטלוג ובעמוד המוצר. יש לבדוק גודל אריזה, תנאי מחיר והתאמה לכמות ולחלופה שבמתכון; אין המרות אוטומטיות מכוסות, כפות או כפיות.</p>
+      <p class="offer-consumption">לא נכלל בתמחור החלקי: אין די נתונים לתמחור הכמות שבמתכון ללא הנחות.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details><details class="store-offer" data-offer="fresh-yeast-p-453019">
+  <summary class="store-button store-shufersal" aria-label="שופרסל — שמרית-שמרים טריים לאפיה: מחיר ופרטי קנייה">
+    <span class="store-label">
+      שופרסל
+      <span class="store-variant">טריים</span>
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">שמרית-שמרים טריים לאפיה</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏4.90 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">50 גרם</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג בלבד; סניף ומחיר בקופה לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־11.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%91%D7%99%D7%A9%D7%95%D7%9C/%D7%A9%D7%9E%D7%A8%D7%99%D7%9D/%D7%A9%D7%9E%D7%A8%D7%99%D7%AA-%D7%A9%D7%9E%D7%A8%D7%99%D7%9D-%D7%98%D7%A8%D7%99%D7%99%D7%9D-%D7%9C%D7%90%D7%A4%D7%99%D7%94/p/P_453019" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">מוצר דוגמה שנבדק בקטלוג ובעמוד המוצר. יש לבדוק גודל אריזה, תנאי מחיר והתאמה לכמות ולחלופה שבמתכון; אין המרות אוטומטיות מכוסות, כפות או כפיות.</p>
+      <p class="offer-consumption">לא נכלל בתמחור החלקי: אין די נתונים לתמחור הכמות שבמתכון ללא הנחות.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details>
+              </div>
           </li><li data-ingredient="cheese">
             <span class="ingredient-text">1 גביע (250 גרם) גבינה לבנה או קוטג׳ תנובה</span>
-            <span class="ingredient-offers shopping-only">
-                <a class="store-button store-shufersal" data-offer="old-white-cheese" data-consumption="עלות 250 גרם במתכון: ‏5.87 ‏₪." href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%9E%D7%93%D7%A3-%D7%94%D7%92%D7%91%D7%99%D7%A0%D7%95%D7%AA/%D7%92%D7%91%D7%99%D7%A0%D7%94-%D7%9C%D7%91%D7%A0%D7%94-%D7%95%D7%A7%D7%95%D7%98%D7%92'/%D7%92%D7%91%D7%99%D7%A0%D7%94-%D7%9C%D7%91%D7%A0%D7%94-5%25-%D7%A9%D7%95%D7%9E%D7%9F/p/P_48185" target="_blank" rel="noopener noreferrer" aria-label="שופרסל — גבינה לבנה 5% שומן: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        שופרסל
+            <div class="ingredient-offers shopping-only">
+                <details class="store-offer" data-offer="old-white-cheese">
+  <summary class="store-button store-shufersal" aria-label="שופרסל — גבינה לבנה 5% שומן: מחיר ופרטי קנייה">
+    <span class="store-label">
+      שופרסל
 
-                      </span>
-                    </a><a class="store-button store-shufersal" data-offer="cottage-p-4127336" data-consumption="עלות 250 גרם במתכון: ‏6.10 ‏₪." href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%9E%D7%93%D7%A3-%D7%94%D7%92%D7%91%D7%99%D7%A0%D7%95%D7%AA/%D7%92%D7%91%D7%99%D7%A0%D7%94-%D7%9C%D7%91%D7%A0%D7%94-%D7%95%D7%A7%D7%95%D7%98%D7%92%27/%D7%A7%D7%95%D7%98%D7%92%27-9%25-%D7%A9%D7%95%D7%9E%D7%9F/p/P_4127336" target="_blank" rel="noopener noreferrer" aria-label="שופרסל — קוטג' 9% שומן: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        שופרסל
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">גבינה לבנה 5% שומן</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏5.87 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">גביע של 250 גרם</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג בלבד; סניף ומחיר בקופה לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־10.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%9E%D7%93%D7%A3-%D7%94%D7%92%D7%91%D7%99%D7%A0%D7%95%D7%AA/%D7%92%D7%91%D7%99%D7%A0%D7%94-%D7%9C%D7%91%D7%A0%D7%94-%D7%95%D7%A7%D7%95%D7%98%D7%92'/%D7%92%D7%91%D7%99%D7%A0%D7%94-%D7%9C%D7%91%D7%A0%D7%94-5%25-%D7%A9%D7%95%D7%9E%D7%9F/p/P_48185" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">מוצר דוגמה שנבדק בקטלוג ובעמוד המוצר. יש להתאים את האריזה והחלופה למתכון; כוסות, כפות, כפיות וכמויות לא מוגדרות לא הומרו אוטומטית.</p>
+      <p class="offer-consumption">עלות 250 גרם במתכון: ‏5.87 ‏₪.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details><details class="store-offer" data-offer="cottage-p-4127336">
+  <summary class="store-button store-shufersal" aria-label="שופרסל — קוטג' 9% שומן: מחיר ופרטי קנייה">
+    <span class="store-label">
+      שופרסל
 
-                      </span>
-                    </a>
-              </span>
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">קוטג&#39; 9% שומן</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏6.10 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">250 גרם</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג בלבד; סניף ומחיר בקופה לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־11.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%9E%D7%93%D7%A3-%D7%94%D7%92%D7%91%D7%99%D7%A0%D7%95%D7%AA/%D7%92%D7%91%D7%99%D7%A0%D7%94-%D7%9C%D7%91%D7%A0%D7%94-%D7%95%D7%A7%D7%95%D7%98%D7%92%27/%D7%A7%D7%95%D7%98%D7%92%27-9%25-%D7%A9%D7%95%D7%9E%D7%9F/p/P_4127336" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">מוצר דוגמה שנבדק בקטלוג ובעמוד המוצר. יש לבדוק גודל אריזה, תנאי מחיר והתאמה לכמות ולחלופה שבמתכון; אין המרות אוטומטיות מכוסות, כפות או כפיות.</p>
+      <p class="offer-consumption">עלות 250 גרם במתכון: ‏6.10 ‏₪.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details>
+              </div>
           </li><li data-ingredient="sweetener">
             <span class="ingredient-text">4 כפות מייפל או סוכר</span>
-            <span class="ingredient-offers shopping-only">
-                <a class="store-button store-shufersal" data-offer="maple-p-7296073724728" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%90%D7%95%D7%A8%D7%92%D7%A0%D7%99-%D7%95%D7%91%D7%A8%D7%99%D7%90%D7%95%D7%AA/%D7%9E%D7%95%D7%A6%D7%A8%D7%99%D7%9D-%D7%9C%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%95%D7%90%D7%A4%D7%99%D7%94/%D7%A8%D7%98%D7%91%D7%99%D7%9D-%D7%95%D7%9E%D7%9E%D7%A8%D7%97%D7%99%D7%9D/%D7%A1%D7%99%D7%A8%D7%95%D7%A4-%D7%9E%D7%99%D7%99%D7%A4%D7%9C-%D7%90%D7%95%D7%A8%D7%92%D7%A0%D7%99-%D7%98%D7%94%D7%95%D7%A8/p/P_7296073724728" target="_blank" rel="noopener noreferrer" aria-label="שופרסל — סירופ מייפל אורגני טהור: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        שופרסל
+            <div class="ingredient-offers shopping-only">
+                <details class="store-offer" data-offer="maple-p-7296073724728">
+  <summary class="store-button store-shufersal" aria-label="שופרסל — סירופ מייפל אורגני טהור: מחיר ופרטי קנייה">
+    <span class="store-label">
+      שופרסל
 
-                      </span>
-                    </a><a class="store-button store-shufersal" data-offer="old-sugar" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%99%D7%A1%D7%95%D7%93-%D7%95%D7%AA%D7%91%D7%9C%D7%99%D7%A0%D7%99%D7%9D/%D7%A1%D7%95%D7%9B%D7%A8/%D7%A1%D7%95%D7%9B%D7%A8-%D7%9C%D7%91%D7%9F/p/P_7296073006176" target="_blank" rel="noopener noreferrer" aria-label="שופרסל — סוכר לבן: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        שופרסל
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">סירופ מייפל אורגני טהור</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏24.90 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">250 מ״ל</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג בלבד; סניף ומחיר בקופה לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־11.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%90%D7%95%D7%A8%D7%92%D7%A0%D7%99-%D7%95%D7%91%D7%A8%D7%99%D7%90%D7%95%D7%AA/%D7%9E%D7%95%D7%A6%D7%A8%D7%99%D7%9D-%D7%9C%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%95%D7%90%D7%A4%D7%99%D7%94/%D7%A8%D7%98%D7%91%D7%99%D7%9D-%D7%95%D7%9E%D7%9E%D7%A8%D7%97%D7%99%D7%9D/%D7%A1%D7%99%D7%A8%D7%95%D7%A4-%D7%9E%D7%99%D7%99%D7%A4%D7%9C-%D7%90%D7%95%D7%A8%D7%92%D7%A0%D7%99-%D7%98%D7%94%D7%95%D7%A8/p/P_7296073724728" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">מוצר דוגמה שנבדק בקטלוג ובעמוד המוצר. יש לבדוק גודל אריזה, תנאי מחיר והתאמה לכמות ולחלופה שבמתכון; אין המרות אוטומטיות מכוסות, כפות או כפיות.</p>
+      <p class="offer-consumption">לא נכלל בתמחור החלקי: אין די נתונים לתמחור הכמות שבמתכון ללא הנחות.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details><details class="store-offer" data-offer="old-sugar">
+  <summary class="store-button store-shufersal" aria-label="שופרסל — סוכר לבן: מחיר ופרטי קנייה">
+    <span class="store-label">
+      שופרסל
 
-                      </span>
-                    </a>
-              </span>
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">סוכר לבן</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏4.90 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">אריזה של 1 ק״ג</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג בלבד; סניף ומחיר בקופה לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־10.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%99%D7%A1%D7%95%D7%93-%D7%95%D7%AA%D7%91%D7%9C%D7%99%D7%A0%D7%99%D7%9D/%D7%A1%D7%95%D7%9B%D7%A8/%D7%A1%D7%95%D7%9B%D7%A8-%D7%9C%D7%91%D7%9F/p/P_7296073006176" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">מוצר דוגמה שנבדק בקטלוג ובעמוד המוצר. יש להתאים את האריזה והחלופה למתכון; כוסות, כפות, כפיות וכמויות לא מוגדרות לא הומרו אוטומטית.</p>
+      <p class="offer-consumption">לא נכלל בתמחור החלקי: אין די נתונים לתמחור הכמות שבמתכון ללא הנחות.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details>
+              </div>
           </li><li data-ingredient="oil">
             <span class="ingredient-text">3 כפות שמן זית</span>
-            <span class="ingredient-offers shopping-only">
-                <a class="store-button store-shufersal" data-offer="old-olive-oil" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99%D7%9D/%D7%A9%D7%9E%D7%9F-%D7%97%D7%95%D7%9E%D7%A5-%D7%95%D7%9E%D7%99%D7%A5-%D7%9C%D7%99%D7%9E%D7%95%D7%9F/%D7%A9%D7%9E%D7%9F-%D7%96%D7%99%D7%AA/%D7%A9%D7%9E%D7%9F-%D7%96%D7%99%D7%AA-%D7%9B%D7%AA%D7%99%D7%AA-%D7%9E%D7%A2%D7%95%D7%9C%D7%94/p/P_7290120871090" target="_blank" rel="noopener noreferrer" aria-label="שופרסל — שמן זית כתית מעולה: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        שופרסל
+            <div class="ingredient-offers shopping-only">
+                <details class="store-offer" data-offer="old-olive-oil">
+  <summary class="store-button store-shufersal" aria-label="שופרסל — שמן זית כתית מעולה: מחיר ופרטי קנייה">
+    <span class="store-label">
+      שופרסל
 
-                      </span>
-                    </a>
-              </span>
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">שמן זית כתית מעולה</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏29.90 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">בקבוק של 750 מ״ל</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג בלבד; סניף ומחיר בקופה לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־10.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99%D7%9D/%D7%A9%D7%9E%D7%9F-%D7%97%D7%95%D7%9E%D7%A5-%D7%95%D7%9E%D7%99%D7%A5-%D7%9C%D7%99%D7%9E%D7%95%D7%9F/%D7%A9%D7%9E%D7%9F-%D7%96%D7%99%D7%AA/%D7%A9%D7%9E%D7%9F-%D7%96%D7%99%D7%AA-%D7%9B%D7%AA%D7%99%D7%AA-%D7%9E%D7%A2%D7%95%D7%9C%D7%94/p/P_7290120871090" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">מוצר דוגמה שנבדק בקטלוג ובעמוד המוצר. יש להתאים את האריזה והחלופה למתכון; כוסות, כפות, כפיות וכמויות לא מוגדרות לא הומרו אוטומטית.</p>
+      <p class="offer-consumption">לא נכלל בתמחור החלקי: אין די נתונים לתמחור הכמות שבמתכון ללא הנחות.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details>
+              </div>
           </li><li data-ingredient="salt">
             <span class="ingredient-text">1 כפית גדושה מלח</span>
-            <span class="ingredient-offers shopping-only">
-                <a class="store-button store-shufersal" data-offer="old-salt" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%99%D7%A1%D7%95%D7%93-%D7%95%D7%AA%D7%91%D7%9C%D7%99%D7%A0%D7%99%D7%9D/%D7%9E%D7%9C%D7%97/%D7%9E%D7%9C%D7%97-%D7%99%D7%9D-%D7%93%D7%A7/p/P_523224" target="_blank" rel="noopener noreferrer" aria-label="שופרסל — מלח ים דק: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        שופרסל
+            <div class="ingredient-offers shopping-only">
+                <details class="store-offer" data-offer="old-salt">
+  <summary class="store-button store-shufersal" aria-label="שופרסל — מלח ים דק: מחיר ופרטי קנייה">
+    <span class="store-label">
+      שופרסל
 
-                      </span>
-                    </a>
-              </span>
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">מלח ים דק</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏8.90 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">אריזה של 500 גרם</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג בלבד; סניף ומחיר בקופה לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־10.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%99%D7%A1%D7%95%D7%93-%D7%95%D7%AA%D7%91%D7%9C%D7%99%D7%A0%D7%99%D7%9D/%D7%9E%D7%9C%D7%97/%D7%9E%D7%9C%D7%97-%D7%99%D7%9D-%D7%93%D7%A7/p/P_523224" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">מוצר דוגמה שנבדק בקטלוג ובעמוד המוצר. יש להתאים את האריזה והחלופה למתכון; כוסות, כפות, כפיות וכמויות לא מוגדרות לא הומרו אוטומטית.</p>
+      <p class="offer-consumption">לא נכלל בתמחור החלקי: אין די נתונים לתמחור הכמות שבמתכון ללא הנחות.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details>
+              </div>
           </li>
       </ul>
 
@@ -803,24 +1116,82 @@
       <ul role="list">
         <li data-ingredient="egg">
             <span class="ingredient-text">1 ביצה טרופה</span>
-            <span class="ingredient-offers shopping-only">
-                <a class="store-button store-shufersal" data-offer="eggs-p-1201602" data-consumption="עלות 1 יחידות במתכון: ‏1.21 ‏₪." href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%91%D7%99%D7%A6%D7%99%D7%9D-%D7%90%D7%A8%D7%95%D7%96%D7%95%D7%AA-L/p/P_1201602" target="_blank" rel="noopener noreferrer" aria-label="שופרסל — ביצים ארוזות L: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        שופרסל
+            <div class="ingredient-offers shopping-only">
+                <details class="store-offer" data-offer="eggs-p-1201602">
+  <summary class="store-button store-shufersal" aria-label="שופרסל — ביצים ארוזות L: מחיר ופרטי קנייה">
+    <span class="store-label">
+      שופרסל
 
-                      </span>
-                    </a>
-              </span>
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">ביצים ארוזות L</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏21.81 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">18 יחידות</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג בלבד; סניף ומחיר בקופה לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־11.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99-%D7%97%D7%9C%D7%91-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%91%D7%99%D7%A6%D7%99%D7%9D/%D7%91%D7%99%D7%A6%D7%99%D7%9D-%D7%90%D7%A8%D7%95%D7%96%D7%95%D7%AA-L/p/P_1201602" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">מוצר דוגמה שנבדק בקטלוג ובעמוד המוצר. יש לבדוק גודל אריזה, תנאי מחיר והתאמה לכמות ולחלופה שבמתכון; אין המרות אוטומטיות מכוסות, כפות או כפיות.</p>
+      <p class="offer-consumption">עלות 1 יחידות במתכון: ‏1.21 ‏₪.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details>
+              </div>
           </li><li data-ingredient="sesame">
             <span class="ingredient-text">שומשום</span>
-            <span class="ingredient-offers shopping-only">
-                <a class="store-button store-shufersal" data-offer="sesame-p-7290011996642" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99%D7%9D/%D7%9E%D7%99%D7%95%D7%97%D7%93%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99%D7%9D-%D7%90%D7%95%D7%A8%D7%99%D7%99%D7%A0%D7%98%D7%9C%D7%99%D7%99%D7%9D-%D7%95%D7%9E%D7%94%D7%A2%D7%95%D7%9C%D7%9D/%D7%A9%D7%95%D7%9E%D7%A9%D7%95%D7%9D-%D7%A9%D7%97%D7%95%D7%A8-%D7%A7%D7%9C%D7%95%D7%99/p/P_7290011996642" target="_blank" rel="noopener noreferrer" aria-label="שופרסל — שומשום שחור קלוי: מחיר ופרטי קנייה" aria-haspopup="dialog" aria-controls="store-popover" aria-expanded="false">
-                      <span class="store-label">
-                        שופרסל
+            <div class="ingredient-offers shopping-only">
+                <details class="store-offer" data-offer="sesame-p-7290011996642">
+  <summary class="store-button store-shufersal" aria-label="שופרסל — שומשום שחור קלוי: מחיר ופרטי קנייה">
+    <span class="store-label">
+      שופרסל
 
-                      </span>
-                    </a>
-              </span>
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title">שומשום שחור קלוי</p>
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          ‏13.90 ‏₪
+        </bdi>
+      </p>
+      <p class="offer-package">100 גרם</p>
+    </div>
+    <p class="offer-note offer-conditions">מחיר קטלוג בלבד; סניף ומחיר בקופה לא אומתו.</p>
+    <p class="offer-note offer-observed">נבדק ב־11.12.2026.</p>
+    <div class="offer-actions">
+      <a class="button primary" href="https://www.shufersal.co.il/online/he/%D7%A7%D7%98%D7%92%D7%95%D7%A8%D7%99%D7%95%D7%AA/%D7%A1%D7%95%D7%A4%D7%A8%D7%9E%D7%A8%D7%A7%D7%98/%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%A4%D7%99%D7%94-%D7%95%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99%D7%9D/%D7%9E%D7%99%D7%95%D7%97%D7%93%D7%99%D7%9D/%D7%9E%D7%95%D7%A6%D7%A8%D7%99%D7%9D-%D7%90%D7%95%D7%A8%D7%99%D7%99%D7%A0%D7%98%D7%9C%D7%99%D7%99%D7%9D-%D7%95%D7%9E%D7%94%D7%A2%D7%95%D7%9C%D7%9D/%D7%A9%D7%95%D7%9E%D7%A9%D7%95%D7%9D-%D7%A9%D7%97%D7%95%D7%A8-%D7%A7%D7%9C%D7%95%D7%99/p/P_7290011996642" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
+        למוצר בחנות
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>פרטים נוספים</summary>
+      <p class="offer-detail">דוגמת שומשום שחור קלוי; המקור מציין שומשום בלי לקבוע סוג. אפשר לבחור שומשום אחר.</p>
+      <p class="offer-consumption">לא נכלל בתמחור החלקי: אין די נתונים לתמחור הכמות שבמתכון ללא הנחות.</p>
+      <p class="offer-note offer-updated">לא נמסר מועד עדכון המחיר במקור.</p>
+      <p class="offer-note offer-branch">לא נבחר סניף.</p>
+      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
+    </details>
+  </div>
+</details>
+              </div>
           </li>
       </ul>
 
@@ -972,37 +1343,6 @@
       </footer>
     </article>
   </main>
-  <div class="store-popover shopping-only" id="store-popover" role="dialog" aria-labelledby="offer-title" hidden>
-    <button class="popover-close" id="close-offer" type="button" aria-label="סגירת פרטי המוצר">
-      ×
-    </button>
-    <p class="offer-store" id="offer-store"></p>
-    <h2 id="offer-title"></h2>
-    <div class="offer-summary">
-      <p class="offer-price">
-        <bdi dir="auto" id="offer-price"></bdi>
-      </p>
-      <p class="offer-package" id="offer-package"></p>
-    </div>
-    <p class="offer-note offer-conditions" id="offer-conditions"></p>
-    <p class="offer-note" id="offer-observed"></p>
-    <div class="offer-actions">
-      <a class="button primary" id="offer-link" target="_blank" rel="noopener noreferrer" aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">
-        למוצר בחנות
-        <span aria-hidden="true">↗</span>
-      </a>
-      <button class="button offer-toggle" id="toggle-offer-details" type="button" aria-expanded="false" aria-controls="offer-extra">
-        פרטים נוספים
-      </button>
-    </div>
-    <div class="offer-extra" id="offer-extra" hidden>
-      <p id="offer-detail"></p>
-      <p id="offer-consumption"></p>
-      <p class="offer-note" id="offer-updated"></p>
-      <p class="offer-note" id="offer-branch"></p>
-      <p class="offer-note">מלאי, אזור משלוח ומחיר בקופה לא אומתו.</p>
-    </div>
-  </div>
 
     <script type="application/json" id="recipe-data">
 {
@@ -1825,22 +2165,10 @@
 		if (value === void 0) throw new Error(`Missing UI label: ${key}`);
 		return value;
 	}
-	function local(value) {
-		const result = value[locale];
-		if (result === void 0) throw new Error(`Missing translation: ${locale}`);
-		return result;
-	}
 	function element(id) {
 		const value = document.getElementById(id);
 		if (!value) throw new Error(`Missing generated element: ${id}`);
 		return value;
-	}
-	function format(pattern, values) {
-		return pattern.replace(/\{(\w+)\}/g, (_, key) => {
-			const value = values[key];
-			if (value === void 0) throw new Error(`Missing label argument: ${key}`);
-			return value;
-		});
 	}
 	const copyButton = element("copy-ingredients");
 	const copyStatus = element("copy-status");
@@ -1873,140 +2201,6 @@
 			copyButton.disabled = false;
 		}
 	});
-	const shopping = data.shopping;
-	if (!shopping || !Object.keys(shopping.offers).length) return;
-	const popover = element("store-popover");
-	const linkElement = element("offer-link");
-	const closeButton = element("close-offer");
-	const extraDetails = element("offer-extra");
-	const detailsToggle = element("toggle-offer-details");
-	const pricesInput = element("show-prices");
-	if (!(linkElement instanceof HTMLAnchorElement)) throw new Error("Invalid generated product link");
-	if (!(pricesInput instanceof HTMLInputElement)) throw new Error("Invalid generated price switch");
-	const pricesToggle = pricesInput;
-	const offerLink = linkElement;
-	let active = null;
-	let pinned = false;
-	let timer;
-	let restoringFocus = false;
-	function close(restore = false) {
-		clearTimeout(timer);
-		const button = active;
-		button?.setAttribute("aria-expanded", "false");
-		active = null;
-		pinned = false;
-		popover.hidden = true;
-		if (restore && button) {
-			restoringFocus = true;
-			button.focus({ preventScroll: true });
-			restoringFocus = false;
-		}
-	}
-	function position() {
-		if (popover.hidden || !active) return;
-		const anchor = active.getBoundingClientRect();
-		if (anchor.bottom < 0 || anchor.top > innerHeight) {
-			close();
-			return;
-		}
-		const width = popover.offsetWidth;
-		const height = popover.offsetHeight;
-		const below = anchor.bottom + 8;
-		const preferred = below + height <= innerHeight - 12 ? below : anchor.top - height - 8;
-		popover.style.left = `${Math.max(12, Math.min(anchor.right - width, innerWidth - width - 12))}px`;
-		popover.style.top = `${Math.max(12, Math.min(preferred, innerHeight - height - 12))}px`;
-	}
-	function open(button, pin = false) {
-		if (!pricesToggle.checked) return;
-		clearTimeout(timer);
-		const changed = active !== button;
-		if (changed) {
-			extraDetails.hidden = true;
-			detailsToggle.setAttribute("aria-expanded", "false");
-			popover.scrollTop = 0;
-		}
-		active?.setAttribute("aria-expanded", "false");
-		active = button;
-		pinned = pin || !changed && pinned;
-		const offer = shopping?.offers[button.dataset.offer ?? ""];
-		const store = offer && shopping?.stores[offer.store];
-		if (!offer || !store) throw new Error("Invalid generated offer reference");
-		element("offer-store").textContent = local(store.name);
-		element("offer-title").textContent = local(offer.name);
-		element("offer-price").textContent = offer.priceAgorot === null ? ui("unknownPrice") : new Intl.NumberFormat(locale, {
-			style: "currency",
-			currency: offer.currency
-		}).format(offer.priceAgorot / 100);
-		element("offer-package").textContent = local(offer.package);
-		element("offer-detail").textContent = local(offer.detail);
-		element("offer-conditions").textContent = local(store.conditions);
-		element("offer-consumption").textContent = button.dataset.consumption ?? ui("notCosted");
-		const date = new Intl.DateTimeFormat(locale, {
-			dateStyle: "short",
-			timeZone: "UTC"
-		}).format(/* @__PURE__ */ new Date(`${offer.observedOn}T00:00:00Z`));
-		element("offer-observed").textContent = format(ui("observedOn"), { date });
-		element("offer-updated").textContent = offer.sourceUpdatedAt ? format(ui("sourceUpdated"), { date: offer.sourceUpdatedAt }) : ui("sourceDateUnknown");
-		element("offer-branch").textContent = offer.storeId ? format(ui("branch"), { branch: offer.storeId }) : ui("branchUnknown");
-		offerLink.href = offer.url;
-		popover.hidden = false;
-		button.setAttribute("aria-expanded", "true");
-		position();
-	}
-	function scheduleClose() {
-		clearTimeout(timer);
-		timer = setTimeout(() => {
-			if (!pinned && !popover.matches(":hover") && !active?.matches(":hover") && !popover.contains(document.activeElement) && document.activeElement !== active) close();
-		}, 180);
-	}
-	document.querySelectorAll(".store-button").forEach((button) => {
-		button.addEventListener("pointerenter", (event) => {
-			if (event.pointerType !== "touch") open(button);
-		});
-		button.addEventListener("pointerleave", scheduleClose);
-		button.addEventListener("focus", () => {
-			if (!restoringFocus) open(button);
-		});
-		button.addEventListener("blur", scheduleClose);
-		button.addEventListener("click", (event) => {
-			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-			event.preventDefault();
-			if (active === button && pinned) close();
-			else {
-				open(button, true);
-				closeButton.focus({ preventScroll: true });
-			}
-		});
-	});
-	popover.addEventListener("pointerenter", () => clearTimeout(timer));
-	popover.addEventListener("pointerleave", scheduleClose);
-	pricesToggle.addEventListener("change", () => {
-		if (!pricesToggle.checked) close();
-	});
-	detailsToggle.addEventListener("click", () => {
-		const expanded = extraDetails.hidden;
-		extraDetails.hidden = !expanded;
-		detailsToggle.setAttribute("aria-expanded", String(expanded));
-		position();
-	});
-	closeButton.addEventListener("click", () => close(true));
-	document.addEventListener("pointerdown", (event) => {
-		if (event.target instanceof Node && !popover.hidden && !popover.contains(event.target) && !active?.contains(event.target)) close();
-	});
-	document.addEventListener("focusin", (event) => {
-		if (event.target instanceof Node && !popover.hidden && !popover.contains(event.target) && !active?.contains(event.target)) {
-			pinned = false;
-			scheduleClose();
-		}
-	});
-	document.addEventListener("keydown", (event) => {
-		if (event.key === "Escape" && !popover.hidden) {
-			event.preventDefault();
-			close(popover.contains(document.activeElement));
-		}
-	});
-	addEventListener("resize", position);
-	addEventListener("scroll", position, true);
 })(JSON.parse(document.getElementById("recipe-data").textContent));</script>
   </body>
 </html>

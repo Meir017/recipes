@@ -226,9 +226,11 @@
       .timing-note, .shopping-note { margin: 0 0 20px; color: var(--muted); font-size: 0.85rem; }
       .ingredients ul { padding: 0; list-style: none; }
       .ingredients li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 0; }
-      .ingredient-offers { display: flex; flex-direction: column; gap: 4px; }
+      .ingredients li:has(.store-offer[open]) { grid-template-columns: minmax(0, 1fr); }
+      .ingredient-offers { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+      .store-offer { min-width: 0; }
       .store-button {
-        display: inline-flex;
+        display: flex;
         align-items: center;
         justify-content: center;
         flex: none;
@@ -245,55 +247,48 @@
         font-weight: bold;
         line-height: 1.4;
         cursor: pointer;
+        list-style: none;
       }
-      .store-button:hover, .store-button[aria-expanded="true"] { border-color: var(--green); background-color: var(--store-hover); }
+      .store-button::-webkit-details-marker { display: none; }
+      .store-button:hover, .store-offer[open] > .store-button { border-color: var(--green); background-color: var(--store-hover); }
       .store-button::before { content: ""; display: block; flex: none; width: 22px; height: 22px; background: center / contain no-repeat; }
-      .store-label { display: grid; text-align: start; white-space: nowrap; }
+      .store-button::after { content: "+"; margin-inline-start: auto; }
+      .store-offer[open] > .store-button::after { content: "−"; }
+      .store-label { display: grid; text-align: start; overflow-wrap: anywhere; }
       .store-variant { color: var(--muted); font-size: 0.7rem; font-weight: normal; }      .ingredients .shopping-note { margin-top: 12px; margin-bottom: 0; }
       .recipe-cost { margin: 28px 40px 0; padding: 20px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--note); }
       .recipe-cost h2 { margin-bottom: 4px; font-size: 1.15rem; }
       .cost-totals { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 12px 0; }
       .cost-totals dd { font-size: 1.65rem; color: var(--green); }
       .recipe-cost p { margin: 8px 0; color: var(--muted); font-size: 0.85rem; }
-      .recipe-cost summary { display: flex; align-items: center; min-height: 44px; color: var(--green); font-size: 0.9rem; font-weight: bold; cursor: pointer; }
-      .recipe-cost summary::before { content: "+"; margin-inline-end: 8px; }
-      .recipe-cost details[open] summary::before { content: "−"; }
+      .recipe-cost summary, .offer-extra > summary { display: flex; align-items: center; min-height: 44px; color: var(--green); font-size: 0.9rem; font-weight: bold; cursor: pointer; list-style: none; }
+      .recipe-cost summary::-webkit-details-marker, .offer-extra > summary::-webkit-details-marker { display: none; }
+      .recipe-cost summary::before, .offer-extra > summary::before { content: "+"; margin-inline-end: 8px; }
+      .recipe-cost details[open] > summary::before, .offer-extra[open] > summary::before { content: "−"; }
       .cost-breakdown { margin: 8px 0; font-size: 0.85rem; }
       .cost-breakdown div { display: flex; justify-content: space-between; gap: 16px; margin-block: 6px; }
       .cost-breakdown dd { flex: none; font-size: inherit; }
-      .store-popover {
-        position: fixed;
-        z-index: 10;
-        width: min(280px, calc(100vw - 24px));
-        max-height: calc(100dvh - 24px);
-        overflow-y: auto;
-        padding: 14px;
+      .offer-content {
+        margin-block-start: 6px;
+        padding: 12px;
         border: 1px solid var(--store-border);
-        border-radius: 12px;
+        border-radius: 8px;
         background: var(--surface);
-        box-shadow: 0 8px 28px #322e2924;
-        font-size: 0.8rem;
-        line-height: 1.5;
+        font-size: 0.85rem;
+        line-height: 1.6;
         overflow-wrap: anywhere;
       }
-      .store-popover[hidden] { display: none; }
-      .store-popover h2 { margin: 4px 0 8px; padding-inline-end: 30px; font-size: 0.94rem; line-height: 1.4; }
-      .store-popover p { margin: 0; font-size: inherit; }
-      .store-popover .offer-store { padding-inline-end: 36px; color: var(--green); font-size: 0.72rem; font-weight: bold; }
+      .offer-content p { margin: 0; font-size: inherit; }
+      .offer-content .offer-title { margin-block-end: 8px; font-size: 0.95rem; font-weight: bold; }
       .offer-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-      .store-popover .offer-price { flex: none; color: var(--green); font-size: 1.3rem; font-weight: bold; line-height: 1.35; }
-      .store-popover .offer-package { color: var(--muted); font-size: 0.75rem; }
-      .store-popover .offer-note { color: var(--muted); font-size: 0.72rem; }
-      .store-popover .offer-conditions { margin-block-start: 6px; }
+      .offer-content .offer-price { flex: none; color: var(--green); font-size: 1.3rem; font-weight: bold; line-height: 1.35; }
+      .offer-content .offer-package, .offer-content .offer-note { color: var(--muted); font-size: 0.8rem; }
+      .offer-content .offer-conditions { margin-block-start: 6px; }
       .offer-actions { display: flex; gap: 8px; margin-block-start: 10px; }
       .offer-actions .button { gap: 6px; padding: 8px 10px; font-size: 0.75rem; }
       .offer-actions a { flex: 1; }
-      .offer-actions .offer-toggle { border-color: transparent; font-weight: normal; }
-      .offer-toggle[aria-expanded="true"] { background: var(--control-hover); }
       .offer-extra { margin-block-start: 10px; padding-block-start: 10px; border-block-start: 1px solid var(--line); }
       .offer-extra p + p { margin-block-start: 8px; }
-      .popover-close { position: absolute; inset-block-start: 0; inset-inline-end: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
-      .popover-close:hover { background: var(--control-hover); }
 
       .media-section { margin: 0 40px 32px; }
       .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -308,7 +303,6 @@
 
       .hero.hero-text-only { grid-template-columns: minmax(0, 1fr); }
       [hidden] { display: none !important; }
-      .store-button { text-decoration: none; }
       {{STORE_STYLES}}{{STEP_VIDEO_STYLES}}
 
       footer {
@@ -349,7 +343,7 @@
         .hero-photo { grid-row: auto; }
         .hero-photo img { border-radius: 8px; max-height: 160px; }
         .eyebrow { margin-bottom: 8px; }
-        .shopping-only, .media-section, .actions, .ingredient-copy, .ingredient-offers, .recipe-cost, .store-popover, .ingredients .shopping-note { display: none; }
+        .shopping-only, .media-section, .actions, .ingredient-copy, .ingredient-offers, .recipe-cost, .ingredients .shopping-note { display: none; }
         .details { grid-template-columns: repeat(4, 1fr); margin: 0; padding: 12px 0; }
         .details div:nth-child(3) { border-inline-start: 1px solid var(--line); }
         .recipe { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; padding: 20px 0; }

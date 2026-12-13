@@ -479,7 +479,7 @@ describe("static JSON authoring", () => {
     data.notes.push(note);
     expect(() => parseRecipe(data)).toThrow("duplicate");
   });
-  test("keeps lengthy offer notes behind a localized accessible disclosure", async () => {
+  test("prerenders product links and provenance inside native localized disclosures", async () => {
     const data = mushroom();
     const ui = data.locales.he?.ui;
     if (!ui) throw new Error("Missing fixture UI");
@@ -487,15 +487,57 @@ describe("static JSON authoring", () => {
     ui.viewProductShort = "View product";
     const html = await renderRecipe(data, template);
     expect(html).toMatch(
-      /aria-controls="offer-extra">\s*More product details\s*<\/button>/,
+      /<details class="offer-extra">\s*<summary>More product details<\/summary>/,
     );
-    expect(html).toContain('<div class="offer-extra" id="offer-extra" hidden>');
-    expect(html).toMatch(
-      /id="offer-extra" hidden>[\s\S]*?id="offer-detail"[\s\S]*?id="offer-consumption"[\s\S]*?id="offer-updated"/,
-    );
+    const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+    for (const offer of Object.values(data.shopping?.offers ?? {})) {
+      expect(markup).toContain(`href="${offer.url.replaceAll("&", "&amp;")}"`);
+    }
+    expect(html).not.toContain('id="store-popover"');
+    expect(html).not.toContain('aria-haspopup="dialog"');
+    expect(html).not.toContain("getBoundingClientRect");
     expect(html).toMatch(
       /aria-label="לצפייה במוצר בחנות — אינטרנט, לשונית חדשה">\s*View product/,
     );
+  });
+  test("renders unknown and zero prices and per-offer provenance without client code", async () => {
+    const data = mushroom();
+    const shopping = data.shopping;
+    const ingredient = data.ingredientGroups
+      .flatMap((group) => group.items)
+      .find((item) => item.offerIds.length);
+    const id = ingredient?.offerIds[0];
+    const offer = id && shopping?.offers[id];
+    const ui = data.locales.he?.ui;
+    if (!shopping || !offer || !ui) throw new Error("Missing shopping fixture");
+    delete shopping.cost;
+    offer.priceAgorot = null;
+    offer.sourceUpdatedAt = null;
+    offer.storeId = null;
+    ui.unknownPrice = "Unknown price";
+    ui.sourceDateUnknown = "Unknown source date";
+    ui.branchUnknown = "Unknown branch";
+    const block = async () =>
+      (await renderRecipe(data, template))
+        .split(`data-offer="${id}"`)[1]
+        ?.split("</details>")[0];
+    const unknown = await block();
+    expect(unknown).toContain("Unknown price");
+    expect(unknown).toContain("Unknown source date");
+    expect(unknown).toContain("Unknown branch");
+    offer.priceAgorot = 0;
+    offer.sourceUpdatedAt = "2026-12-10";
+    offer.storeId = "fixture-branch";
+    const known = await block();
+    expect(known).not.toContain("Unknown price");
+    expect(known).toContain(
+      new Intl.NumberFormat("he", {
+        style: "currency",
+        currency: "ILS",
+      }).format(0),
+    );
+    expect(known).toContain("2026-12-10");
+    expect(known).toContain("fixture-branch");
   });
   test("regenerates deterministically and preserves verified mushroom content", async () => {
     const data = mushroom();

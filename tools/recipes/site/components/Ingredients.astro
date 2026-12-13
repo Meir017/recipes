@@ -1,5 +1,6 @@
 ---
-import { format, type RecipeView } from "../../src/view.ts";
+import type { RecipeView } from "../../src/view.ts";
+import OfferDetails from "./OfferDetails.astro";
 interface Props {
   view: RecipeView;
 }
@@ -32,42 +33,11 @@ const { data } = v;
           <li data-ingredient={ingredient.id}>
             <span class="ingredient-text" set:html={v.t(ingredient.text)} />
             {ingredient.offerIds.length > 0 && (
-              <span class="ingredient-offers shopping-only">
-                {ingredient.offerIds.map((id) => {
-                  const {
-                    item: offer,
-                    store,
-                    consumption,
-                  } = v.offer(ingredient, id);
-                  return (
-                    <a
-                      class={`store-button store-${offer.store}`}
-                      data-offer={id}
-                      data-consumption={consumption}
-                      href={offer.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={format(v.ui("offerLabel"), {
-                        store: v.local(store.name),
-                        product: v.local(offer.name),
-                      })}
-                      aria-haspopup="dialog"
-                      aria-controls="store-popover"
-                      aria-expanded="false"
-                    >
-                      <span class="store-label">
-                        <Fragment set:html={v.t(store.name)} />
-                        {offer.badgeLabel && (
-                          <span
-                            class="store-variant"
-                            set:html={v.t(offer.badgeLabel)}
-                          />
-                        )}
-                      </span>
-                    </a>
-                  );
-                })}
-              </span>
+              <div class="ingredient-offers shopping-only">
+                {ingredient.offerIds.map((id) => (
+                  <OfferDetails view={v} ingredient={ingredient} offerId={id} />
+                ))}
+              </div>
             )}
           </li>
         ))}

@@ -1,0 +1,87 @@
+---
+import type { Ingredient } from "../../src/types.ts";
+import { format, type RecipeView } from "../../src/view.ts";
+interface Props {
+  view: RecipeView;
+  ingredient: Ingredient;
+  offerId: string;
+}
+const { view: v, ingredient, offerId } = Astro.props;
+const { item: offer, store, consumption } = v.offer(ingredient, offerId);
+---
+
+<details class="store-offer" data-offer={offerId}>
+  <summary
+    class={`store-button store-${offer.store}`}
+    aria-label={format(v.ui("offerLabel"), {
+      store: v.local(store.name),
+      product: v.local(offer.name),
+    })}
+  >
+    <span class="store-label">
+      <Fragment set:html={v.t(store.name)} />
+      {offer.badgeLabel && (
+        <span class="store-variant" set:html={v.t(offer.badgeLabel)} />
+      )}
+    </span>
+  </summary>
+  <div class="offer-content">
+    <p class="offer-title" set:html={v.t(offer.name)} />
+    <div class="offer-summary">
+      <p class="offer-price">
+        <bdi dir="auto">
+          {offer.priceAgorot === null
+            ? v.ui("unknownPrice")
+            : v.money(offer.priceAgorot)}
+        </bdi>
+      </p>
+      <p class="offer-package" set:html={v.t(offer.package)} />
+    </div>
+    <p class="offer-note offer-conditions" set:html={v.t(store.conditions)} />
+    <p
+      class="offer-note offer-observed"
+      set:html={v.rich(
+        format(v.ui("observedOn"), {
+          date: v.date(offer.observedOn),
+        }),
+      )}
+    />
+    <div class="offer-actions">
+      <a
+        class="button primary"
+        href={offer.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={v.ui("viewProduct")}
+      >
+        {v.ui("viewProductShort")}
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <details class="offer-extra">
+      <summary>{v.ui("offerMoreDetails")}</summary>
+      <p class="offer-detail" set:html={v.t(offer.detail)} />
+      <p
+        class="offer-consumption"
+        set:html={v.rich(consumption ?? v.ui("notCosted"))}
+      />
+      <p
+        class="offer-note offer-updated"
+        set:html={v.rich(
+          offer.sourceUpdatedAt
+            ? format(v.ui("sourceUpdated"), { date: offer.sourceUpdatedAt })
+            : v.ui("sourceDateUnknown"),
+        )}
+      />
+      <p
+        class="offer-note offer-branch"
+        set:html={v.rich(
+          offer.storeId
+            ? format(v.ui("branch"), { branch: offer.storeId })
+            : v.ui("branchUnknown"),
+        )}
+      />
+      <p class="offer-note">{v.ui("catalogWarning")}</p>
+    </details>
+  </div>
+</details>

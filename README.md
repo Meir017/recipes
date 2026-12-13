@@ -56,6 +56,9 @@ sharing depends on the browser. Printing always uses the light palette.
 Recipes with shopping data start with prices hidden. Use the price switch to
 reveal store links and partial costs without hiding ingredients or preparation.
 The switch works without JavaScript; opening store links requires internet.
+Activate a store badge to expand product details in place; expand “More details”
+for matching notes and price provenance. Both disclosures work offline without
+JavaScript. Product links inside open the store website in a new tab.
 
 ## Authoring with Astro
 

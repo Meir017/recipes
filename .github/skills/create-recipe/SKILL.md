@@ -94,13 +94,15 @@ routing back to it. This skill remains responsible for creating the HTML.
   alternatives or dietary requirements, or treat a product ID as a barcode.
 - For verified matches, place compact store badges beside the ingredient, with
   an embedded official logo and a readable store name. Show prices, product
-  details and the product link on hover, keyboard focus or tap; support Escape,
-  dismissal and small screens. Keep the original ingredient in its own
+  details and the product link in native `<details>/<summary>` disclosures
+  opened by click, tap, Enter or Space, without JavaScript or hover popups.
+  Keep the original ingredient in its own
   `.ingredient-text` span: copying must select only those spans and group
   headings, never the badges or product details.
-- Keep popovers compact: show product name, package, price, catalog conditions
+- Keep disclosures compact: show product name, package, price, catalog conditions
   and observation date first. Put longer matching, costing and provenance notes
-  behind a localized details toggle rather than showing a full-height card.
+  behind a nested native details toggle. Expanding an offer must fit the
+  ingredient column on desktop and narrow mobile screens.
 - Default to a clean recipe view. A localized, initially off price switch reveals
   store badges, shopping notes and partial costs without hiding ingredients or
   preparation. Keep the native switch usable without JavaScript; store links

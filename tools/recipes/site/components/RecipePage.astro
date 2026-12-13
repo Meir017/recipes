@@ -4,7 +4,6 @@ import Photo from "./Photo.astro";
 import Ingredients from "./Ingredients.astro";
 import Method from "./Method.astro";
 import RecipeCost from "./RecipeCost.astro";
-import OfferPopover from "./OfferPopover.astro";
 import { recipeView } from "../../src/view.ts";
 import { recipeInteractions } from "../../src/interactions.ts";
 import type { Localized } from "../../src/types.ts";
@@ -216,5 +215,4 @@ const interactions = `(${recipeInteractions.toString()})(JSON.parse(document.get
       </footer>
     </article>
   </main>
-  <OfferPopover view={v} />
 </Page>

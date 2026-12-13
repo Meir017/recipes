@@ -103,7 +103,7 @@ for (const source of pages) {
     ).toBe(true);
     expect(
       executable.reduce((bytes, script) => bytes + script.bytes, 0),
-    ).toBeLessThanOrEqual(source.kind === "index" ? 4806 : 9757);
+    ).toBeLessThanOrEqual(source.kind === "index" ? 4806 : 3782);
     expect(runtime.handlers.length).toBeLessThanOrEqual(
       source.kind === "index" ? 0 : 1,
     );
@@ -125,6 +125,28 @@ for (const source of pages) {
       expect(await page.locator(".step-description").allTextContents()).toEqual(
         source.data.steps.map((step) => step.text[source.locale]),
       );
+      const offers = source.data.ingredientGroups.flatMap((group) =>
+        group.items.flatMap((ingredient) =>
+          ingredient.offerIds.map((id) => {
+            const offer = source.data.shopping?.offers[id];
+            if (!offer) throw new Error(`Missing offer: ${id}`);
+            return offer;
+          }),
+        ),
+      );
+      expect(await page.locator(".offer-title").allTextContents()).toEqual(
+        offers.map((offer) => offer.name[source.locale]),
+      );
+      expect(await page.locator(".offer-detail").allTextContents()).toEqual(
+        offers.map((offer) => offer.detail[source.locale]),
+      );
+      expect(
+        await page
+          .locator(".offer-actions a")
+          .evaluateAll((nodes) =>
+            nodes.map((node) => node.getAttribute("href")),
+          ),
+      ).toEqual(offers.map((offer) => offer.url));
       await expect(page.locator(".step-time")).toHaveCount(
         source.data.steps.length,
       );
@@ -327,6 +349,8 @@ test("ingredient copying preserves only grouped ingredients and handles blocked 
   page,
 }) => {
   await page.goto(url(mushroom.slug));
+  await page.locator(".prices-toggle").click();
+  await page.locator(".store-offer > summary").first().click();
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -375,23 +399,44 @@ test("ingredient copying preserves only grouped ingredients and handles blocked 
   }
 });
 
-test("shopping disclosure, product popover and Escape still work", async ({
+test("native shopping disclosures support keyboard, touch, theme and print", async ({
   page,
 }, testInfo) => {
   await page.goto(url(mushroom.slug));
-  const badge = page.locator(".store-button").first();
+  const offer = page.locator(".store-offer").first();
+  const badge = offer.locator(":scope > summary");
+  const content = offer.locator(".offer-content");
   await expect(badge).toBeHidden();
   await page.locator(".prices-toggle").click();
   await expect(page.locator("#show-prices")).toBeChecked();
-  if (testInfo.project.use.hasTouch) await badge.tap();
-  else await badge.click();
-  await expect(page.locator("#store-popover")).toBeVisible();
-  const details = page.locator("#toggle-offer-details");
+  await badge.focus();
+  await page.keyboard.press("Enter");
+  await expect(content).toBeVisible();
+  const details = offer.locator(".offer-extra > summary");
   if (testInfo.project.use.hasTouch) await details.tap();
   else await details.click();
-  await expect(page.locator("#offer-extra")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#store-popover")).toBeHidden();
+  await expect(offer.locator(".offer-detail")).toBeVisible();
+  if (testInfo.project.use.hasTouch) await badge.tap();
+  else await badge.click();
+  await expect(content).toBeHidden();
+  await badge.focus();
+  await page.keyboard.press("Space");
+  await expect(content).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.locator(".prices-toggle").click();
+  await expect(content).toBeHidden();
+  await page.locator(".prices-toggle").click();
+  await expect(content).toBeVisible();
+  await page.locator("#theme-toggle").click();
+  await expect(content).toHaveCSS("background-color", "rgb(40, 39, 34)");
+  await page.emulateMedia({ media: "print" });
+  await expect(offer).toBeHidden();
+  await expect(page.locator(".ingredient-text").first()).toBeVisible();
+  await expect(page.locator("#store-popover")).toHaveCount(0);
 });
 
 test("native step clips decode and play offline with the verified durations", async ({
@@ -472,6 +517,25 @@ test("all pages remain usable without JavaScript, including native price switchi
         expect(
           await page.locator(".step-description").allTextContents(),
         ).toEqual(source.data.steps.map((step) => step.text[source.locale]));
+        if (Object.keys(source.data.shopping?.offers ?? {}).length) {
+          await page.locator(".prices-toggle").click();
+          await page
+            .locator(".store-offer, .offer-extra")
+            .evaluateAll((nodes) => {
+              for (const node of nodes) {
+                if (!(node instanceof HTMLDetailsElement))
+                  throw new Error("Expected a native offer disclosure");
+                node.open = true;
+              }
+            });
+          await expect(page.locator(".offer-title").first()).toBeVisible();
+          expect(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+            `${source.slug}: expanded shopping details overflow`,
+          ).toBe(true);
+        }
         const sourceCredit = page.locator("article > footer");
         await expect(
           sourceCredit.locator("a", { hasText: /.+/ }).first(),
@@ -480,14 +544,34 @@ test("all pages remain usable without JavaScript, including native price switchi
         await expect(sourceCredit).toBeVisible();
         await expect(page.locator(".ingredient-text").first()).toBeVisible();
         await expect(page.locator(".step-description").first()).toBeVisible();
+        await expect(page.locator(".ingredient-offers").first()).toBeHidden();
         await page.emulateMedia({ media: "screen" });
         await page.locator(".catalog-link").click();
         await expect(page).toHaveURL(url("index"));
       }
     }
     await page.goto(url(mushroom.slug));
+    await page.setViewportSize({ width: 320, height: 760 });
     await page.locator(".prices-toggle").click();
-    await expect(page.locator(".store-button").first()).toBeVisible();
+    const offer = page.locator(".store-offer").first();
+    const summary = offer.locator(":scope > summary");
+    await expect(summary).toBeVisible();
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    await expect(offer.locator(".offer-title")).toBeVisible();
+    await offer.locator(".offer-extra > summary").click();
+    await expect(offer.locator(".offer-detail")).toBeVisible();
+    await expect(offer.locator(".offer-actions a")).toHaveAttribute(
+      "target",
+      "_blank",
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await summary.click();
+    await expect(offer.locator(".offer-content")).toBeHidden();
   } finally {
     await context.close();
   }
