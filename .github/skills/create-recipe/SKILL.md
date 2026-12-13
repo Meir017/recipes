@@ -181,10 +181,11 @@ routing back to it. This skill remains responsible for creating the HTML.
   bun run --cwd tools\recipes render ..\..\<recipe-slug>.html --check
   ```
 
+  Use Node.js 24 LTS and Bun. Astro components in `tools\recipes\site` generate
+  the standalone markup; the copied template supplies starter JSON and CSS.
   Restore the authoring package with `bun install --frozen-lockfile` inside
   `tools\recipes` only if its dependencies are missing. This is authoring only:
-  no build runs when viewing, printing or publishing the finished page. Keep
-  existing legacy recipes unchanged unless migration is requested.
+  no build runs when viewing, printing or publishing the finished page.
 - Match `lang` and `dir` to the source language; translate interface labels when
   necessary, not the recipe itself unless requested.
 - Fill in the recipe content and available facts and retain the original-source
@@ -205,7 +206,8 @@ routing back to it. This skill remains responsible for creating the HTML.
   the index and the repository's existing GitHub Pages URL pattern in the README.
 - Register the recipe in the index's `index-data` JSON with its stable file slug,
   localized card text and ingredient search keywords. Run `npm run build` from
-  the repository root; never maintain its cards and sidebar separately.
+  the repository root to regenerate all pages; never maintain its cards and
+  sidebar separately. Run `npm run build -- --check` to confirm all output is current.
 - Reuse `tools\recipes`; do not add per-recipe packages, runtime dependencies,
   deployment builds or separate generated assets. Follow
   `.github\copilot-instructions.md` for persisting learnings,

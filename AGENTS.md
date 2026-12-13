@@ -12,20 +12,24 @@ extract the recipe into a clean page, not a copy of the publisher's website.
 - Save each finished recipe in the repository root with a descriptive,
   lowercase, hyphen-separated English filename, such as `mushroom-cannelloni.html`.
 - Keep each recipe in one file: inline CSS, minimal inline JavaScript only when
-  needed, and embedded media. Do not add a framework, viewing/deployment build
-  step, external fonts, CDN assets, or separate asset files.
+  needed, and embedded media. Astro is authoring-only in `tools\recipes`; do not
+  add a browser framework, viewing/deployment build step, external fonts, CDN
+  assets, or separate published assets.
 - For new pages, edit the template's embedded `recipe-data` JSON and generate
   static HTML with `tools\recipes` as documented in its README. Keep stable IDs,
   locale-specific text/UI labels and shared facts in JSON; do not hand-edit
-  generated markup. Finished pages must remain readable/printable without
-  JavaScript or Bun. Do not migrate legacy recipes unless requested.
+  generated markup. Astro components in `tools\recipes\site` own the markup;
+  the bundled templates supply recipe starter data and shared styles. Finished
+  pages must remain readable/printable without JavaScript, Node.js or Bun.
 - Replace all `{{PLACEHOLDERS}}` and remove template notes and unused sections.
   The template itself intentionally keeps its placeholders.
 - Add each new recipe to `index.html` and the recipe table in `README.md`.
 - The index is also JSON-backed: edit its `index-data` entries, including
   ingredient search keywords. Regenerate with
-  `npm run build` from the repository root (requires Bun).
-  The renderer generates both cards and quick-navigation links; keep search
+  `npm run build` from the repository root (requires Bun, Node.js 24 LTS and
+  installed `tools\recipes` dependencies). This regenerates all root pages;
+  `npm run build -- --check` detects stale output without writing.
+  Astro generates both cards and quick-navigation links; keep search
   entirely client-side and all links usable without scripts.
 - The `.github\skills\create-recipe\SKILL.md` skill describes the URL-to-page
   workflow and reuses these guidelines and the template.

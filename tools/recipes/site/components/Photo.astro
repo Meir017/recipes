@@ -1,0 +1,26 @@
+---
+import { text } from "../../src/data.ts";
+import { richText } from "../../src/render.ts";
+import type { EmbeddedImage } from "../../src/types.ts";
+interface Props {
+  image: EmbeddedImage;
+  locale: string;
+  dir: "rtl" | "ltr";
+  hero?: boolean;
+}
+const { image, locale, dir, hero = false } = Astro.props;
+---
+
+<figure class={hero ? "hero-photo" : undefined}>
+  <img
+    src={image.src}
+    width={image.width}
+    height={image.height}
+    alt={text(image.alt, locale)}
+    fetchpriority={hero ? "high" : undefined}
+    loading={hero ? undefined : "lazy"}
+  />
+  {image.credit && (
+    <figcaption set:html={richText(text(image.credit, locale), dir)} />
+  )}
+</figure>

@@ -1,10 +1,11 @@
 import { parseArgs } from "node:util";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { rename, rm } from "node:fs/promises";
-import { extractRecipe } from "./data.ts";
-import { renderRecipe } from "./render.ts";
-import { extractIndex, renderIndex } from "./index.ts";
+import { mkdtemp, rm } from "node:fs/promises";
+import { extractRecipe, recipeDataScript } from "./data.ts";
+import { serializeRecipe } from "./render.ts";
+import { buildPages, writeHtml } from "./build.ts";
 import { createNativeClips } from "./native-clips.ts";
 
 export async function runCli(args: string[]) {
@@ -23,7 +24,7 @@ export async function runCli(args: string[]) {
   });
   if (parsed.values.help) {
     console.log(
-      "Usage: bun run render <page.html> [--locale <lang>] [--output <file.html>] [--check]\n       bun run render <recipe.html> --clips <ranges.json> [--video <local.mp4>]\n\nReads the embedded recipe-data or index-data JSON. By default regenerates the same file.\n--check validates and compares without writing.\n--clips explicitly generates bounded native step clips using ffmpeg/ffprobe and verified ranges; uses the embedded original video or --video. No downloads or publishing actions.",
+      "Usage: bun run render <page.html> [--locale <lang>] [--output <file.html>] [--check]\n       bun run render <recipe.html> --clips <ranges.json> [--video <local.mp4>]\n\nBuilds standalone HTML with Astro from embedded recipe-data or index-data JSON. Requires Node.js >=22.23.4 and Bun. By default regenerates the same file.\n--check validates and compares without writing.\n--clips explicitly generates bounded native step clips using ffmpeg/ffprobe and verified ranges; uses the embedded original video or --video. No downloads or publishing actions.",
     );
     return;
   }
@@ -52,8 +53,6 @@ export async function runCli(args: string[]) {
     "../assets/index-template.html",
     import.meta.url,
   );
-  const templatePath = isIndex ? indexTemplatePath : recipeTemplatePath;
-  const template = await Bun.file(templatePath).text();
   const protectedPaths = [
     fileURLToPath(recipeTemplatePath),
     fileURLToPath(indexTemplatePath),
@@ -81,16 +80,32 @@ export async function runCli(args: string[]) {
   const locale =
     parsed.values.locale ??
     (existingLocale?.includes("{{") ? undefined : existingLocale);
+  let temporaryDirectory: string | undefined;
   let rendered: string;
-  if (isIndex)
-    rendered = renderIndex(extractIndex(inputHtml), template, locale);
-  else {
-    let data = extractRecipe(inputHtml);
+  try {
+    let sourcePath = inputPath;
     if (parsed.values.clips) {
+      let data = extractRecipe(inputHtml);
       const plan: unknown = await Bun.file(resolve(parsed.values.clips)).json();
       data = await createNativeClips(data, plan, parsed.values.video);
+      temporaryDirectory = await mkdtemp(join(tmpdir(), "recipe-clips-page-"));
+      sourcePath = join(temporaryDirectory, "recipe.html");
+      const script = recipeDataScript(inputHtml);
+      await Bun.write(
+        sourcePath,
+        inputHtml.replace(
+          script.whole,
+          () =>
+            `<script type="application/json" id="recipe-data">\n${serializeRecipe(data)}\n</script>`,
+        ),
+      );
     }
-    rendered = renderRecipe(data, template, locale);
+    const [page] = await buildPages(sourcePath, locale);
+    if (!page) throw new Error("Astro did not generate the requested page");
+    rendered = page.html;
+  } finally {
+    if (temporaryDirectory)
+      await rm(temporaryDirectory, { recursive: true, force: true });
   }
   if (parsed.values.check) {
     const existing = await Bun.file(outputPath).text();
@@ -101,13 +116,7 @@ export async function runCli(args: string[]) {
     );
     return;
   }
-  const temporary = `${outputPath}.${crypto.randomUUID()}.tmp`;
-  try {
-    await Bun.write(temporary, rendered);
-    await rename(temporary, outputPath);
-  } finally {
-    await rm(temporary, { force: true });
-  }
+  await writeHtml(outputPath, rendered);
   console.log(`Rendered ${outputPath}`);
 }
 

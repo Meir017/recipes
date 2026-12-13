@@ -1,0 +1,133 @@
+---
+import Page from "../layouts/Page.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import RecipeCard from "./RecipeCard.astro";
+import { parseIndex } from "../../src/index.ts";
+import { text, string } from "../../src/data.ts";
+import { richText } from "../../src/render.ts";
+import {
+  indexInteractions,
+  filterIndex,
+  initializeIndexTheme,
+} from "../../src/index-interactions.ts";
+import { readTemplate, templateStyles } from "../../src/view.ts";
+interface Props {
+  data: unknown;
+  locale?: string;
+  template?: string;
+}
+const { data: value, locale: requestedLocale, template } = Astro.props;
+const data = parseIndex(value);
+const locale = requestedLocale ?? data.defaultLocale;
+const config = Object.hasOwn(data.locales, locale)
+  ? data.locales[locale]
+  : undefined;
+if (!config) throw new Error(`Unsupported locale: ${locale}`);
+const dir = config.dir;
+const t = (value: Record<string, string>) => richText(text(value, locale), dir);
+const ui = (key: string) => string(config.ui[key], `ui.${key}`);
+const count = ui("resultsCount")
+  .replaceAll("{count}", String(data.recipes.length))
+  .replaceAll("{total}", String(data.recipes.length));
+const interactions = `(${indexInteractions.toString()})(JSON.parse(document.getElementById("index-data").textContent), ${filterIndex.toString()}, ${initializeIndexTheme.toString()});`;
+---
+
+<Page
+  locale={locale}
+  dir={dir}
+  title={text(data.title, locale)}
+  description={text(data.description, locale)}
+  css={templateStyles(template ?? readTemplate("index"))}
+  dataId="index-data"
+  data={data}
+  interactions={interactions}
+>
+  <a class="skip-link" href="#recipes">
+    {ui("skip")}
+  </a>
+  <header class="page-header">
+    <div class="header-top">
+      <p class="eyebrow" set:html={t(data.eyebrow)} />
+      <ThemeToggle label={ui("darkMode")} />
+    </div>
+    <h1 set:html={t(data.title)} />
+    <p class="intro" set:html={t(data.description)} />
+    <div
+      class="search-panel"
+      role="search"
+      aria-label={ui("search")}
+      data-interactive
+      hidden
+    >
+      <label for="recipe-search">{ui("search")}</label>
+      <div class="search-controls">
+        <input
+          id="recipe-search"
+          type="search"
+          placeholder={ui("searchPlaceholder")}
+          aria-describedby="search-help"
+          aria-controls="recipe-list recipe-navigation"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="clear-search" type="button" disabled>
+          {ui("clear")}
+        </button>
+      </div>
+      <p id="search-help">{ui("searchHelp")}</p>
+    </div>
+    <noscript>
+      <p class="no-script">{ui("noScript")}</p>
+    </noscript>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <details id="navigation-disclosure" open>
+        <summary>{ui("navigation")}</summary>
+        <nav aria-label={ui("navigation")}>
+          <ul id="recipe-navigation">
+            {data.recipes.map((recipe) => (
+              <RecipeCard
+                recipe={recipe}
+                locale={locale}
+                dir={dir}
+                label={ui("openRecipe")}
+                navigation
+              />
+            ))}
+          </ul>
+        </nav>
+      </details>
+    </aside>
+    <main id="recipes" tabindex="-1" aria-labelledby="recipes-title">
+      <h2 class="visually-hidden" id="recipes-title">
+        {ui("recipes")}
+      </h2>
+      <p
+        class="results-count"
+        id="results-count"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {count}
+      </p>
+      <ul class="recipe-list" id="recipe-list">
+        {data.recipes.map((recipe) => (
+          <RecipeCard
+            recipe={recipe}
+            locale={locale}
+            dir={dir}
+            label={ui("openRecipe")}
+          />
+        ))}
+      </ul>
+      <p class="empty-state" id="no-results" hidden={data.recipes.length > 0}>
+        {ui("noResults")}
+      </p>
+    </main>
+  </div>
+  <footer>
+    <a href={data.repositoryUrl}>{ui("project")}</a>
+  </footer>
+</Page>

@@ -1,8 +1,9 @@
-# JSON-backed recipe authoring
+# Astro and JSON-backed recipe authoring
 
 The embedded `<script type="application/json" id="recipe-data">` is the editable
-source for new recipe pages. The Bun renderer generates static HTML, inline
-styles and small progressive-enhancement scripts from it. **Reading, printing
+source for recipe pages. Astro components generate static HTML, inline
+styles and small progressive-enhancement scripts from it, orchestrated by Bun.
+**Reading, printing
 and publishing the finished HTML require no Bun, dependencies, server or build.**
 The native price switch defaults off for a clean recipe view. It reveals store
 badges and partial costs without hiding ingredients or preparation, including
@@ -10,20 +11,37 @@ without JavaScript. Badges remain ordinary product links; ingredient copying and
 product popovers are enhancements. The switch does not save a preference.
 
 All current recipe pages use this format. `mushroom-cannelloni.html` is the
-complete example. `bun test` also checks every root recipe page against its
-embedded data and the current template.
+complete example. `bun run test` checks every root page against its embedded
+data and compiled Astro components.
+
+## Architecture
+
+`site\pages\[...page].astro` generates the index and existing `.html` recipe
+routes. `site\components` owns the markup; `site\layouts\Page.astro` embeds
+styles, validated data and the existing progressive-enhancement scripts.
+There are no hydrated islands, client router, external stylesheets or JS bundles.
+The recipe template supplies starter JSON and base CSS; `assets\index-template.html`
+supplies index CSS. Edit components for layout changes, not generated root markup.
+Keep the canonical recipe template and its `docs` copy identical when changing CSS.
+
+The full-site command validates filename/recipe-ID agreement and complete index
+registration, builds into a temporary directory, verifies unchanged JSON and
+standalone output, then atomically replaces each root HTML file. GitHub Pages
+continues publishing those committed files; no publishing settings are changed.
+Development output is not the offline artifact: use the root HTML after `build`.
 
 ## Index, navigation and offline search
 
 `index.html` has its own `index-data` JSON, not recipe data. Edit its ordered
 `recipes` entries (stable file `id`, localized `title`, `description`, `details`
 and ingredient `keywords`), then run `bun run render ..\..\index.html`.
-The shared CLI detects the data block and uses `assets\index-template.html`.
+The shared CLI detects the data block and chooses the Astro index component.
 Use `--check` to detect stale generated markup.
 
-From the repository root, `npm run build` delegates to this same renderer;
-`npm run build -- --check` validates without writing. Bun must be installed,
-but the root package has no dependencies and needs no install step.
+From the repository root, `npm run build` regenerates every root page;
+`npm run build -- --check` validates without writing. Authoring requires Bun,
+Node.js 24 LTS (Astro's minimum is 22.23.4), and this package's dependencies.
+Install them here with `bun install --frozen-lockfile`; the root has no dependencies.
 
 The renderer generates both cards and sidebar links as static HTML. The browser
 filters both lists locally across titles, descriptions, details, keywords and
@@ -55,23 +73,33 @@ when no suitable source photo exists; text-only entries remain supported.
 
 ## Commands
 
-From this directory, using the pinned Bun version in `package.json`:
+From this directory, using Node.js 24 LTS and the pinned Bun version in `package.json`:
 
 ```powershell
 bun install --frozen-lockfile
 bun run render ..\..\mushroom-cannelloni.html
 bun run render ..\..\mushroom-cannelloni.html --check
-bun test
+bun run build --check
+bun run test
+bun run test:browser
 bun run typecheck
 bun run format:check
 ```
+
+`bun run dev` starts Astro's development server at the printed `/recipes` URL.
+Component tests use Vitest and Astro's Container API; Bun covers data validation,
+the CLI, full-site determinism and native-clip authoring. Playwright opens the
+committed root HTML offline at desktop/mobile sizes, including image/video
+decoding, printing, no-JavaScript access, search, dark mode and clipboard fallback.
+Windows tests use installed Chrome. On Linux, install the pinned test browser
+once with `bun run playwright install --with-deps chromium` (CI does this).
 
 For a new recipe, copy
 `..\..\.github\skills\create-recipe\assets\recipe-template.html` to a new root
 HTML file. Edit only its `recipe-data` object, then run `render` on the copy.
 Replace every data placeholder, including the numeric step durations (use JSON
 numbers, not quoted strings). Omit unsupported optional facts and media rather
-than guessing them. The template's layout tokens are filled by the renderer.
+than guessing them. Astro ignores the starter template's markup tokens and generates the page.
 Keep `..\..\docs\recipe-template.html` identical to the canonical template.
 
 Rendering defaults to the input page's language, or `defaultLocale` for a fresh
@@ -82,8 +110,8 @@ that file in place instead. Template files are protected. Validation finishes
 before an atomic replacement, and errors exit nonzero without changing the input.
 
 `--check` does not write. It detects stale markup, styles and interaction code.
-Direct edits to generated HTML will be replaced; change JSON content or the
-canonical template instead. The renderer makes no network requests and performs
+Direct edits to generated HTML will be replaced; change JSON content, Astro
+components or the shared template CSS instead. The renderer makes no network requests and performs
 no shopping lookups, cart actions, commits or publishing.
 
 ## Data contract

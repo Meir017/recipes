@@ -1,0 +1,35 @@
+---
+import { serializeRecipe } from "../../src/render.ts";
+interface Props {
+  locale: string;
+  dir: "rtl" | "ltr";
+  title: string;
+  description: string;
+  css: string;
+  dataId: "recipe-data" | "index-data";
+  data: unknown;
+  interactions: string;
+}
+const { locale, dir, title, description, css, dataId, data, interactions } =
+  Astro.props;
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <style is:inline set:html={css}></style>
+  </head>
+  <body>
+    <slot />
+    <script
+      type="application/json"
+      id={dataId}
+      set:html={`\n${serializeRecipe(data)}\n`}
+    ></script>
+    <script is:inline set:html={interactions}></script>
+  </body>
+</html>

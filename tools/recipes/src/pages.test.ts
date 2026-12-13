@@ -1,38 +1,34 @@
 import { expect, test } from "bun:test";
-import { readdir } from "node:fs/promises";
+import { join } from "node:path";
+import { buildPages } from "./build.ts";
+import { repositoryRoot } from "./site-data.ts";
 import { extractRecipe } from "./data.ts";
-import { renderRecipe } from "./render.ts";
-import { extractIndex, renderIndex } from "./index.ts";
+import { extractIndex } from "./index.ts";
 
-const root = new URL("../../../", import.meta.url);
-const template = await Bun.file(
-  new URL(".github/skills/create-recipe/assets/recipe-template.html", root),
-).text();
-test("index matches its JSON and registers every recipe exactly once", async () => {
-  const html = (await Bun.file(new URL("index.html", root)).text()).replace(
-    /\r\n/g,
-    "\n",
-  );
-  const data = extractIndex(html);
-  const template = await Bun.file(
-    new URL("../assets/index-template.html", import.meta.url),
-  ).text();
-  const locale = html.match(/<html\b[^>]*\blang="([^"]+)"/)?.[1];
-  expect(renderIndex(data, template, locale)).toBe(html);
-  const recipes = (await readdir(root)).filter(
-    (name) => name.endsWith(".html") && name !== "index.html",
-  );
-  expect(data.recipes.map((recipe) => `${recipe.id}.html`).sort()).toEqual(
-    recipes.sort(),
-  );
-});
-for (const name of (await readdir(root)).filter(
-  (name) => name.endsWith(".html") && name !== "index.html",
-)) {
-  test(`${name} matches its validated recipe data and current template`, async () => {
-    const html = await Bun.file(new URL(name, root)).text();
-    const data = extractRecipe(html);
-    const locale = html.match(/<html\b[^>]*\blang="([^"]+)"/)?.[1];
-    expect(renderRecipe(data, template, locale)).toBe(html);
+const rendered = await buildPages();
+for (const { page, html } of rendered) {
+  test(`${page.slug}.html matches its Astro components without changing embedded content`, async () => {
+    const source = await Bun.file(
+      join(repositoryRoot, `${page.slug}.html`),
+    ).text();
+    expect(html).toBe(source.replace(/\r\n/g, "\n"));
+    expect(html).not.toContain("{{");
+    expect(html).not.toMatch(
+      /<script\b[^>]*\ssrc=|<link\b[^>]*rel="stylesheet"|<astro-island/,
+    );
+    if (page.kind === "index") {
+      expect(extractIndex(html)).toEqual(extractIndex(source));
+      expect(html.match(/class="recipe-card(?: has-image)?"/g)).toHaveLength(
+        page.data.recipes.length,
+      );
+    } else {
+      expect(extractRecipe(html)).toEqual(extractRecipe(source));
+      expect(html.match(/class="step-time"/g)).toHaveLength(
+        page.data.steps.length,
+      );
+      expect(html.match(/data-ingredient="/g)).toHaveLength(
+        page.data.ingredientGroups.flatMap((group) => group.items).length,
+      );
+    }
   });
 }

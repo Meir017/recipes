@@ -1,3 +1,7 @@
 node_modules/
 coverage/
 .cache/
+.astro/
+dist/
+playwright-report/
+test-results/

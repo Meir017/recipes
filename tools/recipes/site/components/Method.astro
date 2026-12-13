@@ -1,0 +1,56 @@
+---
+import type { RecipeView } from "../../src/view.ts";
+import StepVideo from "./StepVideo.astro";
+interface Props {
+  view: RecipeView;
+}
+const { view: v } = Astro.props;
+---
+
+<section aria-labelledby="method-title">
+  <h2 id="method-title">{v.ui("method")}</h2>
+  {v.data.timingNote && (
+    <p class="timing-note" set:html={v.t(v.data.timingNote)} />
+  )}
+  <ol>
+    {v.data.steps.map((step, index) => {
+      const time = step.timing;
+      const minutes =
+        time.min === time.max ? String(time.min) : `${time.min}–${time.max}`;
+      const content = (
+        <>
+          {step.section && (
+            <h3 class="step-section" set:html={v.t(step.section)} />
+          )}
+          <span class="step-time">
+            {time.label ? (
+              <Fragment set:html={v.t(time.label)} />
+            ) : (
+              <>
+                {time.estimated ? `${v.ui("estimatedTime")} ` : ""}
+                <Fragment set:html={v.rich(minutes)} /> {v.ui("minutes")}
+              </>
+            )}
+            {time.note && (
+              <>
+                {" "}
+                · <Fragment set:html={v.t(time.note)} />
+              </>
+            )}
+          </span>
+          <p class="step-description" set:html={v.t(step.text)} />
+        </>
+      );
+      return (
+        <li
+          class={v.hasStepVideo ? "step-with-video" : undefined}
+          id={v.hasStepVideo ? `method-step-${step.id}` : undefined}
+          data-step={step.id}
+        >
+          {v.hasStepVideo ? <div class="step-content">{content}</div> : content}
+          {v.hasStepVideo && <StepVideo view={v} step={step} index={index} />}
+        </li>
+      );
+    })}
+  </ol>
+</section>

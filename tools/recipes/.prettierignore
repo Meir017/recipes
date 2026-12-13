@@ -3,3 +3,7 @@ node_modules/
 coverage/
 .cache/
 assets/index-template.html
+.astro/
+dist/
+playwright-report/
+test-results/

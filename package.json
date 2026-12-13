@@ -2,6 +2,7 @@
   "name": "recipes",
   "private": true,
   "scripts": {
-    "build": "bun run --cwd tools/recipes render ../../index.html"
+    "build": "bun run --cwd tools/recipes build",
+    "dev": "bun run --cwd tools/recipes dev"
   }
 }

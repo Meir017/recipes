@@ -1,27 +1,29 @@
-import { expect, test } from "bun:test";
+import { renderIndex } from "./rendering.ts";
+import { readFile } from "node:fs/promises";
+import { expect, test } from "vitest";
+import { extractIndex, parseIndex, type IndexData } from "../src/index.ts";
 import {
-  extractIndex,
-  parseIndex,
-  renderIndex,
-  type IndexData,
-} from "./index.ts";
-import { filterIndex, initializeIndexTheme } from "./index-interactions.ts";
-import { recipeDataScript } from "./data.ts";
+  filterIndex,
+  initializeIndexTheme,
+} from "../src/index-interactions.ts";
+import { recipeDataScript } from "../src/data.ts";
 
-const template = await Bun.file(
+const template = await readFile(
   new URL("../assets/index-template.html", import.meta.url),
-).text();
-const html = await Bun.file(
+  "utf8",
+);
+const html = await readFile(
   new URL("../../../index.html", import.meta.url),
-).text();
+  "utf8",
+);
 function fixture(): IndexData {
   return structuredClone(extractIndex(html));
 }
 
-test("index JSON generates static navigation and cards, escaping untrusted text", () => {
+test("index JSON generates static navigation and cards, escaping untrusted text", async () => {
   const data = fixture();
   data.title.he = '</script><img src=x onerror="bad()"> $&';
-  const rendered = renderIndex(data, template);
+  const rendered = await renderIndex(data, template);
   expect(rendered).not.toContain("<img src=x");
   expect(recipeDataScript(rendered, "index-data").json).toContain(
     "\\u003c/script\\u003e",
@@ -34,9 +36,9 @@ test("index JSON generates static navigation and cards, escaping untrusted text"
   expect(rendered).toContain('role="search"');
   expect(rendered).toContain("data-interactive hidden");
   expect(rendered).toContain('<bdi dir="ltr">25–30</bdi>');
-  expect(renderIndex(extractIndex(rendered), template)).toBe(rendered);
+  expect(await renderIndex(extractIndex(rendered), template)).toBe(rendered);
 });
-test("index filters titles, descriptions, ingredients and slugs using all query terms", () => {
+test("index filters titles, descriptions, ingredients and slugs using all query terms", async () => {
   const rows: [string, string, string, string][] = [
     ["mushroom-cannelloni", "קנלוני פטריות", "גבינות", "ריקוטה"],
     ["rice", "אורז פטריות", "בתבנית", "ערמונים"],
@@ -76,7 +78,7 @@ test("index filters titles, descriptions, ingredients and slugs using all query 
     "Missing index translation",
   );
 });
-test("theme follows the system until toggled, then preserves the explicit page choice", () => {
+test("theme follows the system until toggled, then preserves the explicit page choice", async () => {
   const root: Pick<HTMLElement, "dataset"> = { dataset: {} };
   const attributes = new Map<string, string>();
   const button = Object.assign(new EventTarget(), {
@@ -104,9 +106,9 @@ test("theme follows the system until toggled, then preserves the explicit page c
   preference.dispatchEvent(new Event("change"));
   expect(root.dataset.theme).toBe("light");
 });
-test("theme toggle has a localized stable name, decorative icons and no inert no-script control", () => {
+test("theme toggle has a localized stable name, decorative icons and no inert no-script control", async () => {
   const data = fixture();
-  const rendered = renderIndex(data, template);
+  const rendered = await renderIndex(data, template);
   expect(rendered).toContain(
     'aria-label="מצב כהה" title="מצב כהה" aria-pressed="false" data-interactive hidden',
   );
@@ -120,16 +122,16 @@ test("theme toggle has a localized stable name, decorative icons and no inert no
   delete data.locales.he.ui.darkMode;
   expect(() => parseIndex(data)).toThrow("ui.darkMode");
 });
-test("index embeds credited photos in cards and decorative menu thumbnails, with text-only support", () => {
+test("index embeds credited photos in cards and decorative menu thumbnails, with text-only support", async () => {
   const data = fixture();
   const first = data.recipes[0];
   if (!first?.image) throw new Error("Missing fixture image");
   data.recipes = [first];
   first.image.alt.he = 'Dish "photo" <test>';
   first.image.credit = { he: "Photo credit <test>" };
-  const rendered = renderIndex(data, template);
+  const rendered = await renderIndex(data, template);
   expect(rendered).toContain('class="recipe-card has-image"');
-  expect(rendered).toContain('alt="Dish &quot;photo&quot; &lt;test&gt;"');
+  expect(rendered).toContain('alt="Dish &quot;photo&quot; <test>"');
   expect(rendered).toContain('alt="" loading="lazy" decoding="async"');
   expect(rendered).toContain(
     "<figcaption>Photo credit &lt;test&gt;</figcaption>",
@@ -138,14 +140,14 @@ test("index embeds credited photos in cards and decorative menu thumbnails, with
   expect(rendered).toContain(
     `width="${first.image.width}" height="${first.image.height}"`,
   );
-  expect(renderIndex(extractIndex(rendered), template)).toBe(rendered);
+  expect(await renderIndex(extractIndex(rendered), template)).toBe(rendered);
   delete first.image;
-  const textOnly = renderIndex(data, template);
+  const textOnly = await renderIndex(data, template);
   expect(textOnly).not.toContain("<img ");
   expect(textOnly).not.toContain("<figure");
   expect(textOnly).toContain('class="recipe-card"');
 });
-test("index rejects external images, invalid dimensions, and missing image translations", () => {
+test("index rejects external images, invalid dimensions, and missing image translations", async () => {
   const data = fixture();
   const first = data.recipes[0];
   if (!first?.image) throw new Error("Missing fixture image");
@@ -159,7 +161,7 @@ test("index rejects external images, invalid dimensions, and missing image trans
   first.image.alt = {};
   expect(() => parseIndex(data)).toThrow("image.alt.he");
 });
-test("index validates references, locales and schema before rendering", () => {
+test("index validates references, locales and schema before rendering", async () => {
   const data = fixture();
   const first = data.recipes[0];
   if (!first) throw new Error("Missing fixture recipe");
@@ -184,7 +186,7 @@ test("index validates references, locales and schema before rendering", () => {
     "Unsupported locale",
   );
 });
-test("index selects a complete author-supplied locale without language fallback", () => {
+test("index selects a complete author-supplied locale without language fallback", async () => {
   const data = fixture();
   const labels = data.locales.he?.ui;
   if (!labels) throw new Error("Missing fixture UI");
@@ -213,7 +215,7 @@ test("index selects a complete author-supplied locale without language fallback"
   ])
     value.en = `English ${value.he}`;
   data.title.en = "English catalog";
-  const html = renderIndex(data, template, "en");
+  const html = await renderIndex(data, template, "en");
   expect(html).toContain('<html lang="en" dir="ltr">');
   expect(html).toContain("<h1>English catalog</h1>");
   expect(html).not.toContain("<bdi");

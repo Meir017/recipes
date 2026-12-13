@@ -1,0 +1,218 @@
+---
+import Page from "../layouts/Page.astro";
+import Photo from "./Photo.astro";
+import Ingredients from "./Ingredients.astro";
+import Method from "./Method.astro";
+import RecipeCost from "./RecipeCost.astro";
+import OfferPopover from "./OfferPopover.astro";
+import { recipeView } from "../../src/view.ts";
+import { recipeInteractions } from "../../src/interactions.ts";
+import type { Localized } from "../../src/types.ts";
+interface Props {
+  data: unknown;
+  locale?: string;
+  template?: string;
+}
+const { data: value, locale, template } = Astro.props;
+const v = recipeView(value, locale);
+const { data } = v;
+const byline = data.byline
+  ? v.t(data.byline)
+  : [data.source.author, data.source.publisher]
+      .filter((value): value is Localized => value !== undefined)
+      .map(v.t)
+      .join(" · ");
+const video = data.video;
+const interactions = `(${recipeInteractions.toString()})(JSON.parse(document.getElementById("recipe-data").textContent));`;
+---
+
+<Page
+  locale={v.locale}
+  dir={v.dir}
+  title={v.local(data.title)}
+  description={v.local(data.description)}
+  css={v.styles(template)}
+  dataId="recipe-data"
+  data={data}
+  interactions={interactions}
+>
+  <main>
+    <article aria-labelledby="recipe-title">
+      <header>
+        <div class={`hero${data.hero ? "" : " hero-text-only"}`}>
+          <div>
+            {data.category && (
+              <p class="eyebrow" set:html={v.t(data.category)} />
+            )}
+            <h1 id="recipe-title" set:html={v.t(data.title)} />
+            <p class="description" set:html={v.t(data.description)} />
+            {byline && <p class="byline" set:html={byline} />}
+            <div class="actions">
+              <a class="button primary" href="#recipe">
+                {v.ui("jump")}
+              </a>
+              <button
+                class="button"
+                type="button"
+                data-interactive
+                hidden
+                onclick="window.print()"
+              >
+                {v.ui("print")}
+              </button>
+              {v.hasOffers && (
+                <label class="button prices-toggle">
+                  <input type="checkbox" role="switch" id="show-prices" />
+                  <span class="price-switch" aria-hidden="true"></span>
+                  {v.ui("showPrices")}
+                </label>
+              )}
+            </div>
+          </div>
+          {data.hero && (
+            <Photo image={data.hero} locale={v.locale} dir={v.dir} hero />
+          )}
+        </div>
+        {data.facts.length > 0 && (
+          <dl class="details">
+            {data.facts.map((fact) => (
+              <div>
+                <dt set:html={v.t(fact.label)} />
+                <dd set:html={v.t(fact.value)} />
+              </div>
+            ))}
+          </dl>
+        )}
+      </header>
+      {data.introNotes?.length && (
+        <aside class="source-note">
+          {data.introNotes.map((note) => (
+            <p set:html={v.t(note)} />
+          ))}
+        </aside>
+      )}
+      <RecipeCost view={v} />
+      <div
+        class={`recipe${v.hasStepVideo ? " recipe-with-video" : ""}`}
+        id="recipe"
+      >
+        <Ingredients view={v} />
+        <Method view={v} />
+      </div>
+      {data.notes?.map((note) => (
+        <section class="recipe-notes" aria-labelledby={`note-${note.id}`}>
+          <h2 id={`note-${note.id}`} set:html={v.t(note.title)} />
+          {note.paragraphs.map((paragraph) => (
+            <p set:html={v.t(paragraph)} />
+          ))}
+          {note.items.length > 0 && (
+            <ul>
+              {note.items.map((item) => (
+                <li set:html={v.t(item)} />
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+      {data.gallery.length > 0 && (
+        <section class="media-section" aria-labelledby="gallery-title">
+          <h2 id="gallery-title">{v.ui("gallery")}</h2>
+          <div class="gallery">
+            {data.gallery.map((image) => (
+              <Photo image={image} locale={v.locale} dir={v.dir} />
+            ))}
+          </div>
+        </section>
+      )}
+      {video && (
+        <section class="media-section" aria-labelledby="video-title">
+          <h2 id="video-title">{v.ui("video")}</h2>
+          {video.src ? (
+            <video
+              controls
+              preload="none"
+              playsinline
+              style="max-block-size: 80vh; object-fit: contain"
+              poster={video.poster}
+              aria-label={v.local(video.label)}
+            >
+              <source
+                src={video.src}
+                type={
+                  video.src.startsWith("data:video/mp4")
+                    ? "video/mp4"
+                    : "video/webm"
+                }
+              />
+              {video.captions && (
+                <track
+                  kind="captions"
+                  src={video.captions.src}
+                  srclang={video.captions.language}
+                  label={v.local(video.captions.label)}
+                  default
+                />
+              )}
+            </video>
+          ) : (
+            <a href={video.sourceUrl}>{v.ui("sourceVideo")}</a>
+          )}
+          {video.credit && <p class="byline" set:html={v.t(video.credit)} />}
+        </section>
+      )}
+      <footer>
+        {v.ui("source")}{" "}
+        <a href={data.source.url}>
+          {data.source.label ? (
+            <Fragment set:html={v.t(data.source.label)} />
+          ) : (
+            <>
+              <Fragment set:html={v.t(data.title)} />
+              {data.source.author && (
+                <>
+                  {" "}
+                  — <Fragment set:html={v.t(data.source.author)} />
+                </>
+              )}
+              {data.source.publisher && (
+                <>
+                  , <Fragment set:html={v.t(data.source.publisher)} />
+                </>
+              )}
+            </>
+          )}
+        </a>
+        {data.source.archive && (
+          <>
+            {" "}
+            ·{" "}
+            <a
+              href={data.source.archive.url}
+              set:html={v.t(data.source.archive.label)}
+            />
+          </>
+        )}
+        .
+        {data.source.note && (
+          <>
+            {" "}
+            <Fragment set:html={v.t(data.source.note)} />
+          </>
+        )}
+        {data.source.references?.map((reference) => (
+          <>
+            {" "}
+            <a href={reference.url} set:html={v.t(reference.label)} />
+          </>
+        ))}
+        {v.hasOffers && (
+          <>
+            {" "}
+            <span class="shopping-only">{v.ui("logoCredit")}</span>
+          </>
+        )}
+      </footer>
+    </article>
+  </main>
+  <OfferPopover view={v} />
+</Page>

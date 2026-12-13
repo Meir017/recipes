@@ -29,12 +29,17 @@ jobs:
         working-directory: tools/recipes
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.3.8"
       - run: bun install --frozen-lockfile
       - run: npm run build -- --check
         working-directory: .
-      - run: bun test
+      - run: bun run test
       - run: bun run typecheck
       - run: bun run format:check
+      - run: bun run playwright install --with-deps chromium
+      - run: bun run test:browser

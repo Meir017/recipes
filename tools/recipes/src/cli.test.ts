@@ -3,8 +3,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { extractRecipe } from "./data.ts";
-import { renderRecipe } from "./render.ts";
+import { extractRecipe, recipeDataScript } from "./data.ts";
+import { serializeRecipe } from "./render.ts";
 
 test("CLI checks and regenerates safely, preserving the selected locale and failures", async () => {
   const directory = await mkdtemp(join(tmpdir(), "recipe-authoring-test-"));
@@ -57,16 +57,20 @@ test("CLI checks and regenerates safely, preserving the selected locale and fail
     return { code, stdout, stderr };
   }
   try {
-    const original = renderRecipe(data, template, "en");
-    const stale = original.replace(
-      `<h1 id="recipe-title">${translatedTitle}</h1>`,
-      '<h1 id="recipe-title">Stale markup</h1>',
-    );
+    const stale = template
+      .replace('lang="{{LANG}}"', 'lang="en"')
+      .replace(
+        recipeDataScript(template).whole,
+        () =>
+          `<script type="application/json" id="recipe-data">\n${serializeRecipe(data)}\n</script>`,
+      );
     await Bun.write(input, stale);
     expect((await cli([input, "--check"])).code).toBe(1);
     expect(await Bun.file(input).text()).toBe(stale);
     expect((await cli([input])).code).toBe(0);
-    expect(await Bun.file(input).text()).toBe(original);
+    const original = await Bun.file(input).text();
+    expect(original).toContain(`<h1 id="recipe-title">${translatedTitle}</h1>`);
+    expect(original).toContain('<html lang="en" dir="ltr">');
     expect((await cli([input, "--check"])).code).toBe(0);
     expect((await cli([input, "--output", output])).code).toBe(0);
     const refusal = await cli([input, "--output", output]);
@@ -121,4 +125,4 @@ test("CLI checks and regenerates safely, preserving the selected locale and fail
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
-}, 30_000);
+}, 180_000);

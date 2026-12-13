@@ -1,0 +1,67 @@
+---
+import { format, type RecipeView } from "../../src/view.ts";
+interface Props {
+  view: RecipeView;
+}
+const { view: v } = Astro.props;
+const details = [
+  ...new Map(
+    v.costs
+      .flatMap((variant) => variant.lines)
+      .map((line) => [`${line.ingredientId}:${line.offerId}`, line]),
+  ).values(),
+];
+const dates = [
+  ...new Set(
+    v.costs.flatMap((variant) =>
+      variant.lines.map((line) => line.offer.observedOn),
+    ),
+  ),
+]
+  .map(v.date)
+  .join(", ");
+---
+
+{v.data.shopping?.cost && v.costs.length > 0 && (
+  <section class="recipe-cost shopping-only" aria-labelledby="cost-title">
+    <h2 id="cost-title">{v.ui("partialCost")}</h2>
+    <p
+      set:html={v.rich(
+        format(v.ui("partialIntro"), {
+          count: v.costs[0]?.lines.length ?? 0,
+          date: dates,
+        }),
+      )}
+    />
+    <dl class="cost-totals">
+      {v.costs.map((variant) => (
+        <div>
+          <dt set:html={v.t(variant.label)} />
+          <dd id={`cost-total-${variant.id}`} data-agorot={variant.total}>
+            <bdi dir="auto">{v.money(variant.total)}</bdi>
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <details>
+      <summary>{v.ui("costDetails")}</summary>
+      <dl class="cost-breakdown">
+        {details.map((line) => (
+          <div>
+            <dt>
+              <Fragment set:html={v.t(line.offer.name)} /> ·{" "}
+              {v.amount(line.ingredient)}
+            </dt>
+            <dd data-agorot={line.amount}>
+              <bdi dir="auto">{v.money(line.amount)}</bdi>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p>{v.ui("roundingNote")}</p>
+      {v.data.shopping.cost.notes.map((note) => (
+        <p set:html={v.t(note)} />
+      ))}
+    </details>
+  </section>
+)}

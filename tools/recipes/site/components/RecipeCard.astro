@@ -1,0 +1,60 @@
+---
+import type { IndexData } from "../../src/index.ts";
+import { text } from "../../src/data.ts";
+import { richText } from "../../src/render.ts";
+interface Props {
+  recipe: IndexData["recipes"][number];
+  locale: string;
+  dir: "rtl" | "ltr";
+  label: string;
+  navigation?: boolean;
+}
+const { recipe, locale, dir, label, navigation = false } = Astro.props;
+const t = (value: Record<string, string>) => richText(text(value, locale), dir);
+const photo = recipe.image;
+---
+
+<li data-recipe={recipe.id}>
+  <a
+    class={navigation ? undefined : `recipe-card${photo ? " has-image" : ""}`}
+    href={`${recipe.id}.html`}
+  >
+    {photo &&
+      (navigation ? (
+        <img
+          class="navigation-image"
+          src={photo.src}
+          width={photo.width}
+          height={photo.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <figure class="recipe-photo">
+          <img
+            class="recipe-image"
+            src={photo.src}
+            width={photo.width}
+            height={photo.height}
+            alt={text(photo.alt, locale)}
+            loading="lazy"
+            decoding="async"
+          />
+          {photo.credit && <figcaption set:html={t(photo.credit)} />}
+        </figure>
+      ))}
+    {navigation ? (
+      <span set:html={t(recipe.title)} />
+    ) : (
+      <div class="recipe-summary">
+        <h3 set:html={t(recipe.title)} />
+        <p set:html={t(recipe.description)} />
+        <p class="details" set:html={t(recipe.details)} />
+        <span class="cta">
+          {label} <span aria-hidden="true">{dir === "rtl" ? "←" : "→"}</span>
+        </span>
+      </div>
+    )}
+  </a>
+</li>

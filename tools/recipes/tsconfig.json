@@ -1,7 +1,8 @@
 {
+  "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
     "target": "ESNext",
-    "lib": ["ESNext", "DOM"],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "module": "Preserve",
     "moduleResolution": "bundler",
     "types": ["bun"],
@@ -12,5 +13,11 @@
     "noUncheckedIndexedAccess": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    ".astro/types.d.ts",
+    "src/**/*.ts",
+    "site/**/*",
+    "tests/**/*.ts",
+    "*.config.ts"
+  ]
 }

@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths } from "astro";
+import IndexPage from "../components/IndexPage.astro";
+import RecipePage from "../components/RecipePage.astro";
+import { loadPages, type SitePage } from "../../src/site-data.ts";
+export const getStaticPaths = (async () => {
+  const pages = await loadPages(
+    process.env.RECIPES_INPUT || undefined,
+    process.env.RECIPES_LOCALE || undefined,
+  );
+  return pages.map((page) => ({
+    params: { page: page.slug === "index" ? undefined : page.slug },
+    props: { page },
+  }));
+}) satisfies GetStaticPaths;
+interface Props {
+  page: SitePage;
+}
+const { page } = Astro.props;
+---
+
+{page.kind === "index" ? (
+  <IndexPage data={page.data} locale={page.locale} />
+) : (
+  <RecipePage data={page.data} locale={page.locale} />
+)}

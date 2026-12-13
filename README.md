@@ -50,19 +50,27 @@ Recipes with shopping data start with prices hidden. Use the price switch to
 reveal store links and partial costs without hiding ingredients or preparation.
 The switch works without JavaScript; opening store links requires internet.
 
-## Regenerating the index
+## Authoring with Astro
 
-With npm and Bun installed, run from the repository root:
+The index and all recipes are generated with Astro components while keeping
+their existing `.html` URLs and embedded JSON as the editable content source.
+Astro runs only during authoring; the committed pages remain standalone files.
+GitHub Pages still publishes the repository root without an Astro deployment build.
+
+With Node.js 24 LTS and Bun installed, run from the repository root:
 
 ```powershell
+bun install --cwd tools\recipes --frozen-lockfile
 npm run build
+npm run dev
 ```
 
-This regenerates `index.html` from its embedded `index-data` JSON using the
-existing authoring renderer and index template. No `npm install` is needed.
+The build regenerates all root pages from their `index-data`/`recipe-data`
+JSON using components in `tools\recipes\site`. The dev command starts an
+optional Astro preview for authoring; opening the HTML directly still works.
 Use `npm run build -- --check` to check for stale output without writing.
-This optional authoring step does not change the site's client-side behavior;
-viewing and publishing the committed HTML still require no build.
+See the [authoring guide](tools/recipes/README.md) for single-page generation,
+component and offline-browser tests.
 
 ## Adding a recipe
 
