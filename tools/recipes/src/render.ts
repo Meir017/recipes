@@ -155,7 +155,7 @@ export function renderRecipe(
     const item = data.video;
     video = `<section class="media-section" aria-labelledby="video-title"><h2 id="video-title">${e(ui("video"))}</h2>${
       item.src
-        ? `<video controls preload="none" playsinline poster="${e(item.poster ?? "")}" aria-label="${e(local(item.label))}"><source src="${e(item.src)}" type="${item.src.startsWith("data:video/mp4") ? "video/mp4" : "video/webm"}">${item.captions ? `<track kind="captions" src="${e(item.captions.src)}" srclang="${e(item.captions.language)}" label="${e(local(item.captions.label))}" default>` : ""}</video>`
+        ? `<video controls preload="none" playsinline style="max-block-size: 80vh; object-fit: contain" poster="${e(item.poster ?? "")}" aria-label="${e(local(item.label))}"><source src="${e(item.src)}" type="${item.src.startsWith("data:video/mp4") ? "video/mp4" : "video/webm"}">${item.captions ? `<track kind="captions" src="${e(item.captions.src)}" srclang="${e(item.captions.language)}" label="${e(local(item.captions.label))}" default>` : ""}</video>`
         : `<a href="${e(item.sourceUrl ?? "")}">${e(ui("sourceVideo"))}</a>`
     }${item.credit ? `<p class="byline">${t(item.credit)}</p>` : ""}</section>`;
   }

@@ -110,6 +110,8 @@ extract the recipe into a clean page, not a copy of the publisher's website.
 - Include video only when useful and available from the source. Use a native
   `<video controls preload="none" playsinline>` with a poster, an accurate
   accessible label, and captions when available. Never autoplay.
+  Keep native players within the viewport height and use `object-fit: contain`
+  so portrait reels retain their proportions and their controls fit on screen.
 - Embed small video files and captions when practical. Ask before downloading or
   embedding large videos. If a video cannot be embedded, use a clearly labeled
   source-video link that notes it requires internet, or omit the optional section.

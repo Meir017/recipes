@@ -129,6 +129,10 @@ registration, validation, and publication. Do not maintain another HTML template
 - If an action is not demonstrated or its boundaries cannot be verified, report
   the missing mapping and request source evidence or clarification. Do not
   fabricate a range just to enable the player.
+  A complete creator-written post caption or matching written recipe can still
+  supply that instruction: create the verified recipe without per-step clip
+  metadata, using the native video or public source link. Do not claim unseen
+  actions were visually verified; YouTube step clips still need every mapping.
 - For YouTube, hand off the verified 11-character video ID, canonical public
   source URL, and metadata duration in whole seconds as
   `video.youtube: {id, durationSeconds}`. Put each verified range in
