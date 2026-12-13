@@ -114,6 +114,8 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   Astro-processed TypeScript scripts. Keep the emitted modules inline for
   offline use, pass copy feedback through escaped data attributes, and do not
   serialize functions, add inline event attributes or parse recipe JSON at runtime.
+  Builds enforce the runtime boundary before writing output; keep script limits
+  in `tools\recipes\src\browser-boundary.ts` and the browser suite aligned.
 - Render ingredient offers with `OfferDetails.astro` using native
   `<details>/<summary>`, including nested provenance details and normal product
   links. Shopping disclosures and the price switch must work offline without

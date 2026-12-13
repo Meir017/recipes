@@ -124,9 +124,11 @@ once with `bun run playwright install --with-deps chromium` (CI does this).
 
 ### Browser JavaScript boundary
 
-The browser suite inventories the generated DOM separately from the embedded
-JSON data block. Executable script budgets are ceilings, so removing JavaScript
-does not require relaxing the tests:
+Every build and single-page render validates the emitted HTML with Bun's
+HTMLRewriter before writing any output. The browser suite independently checks
+the parsed DOM. Both exclude the embedded JSON data block from executable-script
+budgets. These budgets are ceilings, so removing JavaScript does not require
+relaxing the checks:
 
 | Page    | Inline executable scripts | Script bytes (UTF-8, uncompressed) | Inline event handlers |
 | ------- | ------------------------- | ---------------------------------- | --------------------- |
@@ -145,6 +147,9 @@ print invocation, theme persistence, and readable offline/no-JavaScript content.
 No-JavaScript printing must retain ingredients, preparation and source credit.
 Recipe scripts must not read `recipe-data` or parse JSON; browser regressions
 also remove the data block before initialization to verify action independence.
+`src\browser-boundary.test.ts` exercises rejected output, including script-count
+and UTF-8 byte overruns, inline handlers, external assets and recipe JSON access.
+Keep build-time and browser limits aligned when intentionally changing a budget.
 
 For a new recipe, copy
 `..\..\.github\skills\create-recipe\assets\recipe-template.html` to a new root

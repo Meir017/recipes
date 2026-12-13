@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { loadPages, repositoryRoot } from "./site-data.ts";
 import { extractRecipe } from "./data.ts";
 import { extractIndex } from "./index.ts";
+import { validateBrowserBoundary } from "./browser-boundary.ts";
 
 export async function buildPages(input?: string, locale?: string) {
   const pages = await loadPages(input, locale);
@@ -42,12 +43,7 @@ export async function buildPages(input?: string, locale?: string) {
         const html = (
           await Bun.file(join(directory, `${page.slug}.html`)).text()
         ).replace(/[ \t]+$/gm, "");
-        if (
-          /<script\b[^>]*\ssrc\s*=|<link\b[^>]*\brel=["']stylesheet["']|<astro-island\b/i.test(
-            html,
-          )
-        )
-          throw new Error(`${page.slug}: output must remain standalone HTML`);
+        validateBrowserBoundary(html, page.kind, page.slug);
         const data =
           page.kind === "index" ? extractIndex(html) : extractRecipe(html);
         if (JSON.stringify(data) !== JSON.stringify(page.data))
