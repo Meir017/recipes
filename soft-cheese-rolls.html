@@ -590,9 +590,15 @@
               <a class="button primary" href="#recipe">
                 למתכון
               </a>
-              <button class="button" type="button" data-interactive hidden onclick="window.print()">
-                הדפסה
-              </button>
+              <button class="button" id="print-recipe" type="button" data-interactive hidden>
+  הדפסה
+</button>
+
+<script type="module">// site/components/PrintButton.astro?astro&type=script&index=0&lang.ts
+var button = document.getElementById("print-recipe");
+if (!(button instanceof HTMLButtonElement)) throw new Error("Missing print button");
+button.addEventListener("click", () => window.print());
+button.hidden = false;</script>
               <label class="button prices-toggle">
                   <input type="checkbox" role="switch" id="show-prices">
                   <span class="price-switch" aria-hidden="true"></span>
@@ -687,16 +693,52 @@
       <div class="recipe" id="recipe">
         <section class="ingredients" aria-labelledby="ingredients-title">
   <h2 id="ingredients-title">מרכיבים</h2>
-  <div class="ingredient-copy" data-interactive hidden>
-    <button class="button" id="copy-ingredients" type="button">
-      העתקת מרכיבים
-    </button>
-    <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
-    <div class="copy-fallback" id="copy-fallback" hidden>
-      <label for="ingredients-text">מרכיבים להעתקה ידנית</label>
-      <textarea id="ingredients-text" rows="8" dir="auto" readonly></textarea>
-    </div>
+  <div class="ingredient-copy" id="ingredient-copy" data-interactive hidden>
+  <button class="button" id="copy-ingredients" type="button" data-copied="המרכיבים הועתקו." data-copy-failed="לא ניתן להעתיק אוטומטית. אפשר להעתיק ידנית מהרשימה שלהלן.">
+    העתקת מרכיבים
+  </button>
+  <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+  <div class="copy-fallback" id="copy-fallback" hidden>
+    <label for="ingredients-text">מרכיבים להעתקה ידנית</label>
+    <textarea id="ingredients-text" rows="8" dir="auto" readonly></textarea>
   </div>
+</div>
+
+<script type="module">// site/components/CopyIngredients.astro?astro&type=script&index=0&lang.ts
+var controls = document.getElementById("ingredient-copy");
+var button = document.getElementById("copy-ingredients");
+var status = document.getElementById("copy-status");
+var fallback = document.getElementById("copy-fallback");
+var textarea = document.getElementById("ingredients-text");
+if (!controls || !(button instanceof HTMLButtonElement) || !status || !fallback || !(textarea instanceof HTMLTextAreaElement)) throw new Error("Missing ingredient-copy controls");
+var { copied, copyFailed } = button.dataset;
+if (!copied || !copyFailed) throw new Error("Missing ingredient-copy labels");
+button.addEventListener("click", async () => {
+	const text = [...document.querySelectorAll(".ingredients h3, .ingredient-text")].map((item) => item.tagName === "H3" ? `\n${item.textContent?.trim()}` : `- ${item.textContent?.trim()}`).join("\n").trim();
+	status.textContent = "";
+	fallback.hidden = true;
+	const manualCopy = () => {
+		textarea.value = text;
+		fallback.hidden = false;
+		status.textContent = copyFailed;
+		textarea.focus();
+		textarea.select();
+	};
+	if (!navigator.clipboard?.writeText) {
+		manualCopy();
+		return;
+	}
+	button.disabled = true;
+	try {
+		await navigator.clipboard.writeText(text);
+		status.textContent = copied;
+	} catch {
+		manualCopy();
+	} finally {
+		button.disabled = false;
+	}
+});
+controls.hidden = false;</script>
 
       <h3>לבצק</h3>
       <ul role="list">
@@ -2152,55 +2194,6 @@
   }
 }
 </script>
-    <script>(function recipeInteractions(data) {
-	const locale = document.documentElement.lang;
-	const config = Object.hasOwn(data.locales, locale) ? data.locales[locale] : void 0;
-	if (!config) throw new Error(`Unknown rendered locale: ${locale}`);
-	const labels = config.ui;
-	document.querySelectorAll("[data-interactive]").forEach((element) => {
-		element.hidden = false;
-	});
-	function ui(key) {
-		const value = labels[key];
-		if (value === void 0) throw new Error(`Missing UI label: ${key}`);
-		return value;
-	}
-	function element(id) {
-		const value = document.getElementById(id);
-		if (!value) throw new Error(`Missing generated element: ${id}`);
-		return value;
-	}
-	const copyButton = element("copy-ingredients");
-	const copyStatus = element("copy-status");
-	const copyFallback = element("copy-fallback");
-	const textarea = element("ingredients-text");
-	if (!(copyButton instanceof HTMLButtonElement) || !(textarea instanceof HTMLTextAreaElement)) throw new Error("Invalid generated ingredient controls");
-	const ingredientsText = textarea;
-	copyButton.addEventListener("click", async () => {
-		const text = Array.from(document.querySelectorAll(".ingredients h3, .ingredient-text")).map((item) => item.tagName === "H3" ? `\n${item.textContent?.trim()}` : `- ${item.textContent?.trim()}`).join("\n").trim();
-		copyStatus.textContent = "";
-		copyFallback.hidden = true;
-		function manualCopy() {
-			ingredientsText.value = text;
-			copyFallback.hidden = false;
-			copyStatus.textContent = ui("copyFailed");
-			ingredientsText.focus();
-			ingredientsText.select();
-		}
-		if (!navigator.clipboard?.writeText) {
-			manualCopy();
-			return;
-		}
-		copyButton.disabled = true;
-		try {
-			await navigator.clipboard.writeText(text);
-			copyStatus.textContent = ui("copied");
-		} catch {
-			manualCopy();
-		} finally {
-			copyButton.disabled = false;
-		}
-	});
-})(JSON.parse(document.getElementById("recipe-data").textContent));</script>
+
   </body>
 </html>

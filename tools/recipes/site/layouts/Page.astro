@@ -11,7 +11,7 @@ interface Props {
   css: string;
   dataId: "recipe-data" | "index-data";
   data: unknown;
-  interactions: string;
+  interactions?: string;
   themeLabel: string;
   catalogLabel?: string;
 }
@@ -50,6 +50,6 @@ const {
       id={dataId}
       set:html={`\n${serializeRecipe(data)}\n`}
     ></script>
-    <script is:inline set:html={interactions}></script>
+    {interactions && <script is:inline set:html={interactions}></script>}
   </body>
 </html>

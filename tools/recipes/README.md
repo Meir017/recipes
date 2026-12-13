@@ -19,8 +19,13 @@ data and compiled Astro components.
 
 `site\pages\[...page].astro` generates the index and existing `.html` recipe
 routes. `site\components` owns the markup; `site\layouts\Page.astro` embeds
-styles, validated data and the existing progressive-enhancement scripts.
-There are no hydrated islands, client router, external stylesheets or JS bundles.
+styles and validated data. `CopyIngredients.astro` and `PrintButton.astro` own
+their markup and standard Astro-processed TypeScript scripts. Astro inlines
+these small modules, preserving offline/file-URL use without imported assets.
+Module execution waits for the document to be parsed before showing controls.
+Copy feedback is supplied through escaped data attributes; recipe actions do
+not parse the embedded JSON or serialize functions with `toString()`.
+There are no hydrated islands, client router or external stylesheet/script assets.
 The recipe template supplies starter JSON and base CSS; `assets\index-template.html`
 supplies index CSS. Edit components for layout changes, not generated root markup.
 Keep the canonical recipe template and its `docs` copy identical when changing CSS.
@@ -123,12 +128,12 @@ The browser suite inventories the generated DOM separately from the embedded
 JSON data block. Executable script budgets are ceilings, so removing JavaScript
 does not require relaxing the tests:
 
-| Page    | Inline executable scripts | Script bytes (UTF-8, uncompressed) | Inline event handlers                      |
-| ------- | ------------------------- | ---------------------------------- | ------------------------------------------ |
-| Recipe  | At most 2                 | At most 3,782                      | At most 1, only `onclick="window.print()"` |
-| Catalog | At most 2                 | At most 4,806                      | None                                       |
+| Page    | Inline executable scripts | Script bytes (UTF-8, uncompressed) | Inline event handlers |
+| ------- | ------------------------- | ---------------------------------- | --------------------- |
+| Recipe  | At most 3                 | At most 3,564                      | None                  |
+| Catalog | At most 2                 | At most 4,806                      | None                  |
 
-Recipe scripts cover shared theme persistence and ingredient copying;
+Recipe scripts cover shared theme persistence, ingredient copying and printing;
 the catalog uses theme persistence and search/navigation.
 Each page also has one non-executable `application/json` data block, excluded
 from the byte budget. External script assets, hydrated islands and
@@ -138,6 +143,8 @@ Keep the existing browser regressions when replacing scripted UI with native
 HTML: grouped ingredient copying with blocked/unavailable clipboard fallback,
 print invocation, theme persistence, and readable offline/no-JavaScript content.
 No-JavaScript printing must retain ingredients, preparation and source credit.
+Recipe scripts must not read `recipe-data` or parse JSON; browser regressions
+also remove the data block before initialization to verify action independence.
 
 For a new recipe, copy
 `..\..\.github\skills\create-recipe\assets\recipe-template.html` to a new root

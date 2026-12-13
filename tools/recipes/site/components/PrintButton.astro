@@ -1,0 +1,18 @@
+---
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<button class="button" id="print-recipe" type="button" data-interactive hidden>
+  {label}
+</button>
+
+<script>
+  const button = document.getElementById("print-recipe");
+  if (!(button instanceof HTMLButtonElement))
+    throw new Error("Missing print button");
+  button.addEventListener("click", () => window.print());
+  button.hidden = false;
+</script>

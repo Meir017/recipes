@@ -296,12 +296,20 @@ describe("static JSON authoring", () => {
   test("escapes untrusted content, script terminators and replacement metacharacters", async () => {
     const data = fixture();
     data.title.he = '</script><img src=x onerror="alert(1)"> $&';
+    const ui = data.locales.he?.ui;
+    if (!ui) throw new Error("Missing fixture UI");
+    ui.copied = 'Copied " safely & <done>';
+    ui.copyFailed = 'Failed " safely & <fallback>';
     const html = await renderRecipe(data, template);
     expect(html).toContain("&lt;/script&gt;&lt;img");
     expect(html).not.toContain("<img src=x");
     expect(recipeDataScript(html).json).toContain("\\u003c/script\\u003e");
     expect(extractRecipe(html).title.he).toBe(data.title.he);
-    expect(html.match(/<script\b/g)?.length).toBe(3);
+    expect(html).toContain('data-copied="Copied &quot; safely &amp; <done>"');
+    expect(html).toContain(
+      'data-copy-failed="Failed &quot; safely &amp; <fallback>"',
+    );
+    expect(html.match(/<script\b/g)?.length).toBe(4);
   });
   test("generates static text, accessible controls and RTL-safe numeric sequences", async () => {
     expect(template).toBe(referenceTemplate);

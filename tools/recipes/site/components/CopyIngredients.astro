@@ -1,0 +1,77 @@
+---
+import type { RecipeView } from "../../src/view.ts";
+interface Props {
+  view: RecipeView;
+}
+const { view: v } = Astro.props;
+---
+
+<div class="ingredient-copy" id="ingredient-copy" data-interactive hidden>
+  <button
+    class="button"
+    id="copy-ingredients"
+    type="button"
+    data-copied={v.ui("copied")}
+    data-copy-failed={v.ui("copyFailed")}
+  >
+    {v.ui("copy")}
+  </button>
+  <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+  <div class="copy-fallback" id="copy-fallback" hidden>
+    <label for="ingredients-text">{v.ui("manualCopy")}</label>
+    <textarea id="ingredients-text" rows="8" dir="auto" readonly></textarea>
+  </div>
+</div>
+
+<script>
+  const controls = document.getElementById("ingredient-copy");
+  const button = document.getElementById("copy-ingredients");
+  const status = document.getElementById("copy-status");
+  const fallback = document.getElementById("copy-fallback");
+  const textarea = document.getElementById("ingredients-text");
+  if (
+    !controls ||
+    !(button instanceof HTMLButtonElement) ||
+    !status ||
+    !fallback ||
+    !(textarea instanceof HTMLTextAreaElement)
+  )
+    throw new Error("Missing ingredient-copy controls");
+  const { copied, copyFailed } = button.dataset;
+  if (!copied || !copyFailed) throw new Error("Missing ingredient-copy labels");
+  button.addEventListener("click", async () => {
+    const text = [
+      ...document.querySelectorAll(".ingredients h3, .ingredient-text"),
+    ]
+      .map((item) =>
+        item.tagName === "H3"
+          ? `\n${item.textContent?.trim()}`
+          : `- ${item.textContent?.trim()}`,
+      )
+      .join("\n")
+      .trim();
+    status.textContent = "";
+    fallback.hidden = true;
+    const manualCopy = () => {
+      textarea.value = text;
+      fallback.hidden = false;
+      status.textContent = copyFailed;
+      textarea.focus();
+      textarea.select();
+    };
+    if (!navigator.clipboard?.writeText) {
+      manualCopy();
+      return;
+    }
+    button.disabled = true;
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = copied;
+    } catch {
+      manualCopy();
+    } finally {
+      button.disabled = false;
+    }
+  });
+  controls.hidden = false;
+</script>

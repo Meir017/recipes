@@ -1,6 +1,7 @@
 ---
 import type { RecipeView } from "../../src/view.ts";
 import OfferDetails from "./OfferDetails.astro";
+import CopyIngredients from "./CopyIngredients.astro";
 interface Props {
   view: RecipeView;
 }
@@ -10,21 +11,7 @@ const { data } = v;
 
 <section class="ingredients" aria-labelledby="ingredients-title">
   <h2 id="ingredients-title">{v.ui("ingredients")}</h2>
-  <div class="ingredient-copy" data-interactive hidden>
-    <button class="button" id="copy-ingredients" type="button">
-      {v.ui("copy")}
-    </button>
-    <p
-      class="copy-status"
-      id="copy-status"
-      role="status"
-      aria-live="polite"
-    ></p>
-    <div class="copy-fallback" id="copy-fallback" hidden>
-      <label for="ingredients-text">{v.ui("manualCopy")}</label>
-      <textarea id="ingredients-text" rows="8" dir="auto" readonly></textarea>
-    </div>
-  </div>
+  <CopyIngredients view={v} />
   {data.ingredientGroups.map((group) => (
     <>
       {group.title && <h3 set:html={v.t(group.title)} />}

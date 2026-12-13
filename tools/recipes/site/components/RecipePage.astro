@@ -4,8 +4,8 @@ import Photo from "./Photo.astro";
 import Ingredients from "./Ingredients.astro";
 import Method from "./Method.astro";
 import RecipeCost from "./RecipeCost.astro";
+import PrintButton from "./PrintButton.astro";
 import { recipeView } from "../../src/view.ts";
-import { recipeInteractions } from "../../src/interactions.ts";
 import type { Localized } from "../../src/types.ts";
 interface Props {
   data: unknown;
@@ -22,7 +22,6 @@ const byline = data.byline
       .map(v.t)
       .join(" · ");
 const video = data.video;
-const interactions = `(${recipeInteractions.toString()})(JSON.parse(document.getElementById("recipe-data").textContent));`;
 ---
 
 <Page
@@ -33,7 +32,6 @@ const interactions = `(${recipeInteractions.toString()})(JSON.parse(document.get
   css={v.styles(template)}
   dataId="recipe-data"
   data={data}
-  interactions={interactions}
   themeLabel={v.ui("darkMode")}
   catalogLabel={v.ui("backToCatalog")}
 >
@@ -52,15 +50,7 @@ const interactions = `(${recipeInteractions.toString()})(JSON.parse(document.get
               <a class="button primary" href="#recipe">
                 {v.ui("jump")}
               </a>
-              <button
-                class="button"
-                type="button"
-                data-interactive
-                hidden
-                onclick="window.print()"
-              >
-                {v.ui("print")}
-              </button>
+              <PrintButton label={v.ui("print")} />
               {v.hasOffers && (
                 <label class="button prices-toggle">
                   <input type="checkbox" role="switch" id="show-prices" />

@@ -64,6 +64,9 @@ for (const source of pages) {
             id: script.id,
             bytes: new TextEncoder().encode(script.textContent ?? "")
               .byteLength,
+            readsRecipeData: /recipe-data|JSON\.parse/.test(
+              script.textContent ?? "",
+            ),
           })),
           handlers: [...document.querySelectorAll("*")].flatMap((element) =>
             [...element.attributes]
@@ -95,7 +98,9 @@ for (const source of pages) {
     const executable = runtime.scripts.filter(
       (script) => script.type !== "application/json",
     );
-    expect(executable.length).toBeLessThanOrEqual(2);
+    expect(executable.length).toBeLessThanOrEqual(
+      source.kind === "index" ? 2 : 3,
+    );
     expect(
       executable.every((script) =>
         ["", "text/javascript", "module"].includes(script.type),
@@ -103,12 +108,10 @@ for (const source of pages) {
     ).toBe(true);
     expect(
       executable.reduce((bytes, script) => bytes + script.bytes, 0),
-    ).toBeLessThanOrEqual(source.kind === "index" ? 4806 : 3782);
-    expect(runtime.handlers.length).toBeLessThanOrEqual(
-      source.kind === "index" ? 0 : 1,
-    );
-    for (const handler of runtime.handlers)
-      expect(handler).toEqual({ name: "onclick", value: "window.print()" });
+    ).toBeLessThanOrEqual(source.kind === "index" ? 4806 : 3564);
+    expect(runtime.handlers).toEqual([]);
+    if (source.kind === "recipe")
+      expect(executable.every((script) => !script.readsRecipeData)).toBe(true);
     expect(runtime.javascriptLinks).toEqual([]);
     const json = await page
       .locator(
@@ -343,6 +346,49 @@ test("print action invokes the browser print command", async ({ page }) => {
   expect(await page.evaluate(() => Reflect.get(window, "printInvoked"))).toBe(
     true,
   );
+});
+
+test("copy and print components initialize without the recipe JSON data block", async ({
+  context,
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await context.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      const data = document.getElementById("recipe-data");
+      if (data) {
+        data.remove();
+        observer.disconnect();
+      }
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto(url(mushroom.slug));
+  await expect(page.locator("#recipe-data")).toHaveCount(0);
+  await page.evaluate(() => {
+    window.print = () => Reflect.set(window, "printInvoked", true);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          Reflect.set(window, "copiedIngredients", text);
+        },
+      },
+    });
+  });
+  await page.locator("#print-recipe").click();
+  await page.locator("#copy-ingredients").click();
+  expect(await page.evaluate(() => Reflect.get(window, "printInvoked"))).toBe(
+    true,
+  );
+  expect(
+    await page.evaluate(() => Reflect.get(window, "copiedIngredients")),
+  ).toBe(ingredientText);
+  await expect(page.locator("#copy-status")).toHaveText(
+    mushroom.data.locales[mushroom.locale]?.ui.copied ?? "",
+  );
+  expect(errors).toEqual([]);
 });
 
 test("ingredient copying preserves only grouped ingredients and handles blocked or unavailable clipboard access", async ({
