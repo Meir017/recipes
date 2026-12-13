@@ -30,6 +30,15 @@ standalone output, then atomically replaces each root HTML file. GitHub Pages
 continues publishing those committed files; no publishing settings are changed.
 Development output is not the offline artifact: use the root HTML after `build`.
 
+### Extracted content
+
+`site\content\recipes\<recipe-id>.json` contains a lossless copy of each recipe's
+embedded data; `site\content\index.json` contains the index data. These files are
+not wired into Astro yet: root HTML remains the authoring/build source. Until
+the loader switches to JSON, keep both copies identical when changing content.
+`src\content.test.ts` validates the extracted files, checks complete coverage,
+and compares every field and embedded media payload against the HTML.
+
 ## Index, navigation and offline search
 
 `index.html` has its own `index-data` JSON, not recipe data. Edit its ordered
