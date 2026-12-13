@@ -2,10 +2,8 @@ import { renderIndex } from "./rendering.ts";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "vitest";
 import { extractIndex, parseIndex, type IndexData } from "../src/index.ts";
-import {
-  filterIndex,
-  initializeIndexTheme,
-} from "../src/index-interactions.ts";
+import { filterIndex } from "../src/index-interactions.ts";
+import { initializeTheme } from "../src/theme.ts";
 import { recipeDataScript } from "../src/data.ts";
 
 const template = await readFile(
@@ -82,12 +80,14 @@ test("theme follows the system until toggled, then preserves the explicit page c
   const root: Pick<HTMLElement, "dataset"> = { dataset: {} };
   const attributes = new Map<string, string>();
   const button = Object.assign(new EventTarget(), {
+    hidden: true,
     setAttribute: (name: string, value: string) => {
       attributes.set(name, value);
     },
   });
   const preference = Object.assign(new EventTarget(), { matches: true });
-  initializeIndexTheme(root, button, preference);
+  initializeTheme(root, button, preference);
+  expect(button.hidden).toBe(false);
   expect(root.dataset.theme).toBe("dark");
   expect(attributes.get("aria-pressed")).toBe("true");
   preference.matches = false;

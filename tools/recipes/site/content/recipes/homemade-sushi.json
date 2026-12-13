@@ -44,7 +44,9 @@
         "unitMl": "מ״ל",
         "unitUnit": "יחידות",
         "stepVideo": "שלב {step} · הקטע {range} (YouTube, נדרש אינטרנט)",
-        "stepVideoFallback": "לא נטען? YouTube (אינטרנט, ללא עצירה בסיום)"
+        "stepVideoFallback": "לא נטען? YouTube (אינטרנט, ללא עצירה בסיום)",
+        "darkMode": "מצב כהה",
+        "backToCatalog": "חזרה לכל המתכונים"
       }
     }
   },

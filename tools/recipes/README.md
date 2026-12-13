@@ -23,6 +23,12 @@ There are no hydrated islands, client router, external stylesheets or JS bundles
 The recipe template supplies starter JSON and base CSS; `assets\index-template.html`
 supplies index CSS. Edit components for layout changes, not generated root markup.
 Keep the canonical recipe template and its `docs` copy identical when changing CSS.
+`Page.astro` also composes `SiteHeader.astro`: recipes get a localized catalog
+link to `index.html`, and every page gets the same theme toggle. Shared palette
+and header styles live in `site\styles\theme.css`, imported as raw text and
+embedded in the HTML. `src\theme.ts` initializes the toggle independently of
+index search or recipe interactions. Recipe locales require `darkMode` and
+`backToCatalog` UI labels; index locales retain their existing `darkMode` label.
 
 The full-site command validates filename/recipe-ID agreement and complete index
 registration, builds into a temporary directory, verifies unchanged JSON and
@@ -60,7 +66,7 @@ The sidebar is sticky on desktop and a native expandable panel on mobile.
 Without JavaScript, the search controls stay hidden and all recipe links work.
 Printing includes the full collection even when a search is active.
 
-The index follows the device color scheme, including without JavaScript. Its
+Every page follows the device color scheme, including without JavaScript. Its
 48px sun/moon button overrides the theme for the current page only; no preference
 is stored. Printing always uses the light palette. Keep its localized `darkMode`
 label fixed and expose the current dark state with `aria-pressed`, following the

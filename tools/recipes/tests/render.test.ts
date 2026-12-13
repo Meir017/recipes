@@ -278,6 +278,21 @@ describe("step video clips", () => {
 });
 
 describe("static JSON authoring", () => {
+  test("shares localized catalog navigation and theme controls on recipe pages", async () => {
+    const data = fixture();
+    const ui = data.locales.he?.ui;
+    if (!ui) throw new Error("Missing fixture UI");
+    ui.backToCatalog = "Recipes <catalog>";
+    ui.darkMode = "Dark mode";
+    const html = await renderRecipe(data, template);
+    expect(html).toContain('class="site-header"');
+    expect(html).toContain('class="catalog-link" href="index.html"');
+    expect(html).toContain("Recipes &lt;catalog&gt;");
+    expect(html).toContain('aria-label="Dark mode" title="Dark mode"');
+    expect(html).toContain('id="theme-toggle"');
+    delete ui.darkMode;
+    expect(() => parseRecipe(data)).toThrow("ui.darkMode");
+  });
   test("escapes untrusted content, script terminators and replacement metacharacters", async () => {
     const data = fixture();
     data.title.he = '</script><img src=x onerror="alert(1)"> $&';

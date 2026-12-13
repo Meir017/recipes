@@ -34,31 +34,7 @@ export function filterIndex(
     .map((recipe) => recipe.id);
 }
 
-export function initializeIndexTheme(
-  root: Pick<HTMLElement, "dataset">,
-  button: Pick<HTMLButtonElement, "setAttribute" | "addEventListener">,
-  preference: Pick<MediaQueryList, "matches" | "addEventListener">,
-) {
-  let manual = false;
-  function apply(dark: boolean) {
-    root.dataset.theme = dark ? "dark" : "light";
-    button.setAttribute("aria-pressed", String(dark));
-  }
-  apply(preference.matches);
-  button.addEventListener("click", () => {
-    manual = true;
-    apply(root.dataset.theme !== "dark");
-  });
-  preference.addEventListener("change", () => {
-    if (!manual) apply(preference.matches);
-  });
-}
-
-export function indexInteractions(
-  data: IndexData,
-  filter: typeof filterIndex,
-  initializeTheme: typeof initializeIndexTheme,
-) {
+export function indexInteractions(data: IndexData, filter: typeof filterIndex) {
   const locale = document.documentElement.lang;
   const config = Object.hasOwn(data.locales, locale)
     ? data.locales[locale]
@@ -69,21 +45,14 @@ export function indexInteractions(
   const count = document.getElementById("results-count");
   const empty = document.getElementById("no-results");
   const navigation = document.getElementById("navigation-disclosure");
-  const themeToggle = document.getElementById("theme-toggle");
   if (
     !(input instanceof HTMLInputElement) ||
     !(clear instanceof HTMLButtonElement) ||
     !count ||
     !empty ||
-    !(navigation instanceof HTMLDetailsElement) ||
-    !(themeToggle instanceof HTMLButtonElement)
+    !(navigation instanceof HTMLDetailsElement)
   )
     throw new Error("Missing generated index controls");
-  initializeTheme(
-    document.documentElement,
-    themeToggle,
-    matchMedia("(prefers-color-scheme: dark)"),
-  );
   const search = input;
   const clearButton = clear;
   const resultsCount = count;

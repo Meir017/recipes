@@ -31,7 +31,7 @@ export const stepVideoStyles = `
       .step-with-video { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 24px; }
       .step-content, .step-clip { min-width: 0; }
       .step-clip { margin: 0; }
-      .step-clip iframe { display: block; width: 100%; min-height: 200px; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #f1f2e9; }
+      .step-clip iframe { display: block; width: 100%; min-height: 200px; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: var(--ingredients); }
       .step-clip figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-block-start: 8px; text-align: start; }
       @media (max-width: 760px) {
         .recipe-with-video > .ingredients ul { columns: auto; }
@@ -45,5 +45,5 @@ export const stepVideoStyles = `
       }`;
 
 export const nativeClipStyles = `
-      .step-clip video { display: block; width: 100%; height: auto; min-block-size: 200px; max-block-size: min(360px, 80vh); object-fit: contain; border-radius: 12px; background: #f1f2e9; }
+      .step-clip video { display: block; width: 100%; height: auto; min-block-size: 200px; max-block-size: min(360px, 80vh); object-fit: contain; border-radius: 12px; background: var(--ingredients); }
       .step-clip-note { flex-basis: 100%; margin: 0; font-size: 0.8rem; }`;

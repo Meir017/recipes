@@ -31,6 +31,20 @@ for (const source of pages) {
     await page.goto(url(source.slug));
     await expect(page.locator("html")).toHaveAttribute("lang", source.locale);
     await expect(page.locator("h1")).toHaveCount(1);
+    const theme = page.locator("#theme-toggle");
+    await expect(theme).toBeVisible();
+    await expect(theme).toHaveAttribute("aria-pressed", "false");
+    const name = await theme.getAttribute("aria-label");
+    if (source.kind === "recipe") {
+      await expect(page.locator(".catalog-link")).toBeVisible();
+      await expect(page.locator(".catalog-link")).toHaveAttribute(
+        "href",
+        "index.html",
+      );
+      await expect(page.locator(".catalog-link")).toHaveText(
+        source.data.locales[source.locale]?.ui.backToCatalog ?? "",
+      );
+    }
     const structure = await page.evaluate(async () => {
       for (const image of document.images) image.loading = "eager";
       await Promise.all([...document.images].map((image) => image.decode()));
@@ -96,7 +110,74 @@ for (const source of pages) {
         source.data.recipes.filter((recipe) => recipe.image).length,
       );
     }
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(theme).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("html")).toHaveCSS(
+      "background-color",
+      "rgb(28, 27, 24)",
+    );
+    await expect(page.locator(".sun-icon")).toBeVisible();
+    await expect(page.locator(".moon-icon")).toBeHidden();
+    if (source.kind === "recipe") {
+      const ratios = await page.evaluate(() => {
+        function luminance(color: string) {
+          const channels = color
+            .match(/[\d.]+/g)
+            ?.slice(0, 3)
+            .map(Number);
+          if (!channels || channels.length !== 3)
+            throw new Error(`Unexpected color: ${color}`);
+          return channels
+            .map((value) => {
+              const channel = value / 255;
+              return channel <= 0.04045
+                ? channel / 12.92
+                : ((channel + 0.055) / 1.055) ** 2.4;
+            })
+            .reduce(
+              (sum, value, index) =>
+                sum + value * ([0.2126, 0.7152, 0.0722][index] ?? 0),
+              0,
+            );
+        }
+        return [
+          [".description", "main"],
+          [".ingredient-text", ".ingredients"],
+          [".step-time", "main"],
+          [".catalog-link", "html"],
+        ].map(([text, surface]) => {
+          const element = document.querySelector(text ?? "");
+          const background = document.querySelector(surface ?? "");
+          if (!element || !background)
+            throw new Error("Missing contrast sample");
+          const a = luminance(getComputedStyle(element).color);
+          const b = luminance(getComputedStyle(background).backgroundColor);
+          return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        });
+      });
+      for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
+    }
+    await theme.focus();
+    await page.keyboard.press("Enter");
+    await expect(theme).toHaveAttribute("aria-pressed", "false");
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(theme).toHaveAttribute("aria-pressed", "false");
+    await page.keyboard.press("Space");
+    await expect(theme).toHaveAttribute("aria-pressed", "true");
+    await expect(theme).toHaveAttribute("aria-label", name ?? "");
     await page.emulateMedia({ media: "print" });
+    await expect(page.locator(".site-header")).toBeHidden();
+    await expect(theme).toBeHidden();
+    await expect(page.locator("html")).toHaveCSS(
+      "background-color",
+      "rgb(255, 255, 255)",
+    );
+    if (source.kind === "recipe")
+      await expect(page.locator("main")).toHaveCSS(
+        "background-color",
+        "rgb(255, 255, 255)",
+      );
     await expect(
       page.locator(
         source.kind === "index" ? "#theme-toggle" : ".ingredient-copy",
@@ -110,8 +191,43 @@ for (const source of pages) {
         ),
     ).toBe(true);
     expect(errors).toEqual([]);
+    if (source.kind === "recipe") {
+      await page.emulateMedia({ media: "screen" });
+      await page.locator(".catalog-link").focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(url("index"));
+      await expect(page.locator(".recipe-card")).toHaveCount(pages.length - 1);
+    }
   });
 }
+
+test("shared header fits narrow phones and supports an offline catalog round trip", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto(url("homemade-veal-shawarma"));
+  const header = page.locator(".site-header");
+  await expect(header).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  const toggle = await page.locator("#theme-toggle").boundingBox();
+  expect(toggle?.width).toBeGreaterThanOrEqual(44);
+  expect(toggle?.height).toBeGreaterThanOrEqual(44);
+  await page.locator(".catalog-link").click();
+  await expect(page).toHaveURL(url("index"));
+  await page
+    .locator('.recipe-card[href="homemade-veal-shawarma.html"]')
+    .click();
+  await expect(page).toHaveURL(url("homemade-veal-shawarma"));
+  await expect(page.locator("#theme-toggle")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
 
 test("index search, theme keyboard toggle, system changes and light printing", async ({
   page,
@@ -273,6 +389,10 @@ test("all pages remain usable without JavaScript, including native price switchi
     for (const source of pages) {
       await page.goto(url(source.slug));
       await expect(page.locator("h1")).toBeVisible();
+      await expect(page.locator("html")).toHaveCSS(
+        "background-color",
+        "rgb(28, 27, 24)",
+      );
       expect(
         await page
           .locator("[data-interactive]")
@@ -281,12 +401,15 @@ test("all pages remain usable without JavaScript, including native price switchi
           ),
       ).toBe(true);
       if (source.kind === "recipe") {
+        await expect(page.locator(".catalog-link")).toBeVisible();
         await expect(page.locator(".ingredient-text")).toHaveCount(
           source.data.ingredientGroups.flatMap((group) => group.items).length,
         );
         await expect(page.locator(".step-time")).toHaveCount(
           source.data.steps.length,
         );
+        await page.locator(".catalog-link").click();
+        await expect(page).toHaveURL(url("index"));
       }
     }
     await page.goto(url(mushroom.slug));

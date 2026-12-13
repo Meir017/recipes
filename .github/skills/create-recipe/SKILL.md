@@ -257,6 +257,9 @@ routing back to it. This skill remains responsible for creating the HTML.
 
 The bundled `assets\recipe-template.html` is the canonical template. Keep
 `docs\recipe-template.html` as an identical reference copy whenever the template
-changes. Both copies contain the same JSON authoring scaffold and layout tokens.
+changes. Both copies contain the same JSON authoring scaffold and recipe layout
+CSS. Shared light/dark colors and site-header styles come from
+`tools\recipes\site\styles\theme.css`, embedded by the Astro layout. Preserve the
+localized `darkMode` and `backToCatalog` UI labels from the starter JSON.
 Keep localization and all recipe details in JSON; generate the static content,
 ingredient-copying fallback, media and per-step labels with `tools\recipes`.

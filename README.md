@@ -46,6 +46,11 @@ descriptions and ingredients. Search filters the cards and navigation entirely
 in your browser, including offline; it makes no requests or saved searches.
 On mobile, quick navigation can be expanded above the results.
 
+Every recipe has a “Back to catalog” link that also works offline. The catalog
+and recipes share a sun/moon theme toggle and follow the device color scheme,
+including without JavaScript. Manual theme choices apply only to the current
+page; no preference is stored. Printing always uses the light palette.
+
 Recipes with shopping data start with prices hidden. Use the price switch to
 reveal store links and partial costs without hiding ingredients or preparation.
 The switch works without JavaScript; opening store links requires internet.

@@ -1,6 +1,5 @@
 ---
 import Page from "../layouts/Page.astro";
-import ThemeToggle from "./ThemeToggle.astro";
 import RecipeCard from "./RecipeCard.astro";
 import { parseIndex } from "../../src/index.ts";
 import { text, string } from "../../src/data.ts";
@@ -8,7 +7,6 @@ import { richText } from "../../src/render.ts";
 import {
   indexInteractions,
   filterIndex,
-  initializeIndexTheme,
 } from "../../src/index-interactions.ts";
 import { readTemplate, templateStyles } from "../../src/view.ts";
 interface Props {
@@ -29,7 +27,7 @@ const ui = (key: string) => string(config.ui[key], `ui.${key}`);
 const count = ui("resultsCount")
   .replaceAll("{count}", String(data.recipes.length))
   .replaceAll("{total}", String(data.recipes.length));
-const interactions = `(${indexInteractions.toString()})(JSON.parse(document.getElementById("index-data").textContent), ${filterIndex.toString()}, ${initializeIndexTheme.toString()});`;
+const interactions = `(${indexInteractions.toString()})(JSON.parse(document.getElementById("index-data").textContent), ${filterIndex.toString()});`;
 ---
 
 <Page
@@ -41,15 +39,13 @@ const interactions = `(${indexInteractions.toString()})(JSON.parse(document.getE
   dataId="index-data"
   data={data}
   interactions={interactions}
+  themeLabel={ui("darkMode")}
 >
-  <a class="skip-link" href="#recipes">
+  <a slot="skip-link" class="skip-link" href="#recipes">
     {ui("skip")}
   </a>
+  <p slot="header-brand" class="eyebrow" set:html={t(data.eyebrow)} />
   <header class="page-header">
-    <div class="header-top">
-      <p class="eyebrow" set:html={t(data.eyebrow)} />
-      <ThemeToggle label={ui("darkMode")} />
-    </div>
     <h1 set:html={t(data.title)} />
     <p class="intro" set:html={t(data.description)} />
     <div

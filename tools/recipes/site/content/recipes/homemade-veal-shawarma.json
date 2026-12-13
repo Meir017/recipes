@@ -46,7 +46,9 @@
         "stepVideo": "שלב {step} · הקטע {range} (YouTube, נדרש אינטרנט)",
         "stepVideoFallback": "לא נטען? YouTube (אינטרנט, ללא עצירה בסיום)",
         "nativeStepVideo": "שלב {step} · קטע מהסרטון המקורי {range}",
-        "nativeStepVideoFallback": "לצפייה בריל המקורי — נדרש אינטרנט"
+        "nativeStepVideoFallback": "לצפייה בריל המקורי — נדרש אינטרנט",
+        "darkMode": "מצב כהה",
+        "backToCatalog": "חזרה לכל המתכונים"
       }
     }
   },

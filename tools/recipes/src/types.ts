@@ -131,6 +131,8 @@ export const NATIVE_STEP_VIDEO_UI_KEYS = [
 ] as const;
 
 export const UI_KEYS = [
+  "darkMode",
+  "backToCatalog",
   "jump",
   "print",
   "showPrices",
