@@ -144,6 +144,13 @@ routing back to it. This skill remains responsible for creating the HTML.
   per-step embedded players and timestamped fallback links, not authored iframe
   HTML. Complete its conditional UI labels in every declared locale; do not
   invent missing ranges or silently drop a step's demonstration.
+- For a verified native-video handoff, retain the original public source URL
+  and complete step-ID range/evidence mapping. Use the existing authoring CLI's
+  `--clips` option (and optional local original `--video`) to generate bounded,
+  embedded clips and posters; do not hand-edit media markup or duplicate the
+  whole reel beside every step. Follow the native contract and conditional
+  locale labels in `tools\recipes\README.md`. Preserve captions with rebased
+  clip times and visible notes for edited transitions or result-only footage.
 - If no suitable media can be retrieved, omit that optional section and note
   the limitation plainly. Never leave broken images or template placeholders.
 - Keep temporary downloads outside the repository and clean up task-specific
@@ -221,13 +228,18 @@ routing back to it. This skill remains responsible for creating the HTML.
   readable RTL/LTR text, loaded images, and no clipping or horizontal overflow.
 - Check print styles and controls; optional galleries and videos should not
   clutter the printed recipe.
-- For step clips, verify every range against its source cues/frames and video
+- For YouTube step clips, verify every range against its source cues/frames and video
   duration. Every step must show its own actual iframe with the correct absolute
   `start`/`end` seconds, native lazy loading and no autoplay, not a link button.
   Verify players sit beside their steps on desktop and below the corresponding
   text on mobile, need no recipe JavaScript, and have accessible titles
   and timestamped fallback links when embedding fails. Keep players and their
   captions out of print.
+- For native step clips, verify every source range/evidence and measured clip
+  duration, then play, seek, finish and replay the actual embedded files offline
+  and without JavaScript. Check each poster, accessible title, mobile/desktop
+  placement, public source link and visible result/transition note. Confirm the
+  full source payload is not also embedded and all step players stay out of print.
 - Verify the copy button copies every ingredient and group heading in order,
   excludes UI, shopping details and preparation text, reports success only after
   copying succeeds, and offers manual copying when clipboard access fails or is

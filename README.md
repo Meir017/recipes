@@ -26,11 +26,15 @@ available, with a responsive layout and print-friendly styling.
 Open `index.html` or any recipe HTML file directly in your browser. Recipe pages
 work offline, including their embedded images. Original-source links and any
 explicitly linked external videos require internet access.
-Recipes with step-video ranges embed a YouTube player beside every step,
-stacked below that step's text on mobile. Each player uses the step's start/end
-range, loads lazily and never autoplays; no recipe JavaScript is needed. Internet is
-required for playback. If embedding is blocked, small fallback links open
-YouTube at the step's start (source links do not stop at the range's end).
+Recipes with verified step-video ranges put a player beside every step,
+stacked below that step's text on mobile. YouTube players load lazily and require
+internet; fallback links open YouTube at the start, without enforcing the end.
+Native clips, including the Instagram chicken recipe, are physically trimmed,
+embedded MP4s with their own posters: they play and stop at their boundaries
+offline, even without JavaScript. Their labels show original-video ranges;
+source links open the original reel, not a timestamped selection.
+No player autoplays. Notes distinguish edited transitions or finished results
+from actions that were not filmed.
 Cooking times remain separate from video timestamps. Players and their captions
 are omitted from print.
 
@@ -90,6 +94,9 @@ details require clarification rather than guesses. Large video downloads or
 embeddings require approval; otherwise the page can link to the source video.
 The handoff maps each preparation step to a verified start/end range in the
 original video, with evidence; missing ranges require clarification, not guesses.
+For permitted small native videos, the authoring renderer can trim and embed
+each verified range with `ffmpeg`/`ffprobe`; see its
+[native clip workflow](tools/recipes/README.md#native-step-clips).
 
 To add a recipe manually:
 

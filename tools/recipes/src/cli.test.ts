@@ -79,6 +79,18 @@ test("CLI checks and regenerates safely, preserving the selected locale and fail
     expect((await cli([input, "--locale", "fr"])).stderr).toContain(
       "Unsupported locale",
     );
+    expect((await cli([input, "--video", "source.mp4"])).stderr).toContain(
+      "--video requires --clips",
+    );
+    expect(
+      (await cli([input, "--clips", "ranges.json", "--check"])).stderr,
+    ).toContain("--clips cannot");
+    const invalidPlan = join(directory, "invalid-ranges.json");
+    await Bun.write(invalidPlan, "{}");
+    const noVideo = await cli([input, "--clips", invalidPlan]);
+    expect(noVideo.code).toBe(1);
+    expect(noVideo.stderr).toContain("Native clipping requires");
+    expect(await Bun.file(input).text()).toBe(original);
     const invalid = original.replace(
       '"schemaVersion": 1',
       '"schemaVersion": 999',
@@ -103,6 +115,9 @@ test("CLI checks and regenerates safely, preserving the selected locale and fail
     expect((await cli([indexInput])).code).toBe(0);
     expect(await Bun.file(indexInput).text()).toBe(indexHtml);
     expect((await cli([indexInput, "--check"])).code).toBe(0);
+    expect((await cli([indexInput, "--clips", invalidPlan])).stderr).toContain(
+      "not the index",
+    );
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

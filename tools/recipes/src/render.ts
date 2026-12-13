@@ -3,6 +3,7 @@ import { parseRecipe, recipeDataScript, text } from "./data.ts";
 import { recipeInteractions } from "./interactions.ts";
 import {
   stepVideoStyles,
+  nativeClipStyles,
   videoTimestamp,
   youtubeClipUrls,
 } from "./step-video.ts";
@@ -82,6 +83,8 @@ export function renderRecipe(
       timeZone: "UTC",
     }).format(new Date(`${value}T00:00:00Z`));
   const youtube = data.video?.youtube;
+  const native = data.video?.native;
+  const hasStepVideo = Boolean(youtube || native);
   function image(item: EmbeddedImage, hero = false) {
     return `<figure${hero ? ' class="hero-photo"' : ""}><img src="${e(item.src)}" width="${item.width}" height="${item.height}" alt="${e(local(item.alt))}" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'}>${item.credit ? `<figcaption>${t(item.credit)}</figcaption>` : ""}</figure>`;
   }
@@ -178,7 +181,7 @@ export function renderRecipe(
     ${data.facts.length ? `<dl class="details">${data.facts.map((fact) => `<div><dt>${t(fact.label)}</dt><dd>${t(fact.value)}</dd></div>`).join("")}</dl>` : ""}</header>
     ${data.introNotes?.length ? `<aside class="source-note">${data.introNotes.map((note) => `<p>${t(note)}</p>`).join("")}</aside>` : ""}
     ${costHtml}
-    <div class="recipe${youtube ? " recipe-with-video" : ""}" id="recipe"><section class="ingredients" aria-labelledby="ingredients-title">
+    <div class="recipe${hasStepVideo ? " recipe-with-video" : ""}" id="recipe"><section class="ingredients" aria-labelledby="ingredients-title">
       <h2 id="ingredients-title">${e(ui("ingredients"))}</h2>
       <div class="ingredient-copy" data-interactive hidden><button class="button" id="copy-ingredients" type="button">${e(ui("copy"))}</button>
         <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
@@ -207,8 +210,16 @@ export function renderRecipe(
               range: `\u2066${interval}\u2069`,
             });
             clip = `<figure class="step-clip"><iframe src="${e(urls.embed)}" title="${e(label)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe><figcaption><bdi dir="ltr">${e(interval)}</bdi><a href="${e(urls.source)}" target="_blank" rel="noopener noreferrer">${e(ui("stepVideoFallback"))}</a></figcaption></figure>`;
+          } else if (native && step.videoRange && step.videoClip) {
+            const media = step.videoClip;
+            const interval = `${videoTimestamp(step.videoRange.startSeconds)}–${videoTimestamp(step.videoRange.endSeconds)}`;
+            const label = format(ui("nativeStepVideo"), {
+              step: index + 1,
+              range: `\u2066${interval}\u2069`,
+            });
+            clip = `<figure class="step-clip"><video controls preload="none" playsinline poster="${e(media.poster)}" aria-label="${e(label)}"><source src="${e(media.src)}" type="${media.src.startsWith("data:video/mp4") ? "video/mp4" : "video/webm"}">${media.captions ? `<track kind="captions" src="${e(media.captions.src)}" srclang="${e(media.captions.language)}" label="${e(local(media.captions.label))}" default>` : ""}</video><figcaption><bdi dir="ltr">${e(interval)}</bdi><a href="${e(data.video?.sourceUrl ?? "")}" target="_blank" rel="noopener noreferrer">${e(ui("nativeStepVideoFallback"))}</a>${media.note ? `<p class="step-clip-note">${t(media.note)}</p>` : ""}</figcaption></figure>`;
           }
-          return `<li${youtube ? ` class="step-with-video" id="method-step-${step.id}"` : ""} data-step="${step.id}">${youtube ? '<div class="step-content">' : ""}${step.section ? `<h3 class="step-section">${t(step.section)}</h3>` : ""}<span class="step-time">${time.label ? t(time.label) : `${time.estimated ? `${e(ui("estimatedTime"))} ` : ""}${rich(minutes)} ${e(ui("minutes"))}`}${time.note ? ` · ${t(time.note)}` : ""}</span><p class="step-description">${t(step.text)}</p>${youtube ? "</div>" : ""}${clip}</li>`;
+          return `<li${hasStepVideo ? ` class="step-with-video" id="method-step-${step.id}"` : ""} data-step="${step.id}">${hasStepVideo ? '<div class="step-content">' : ""}${step.section ? `<h3 class="step-section">${t(step.section)}</h3>` : ""}<span class="step-time">${time.label ? t(time.label) : `${time.estimated ? `${e(ui("estimatedTime"))} ` : ""}${rich(minutes)} ${e(ui("minutes"))}`}${time.note ? ` · ${t(time.note)}` : ""}</span><p class="step-description">${t(step.text)}</p>${hasStepVideo ? "</div>" : ""}${clip}</li>`;
         })
         .join("")}</ol>
     </section></div>
@@ -236,7 +247,9 @@ export function renderRecipe(
     DESCRIPTION: e(local(data.description)),
     CONTENT: body,
     STORE_STYLES: styles,
-    STEP_VIDEO_STYLES: youtube ? stepVideoStyles : "",
+    STEP_VIDEO_STYLES: hasStepVideo
+      ? stepVideoStyles + (native ? nativeClipStyles : "")
+      : "",
     INTERACTIONS: `(${recipeInteractions.toString()})(JSON.parse(document.getElementById("recipe-data").textContent));`,
   };
   for (const [key, replacement] of Object.entries(replacements)) {

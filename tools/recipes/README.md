@@ -135,8 +135,8 @@ offsets are integer seconds, with `0 <= startSeconds < endSeconds <= durationSec
 Ranges may overlap or appear out of order. An enclosing range can include
 intervening demonstrations; disclose that in its localized `evidence`. Never
 derive a range from cooking times or treat clip length as cooking duration.
-The video ID must match its public YouTube source URL. Other providers retain
-their ordinary source-video link; this player does not embed arbitrary URLs.
+The video ID must match its public YouTube source URL. This iframe renderer
+does not embed arbitrary providers; native sources use the workflow below.
 
 Every declared locale needs these additional `ui` labels only when opted in:
 `stepVideo` (accessible iframe title, using `{step}` and `{range}` and noting
@@ -153,6 +153,80 @@ remain below the players and enforce only the start time. Offline, file-origin
 restrictions, embedding-disabled videos or blocking can prevent playback; the
 source link always remains available. Players and their captions are not
 printed. The existing native embedded-video flow is unchanged.
+
+## Native step clips
+
+For a permitted small Instagram reel or another local native source, give every
+step a verified original-video range in a separate JSON file keyed by its exact
+stable ID:
+
+```json
+{
+  "add-mushrooms": {
+    "startSeconds": 17,
+    "endSeconds": 20,
+    "evidence": {
+      "he": "Inspected source frames show adding and stirring mushrooms."
+    },
+    "note": {
+      "he": "Optional visible explanation of an edited or unshown action."
+    }
+  }
+}
+```
+
+This is a partial mapping example. Supply all steps, integer bounds and evidence
+in every declared locale; unknown/missing IDs fail. Map from inspected frames or
+captions, never from cooking minutes. A finished-result clip can accompany an
+unfilmed action only with truthful evidence and a visible `note`. Do not claim
+the clip demonstrates the unfilmed action.
+
+Keep the original public `video.sourceUrl`, label and credit. In every locale,
+add `nativeStepVideo` (accessible title using `{step}` and `{range}`) and
+`nativeStepVideoFallback` (original-video link requiring internet). Both Hebrew
+labels are in the canonical template. From this directory:
+
+```powershell
+bun run render ..\..\recipe.html --clips C:\Temp\recipe\ranges.json
+# Or supply the local original MP4/WebM, especially when regenerating clips:
+bun run render ..\..\recipe.html --clips C:\Temp\recipe\ranges.json --video C:\Temp\recipe\original.mp4
+bun run render ..\..\recipe.html --check
+```
+
+The first command decodes an already embedded `video.src`; the second reads the
+explicit local file. Neither fetches the reel URL or installs media tools.
+Installed `ffmpeg` and `ffprobe` are required only for explicit `--clips`
+authoring, not ordinary rendering, tests, viewing or publishing. `--video`
+requires `--clips`; clipping cannot be combined with `--check` or an index page.
+Generation completes before the CLI's atomic replacement; failures leave the
+HTML unchanged and temporary media is removed.
+
+The generator probes the actual source duration, validates every range, seeks
+accurately and re-encodes H.264/AAC MP4s rather than keyframe stream-copying.
+Each clip has its own first-frame JPEG poster. Input is capped at 64 MiB and all
+new clips/posters together at 8 MiB; larger media needs a separate approved
+workflow, not silent truncation. Each tool process has a two-minute deadline.
+
+Finished JSON has `video.native: {durationSeconds}` plus every step's
+`videoRange` and `videoClip: {src, poster, durationSeconds, captions?, note?}`.
+The measured clip duration must match its source range within 0.1 seconds.
+The full-video payload/poster is removed, avoiding redundant whole-reel copies.
+Existing WebVTT captions are intersected with each range and rebased to clip
+time; no-overlap tracks are omitted, malformed tracks fail, and timestamp maps
+must be normalized first. Burned-in text is not an invented caption track.
+Regeneration preserves existing clip captions for unchanged ranges. Changing a
+captioned range requires restoring the original embedded source/poster and
+`video.captions` first; otherwise it fails rather than dropping or mistiming captions.
+
+The static renderer places a real `<video controls preload="none" playsinline>`
+beside each step, below its text on mobile, with no autoplay or playback-limit
+script. Physical trimming bounds seeking and playback offline and without
+JavaScript. Labels/captions show original source offsets, not clip-local time
+or cooking durations. The public source link opens the original video and does
+not select a fabricated Instagram range. Players and captions stay out of print.
+YouTube metadata and native metadata are mutually exclusive; ordinary recipes
+and existing YouTube output remain unchanged. Verify real clip decoding and
+boundaries in a browser separately from mocked authoring tests.
 
 ## Shopping and conservative costs
 

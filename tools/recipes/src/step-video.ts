@@ -43,3 +43,7 @@ export const stepVideoStyles = `
         ol .step-with-video { display: block; padding-inline-start: 44px; }
         .step-with-video .step-content { padding-inline-start: 0; }
       }`;
+
+export const nativeClipStyles = `
+      .step-clip video { display: block; width: 100%; height: auto; min-block-size: 200px; max-block-size: min(360px, 80vh); object-fit: contain; border-radius: 12px; background: #f1f2e9; }
+      .step-clip-note { flex-basis: 100%; margin: 0; font-size: 0.8rem; }`;

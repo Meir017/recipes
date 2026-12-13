@@ -2,7 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { extractRecipe, parseRecipe, recipeDataScript } from "./data.ts";
 import { calculateCosts } from "./cost.ts";
 import { renderRecipe } from "./render.ts";
-import { STEP_VIDEO_UI_KEYS, UI_KEYS, type RecipeData } from "./types.ts";
+import {
+  NATIVE_STEP_VIDEO_UI_KEYS,
+  STEP_VIDEO_UI_KEYS,
+  UI_KEYS,
+  type RecipeData,
+} from "./types.ts";
 import { videoTimestamp, youtubeClipUrls } from "./step-video.ts";
 
 const template = await Bun.file(
@@ -85,6 +90,79 @@ function videoFixture() {
   };
   return data;
 }
+
+function nativeFixture() {
+  const data = videoFixture();
+  if (!data.video || !data.steps[0]) throw new Error("Missing fixture video");
+  delete data.video.youtube;
+  data.video.sourceUrl = "https://www.instagram.com/reel/DfQDfeYRf1l/";
+  data.video.native = { durationSeconds: 47.207 };
+  Object.assign(data.locales.he?.ui ?? {}, {
+    nativeStepVideo: "Step {step}: source {range}",
+    nativeStepVideoFallback: "Original reel (internet)",
+  });
+  data.steps[0].videoClip = {
+    src: "data:video/mp4;base64,Y2xpcA==",
+    poster: "data:image/jpeg;base64,cG9zdGVy",
+    durationSeconds: 25,
+    note: { he: "The result is shown, not the garnishing action." },
+  };
+  return data;
+}
+
+describe("native step clips", () => {
+  test("renders actual offline players with original time ranges, notes and honest source links", () => {
+    const data = nativeFixture();
+    const html = renderRecipe(data, template);
+    expect(html.match(/<video\b/g)).toHaveLength(1);
+    expect(html).not.toContain("<iframe");
+    expect(html).toContain('class="step-with-video"');
+    expect(html).toContain('<bdi dir="ltr">0:00–0:25</bdi>');
+    expect(html).toContain('aria-label="Step 1: source \u20660:00–0:25\u2069"');
+    expect(html).toContain(
+      '<source src="data:video/mp4;base64,Y2xpcA==" type="video/mp4">',
+    );
+    expect(html).toContain("Original reel (internet)");
+    expect(html).toContain('class="step-clip-note"');
+    expect(html).not.toContain("?t=");
+    expect(extractRecipe(html).steps[0]?.timing).toEqual(data.steps[0]?.timing);
+    expect(renderRecipe(extractRecipe(html), template)).toBe(html);
+  });
+  test("requires complete native mappings, playable embedded clips and source-duration bounds", () => {
+    const data = nativeFixture();
+    const step = data.steps[0];
+    if (!step?.videoClip || !data.video?.native)
+      throw new Error("Missing fixture clip");
+    const clip = step.videoClip;
+    delete step.videoClip;
+    expect(() => parseRecipe(data)).toThrow("required for every native step");
+    step.videoClip = clip;
+    clip.durationSeconds = 24;
+    expect(() => parseRecipe(data)).toThrow("must match the source range");
+    clip.durationSeconds = 25;
+    clip.src = "https://example.com/video.mp4";
+    expect(() => parseRecipe(data)).toThrow("embedded base64 video");
+    clip.src = "data:video/mp4;base64,Y2xpcA==";
+    data.video.native.durationSeconds = 24;
+    expect(() => parseRecipe(data)).toThrow("range exceeds");
+    data.video.native.durationSeconds = 47.207;
+    data.video.youtube = { id: "KCA7EBy1RAw", durationSeconds: 100 };
+    expect(() => parseRecipe(data)).toThrow("choose either");
+    delete data.video.youtube;
+    for (const key of NATIVE_STEP_VIDEO_UI_KEYS) {
+      const ui = data.locales.he?.ui;
+      if (!ui) throw new Error("Missing fixture UI");
+      const label = ui[key];
+      delete ui[key];
+      expect(() => parseRecipe(data)).toThrow(`ui.${key}`);
+      if (label) ui[key] = label;
+    }
+    delete data.video.native;
+    expect(() => parseRecipe(data)).toThrow(
+      "requires video.youtube or video.native",
+    );
+  });
+});
 
 describe("step video clips", () => {
   test("embeds each step's bounded video beside its text without JavaScript or changing cooking timings", () => {

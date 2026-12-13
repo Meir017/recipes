@@ -5,6 +5,7 @@ import { rename, rm } from "node:fs/promises";
 import { extractRecipe } from "./data.ts";
 import { renderRecipe } from "./render.ts";
 import { extractIndex, renderIndex } from "./index.ts";
+import { createNativeClips } from "./native-clips.ts";
 
 export async function runCli(args: string[]) {
   const parsed = parseArgs({
@@ -16,17 +17,23 @@ export async function runCli(args: string[]) {
       output: { type: "string" },
       locale: { type: "string" },
       check: { type: "boolean" },
+      clips: { type: "string" },
+      video: { type: "string" },
     },
   });
   if (parsed.values.help) {
     console.log(
-      "Usage: bun run render <page.html> [--locale <lang>] [--output <file.html>] [--check]\n\nReads only the embedded recipe-data or index-data JSON. By default regenerates the same file.\n--check validates and compares without writing. No network or publishing actions.",
+      "Usage: bun run render <page.html> [--locale <lang>] [--output <file.html>] [--check]\n       bun run render <recipe.html> --clips <ranges.json> [--video <local.mp4>]\n\nReads the embedded recipe-data or index-data JSON. By default regenerates the same file.\n--check validates and compares without writing.\n--clips explicitly generates bounded native step clips using ffmpeg/ffprobe and verified ranges; uses the embedded original video or --video. No downloads or publishing actions.",
     );
     return;
   }
   const input = parsed.positionals[0];
   if (parsed.positionals.length !== 1 || !input)
     throw new Error("Provide exactly one HTML path; see --help");
+  if (parsed.values.video && !parsed.values.clips)
+    throw new Error("--video requires --clips");
+  if (parsed.values.clips && parsed.values.check)
+    throw new Error("--clips cannot be combined with --check");
   const inputPath = resolve(input);
   const outputPath = resolve(parsed.values.output ?? inputPath);
   if (!inputPath.endsWith(".html") || !outputPath.endsWith(".html"))
@@ -39,6 +46,8 @@ export async function runCli(args: string[]) {
   const isIndex = /<script\b[^>]*\sid\s*=\s*(["'])index-data\1(?:\s|>)/i.test(
     inputHtml,
   );
+  if (isIndex && parsed.values.clips)
+    throw new Error("Step clips require a recipe, not the index");
   const indexTemplatePath = new URL(
     "../assets/index-template.html",
     import.meta.url,
@@ -72,9 +81,17 @@ export async function runCli(args: string[]) {
   const locale =
     parsed.values.locale ??
     (existingLocale?.includes("{{") ? undefined : existingLocale);
-  const rendered = isIndex
-    ? renderIndex(extractIndex(inputHtml), template, locale)
-    : renderRecipe(extractRecipe(inputHtml), template, locale);
+  let rendered: string;
+  if (isIndex)
+    rendered = renderIndex(extractIndex(inputHtml), template, locale);
+  else {
+    let data = extractRecipe(inputHtml);
+    if (parsed.values.clips) {
+      const plan: unknown = await Bun.file(resolve(parsed.values.clips)).json();
+      data = await createNativeClips(data, plan, parsed.values.video);
+    }
+    rendered = renderRecipe(data, template, locale);
+  }
   if (parsed.values.check) {
     const existing = await Bun.file(outputPath).text();
     if (existing.replace(/\r\n/g, "\n") !== rendered.replace(/\r\n/g, "\n"))

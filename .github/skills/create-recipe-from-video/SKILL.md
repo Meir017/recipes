@@ -126,9 +126,14 @@ registration, validation, and publication. Do not maintain another HTML template
   video runtime proportions, or equally divided chapters. Keep cooking/waiting
   durations in `timing` unchanged. The source clip's length is not a cooking
   instruction, especially for edited or time-lapse videos.
-- If an action is not demonstrated or its boundaries cannot be verified, report
-  the missing mapping and request source evidence or clarification. Do not
-  fabricate a range just to enable the player.
+- If an action is not demonstrated, distinguish it from a filmed finished
+  result or edited transition. A native clip may show that result/transition
+  only when its boundaries are verified, the instruction is supported by the
+  creator's written recipe, and both evidence and a visible localized `note`
+  disclose what is not filmed. Never fabricate a range or claim the unshown
+  action was demonstrated.
+  If no relevant range can be verified, report the missing mapping and request
+  source evidence or clarification.
   A complete creator-written post caption or matching written recipe can still
   supply that instruction: create the verified recipe without per-step clip
   metadata, using the native video or public source link. Do not claim unseen
@@ -138,8 +143,18 @@ registration, validation, and publication. Do not maintain another HTML template
   `video.youtube: {id, durationSeconds}`. Put each verified range in
   `steps[].videoRange: {startSeconds, endSeconds, evidence}`. Follow
   `tools\recipes\README.md` for the renderer's conditional localized UI labels.
-  Other providers still need timeline evidence in the handoff, but must use a
-  source link rather than an invented YouTube embed.
+- For Instagram and other native-video sources, hand off an approved modest
+  original MP4/WebM (or the already embedded original) plus a complete mapping
+  JSON keyed by stable step IDs, containing the same ranges/evidence and any
+  visible `note`. `create-recipe` uses `tools\recipes --clips` to probe the actual
+  source duration and physically trim/re-encode separate MP4s and posters.
+  Finished data retains `video.native.durationSeconds`, every `videoRange` and
+  embedded `videoClip`; do not hand off unfinished native metadata that lacks
+  clips or duplicate the full reel for each step. Preserve/rebase available
+  captions, never invent tracks from burned-in text. See the tool README for
+  bounds, locale labels and optional local `--video`. If safe small media cannot
+  be obtained, disclose that limitation and retain the original source link;
+  never bypass access restrictions or fabricate Instagram timestamp URLs.
 
 ## 5. Hand verified content to create-recipe
 
@@ -170,6 +185,11 @@ can read):
   clips. Use native lazy loading and accessible titles; retain small timestamped
   fallback links for blocked players. Embed markup needs no recipe JavaScript.
   No autoplay or player API dependency; hide players and captions when printing.
+- For native sources, require a real physically bounded player beside each
+  step, stacked below its text on mobile, with its own embedded clip/poster,
+  original-video range label and any result/transition note. The clips must
+  play and stop offline without JavaScript. Keep a small public original-video
+  link requiring internet, not a fake range-selecting Instagram link.
 
 Tell `create-recipe` that extraction is complete and to consume this verified
 video handoff rather than route back to this skill or require a recipe webpage.

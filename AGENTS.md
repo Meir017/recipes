@@ -127,6 +127,15 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   not depend on recipe JavaScript; retain small source links for blocked players.
   Explain that internet is required and source links enforce only the start.
   Hide the players and their captions in print.
+- For Instagram and other native-video sources, generate physically trimmed
+  MP4 clips with `tools\recipes` (`--clips`, optionally `--video`), not six copies
+  of the full reel or JavaScript-only playback limits. Persist verified original
+  ranges/evidence, source duration and each clip/poster in JSON; place one native
+  player beside/below its own step. Clips work offline without JavaScript.
+  Preserve/rebase available captions and retain the original public source link,
+  never a fabricated Instagram timestamp URL. If only an edited transition or
+  finished result is shown, say so in a visible clip note; never imply an unseen
+  action was demonstrated or replace cooking minutes with clip seconds.
 - Remove all media placeholders from finished pages. If no suitable photo is
   available, use a text-only hero; never ship broken URLs or fake media controls.
 

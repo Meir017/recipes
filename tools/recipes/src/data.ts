@@ -1,9 +1,11 @@
 import {
   UI_KEYS,
   STEP_VIDEO_UI_KEYS,
+  NATIVE_STEP_VIDEO_UI_KEYS,
   type Localized,
   type Quantity,
   type RecipeData,
+  type VideoRange,
 } from "./types.ts";
 
 function fail(path: string, message: string): never {
@@ -138,6 +140,38 @@ function unique(values: string[], path: string) {
     fail(path, "duplicate identifiers");
 }
 
+export function readLocalized(
+  raw: unknown,
+  path: string,
+  locales: readonly string[],
+): Localized {
+  const text = object(raw, path, locales);
+  return Object.fromEntries(
+    locales.map((locale) => [
+      locale,
+      string(text[locale], `${path}.${locale}`),
+    ]),
+  );
+}
+
+export function parseVideoRange(
+  raw: unknown,
+  path: string,
+  locales: readonly string[],
+): VideoRange {
+  const clip = object(raw, path, ["startSeconds", "endSeconds", "evidence"]);
+  const start = clip.startSeconds;
+  if (typeof start !== "number" || !Number.isSafeInteger(start) || start < 0)
+    fail(`${path}.startSeconds`, "expected nonnegative integer seconds");
+  const end = number(clip.endSeconds, `${path}.endSeconds`, true);
+  if (end <= start) fail(path, "end must be greater than start");
+  return {
+    startSeconds: start,
+    endSeconds: end,
+    evidence: readLocalized(clip.evidence, `${path}.evidence`, locales),
+  };
+}
+
 export function parseRecipe(value: unknown): RecipeData {
   const v = object(value, "recipe", [
     "schemaVersion",
@@ -170,11 +204,12 @@ export function parseRecipe(value: unknown): RecipeData {
     const labels = object(config.ui, `locales.${locale}.ui`, [
       ...UI_KEYS,
       ...STEP_VIDEO_UI_KEYS,
+      ...NATIVE_STEP_VIDEO_UI_KEYS,
     ]);
     const ui: Record<string, string> = {};
     for (const key of UI_KEYS)
       ui[key] = string(labels[key], `locales.${locale}.ui.${key}`);
-    for (const key of STEP_VIDEO_UI_KEYS)
+    for (const key of [...STEP_VIDEO_UI_KEYS, ...NATIVE_STEP_VIDEO_UI_KEYS])
       if (labels[key] !== undefined)
         ui[key] = string(labels[key], `locales.${locale}.ui.${key}`);
     locales[locale] = {
@@ -186,11 +221,15 @@ export function parseRecipe(value: unknown): RecipeData {
   if (!Object.hasOwn(locales, defaultLocale))
     fail("defaultLocale", "must be declared in locales");
   function localized(raw: unknown, path: string): Localized {
-    const text = object(raw, path, Object.keys(locales));
-    const result: Localized = {};
-    for (const locale of Object.keys(locales))
-      result[locale] = string(text[locale], `${path}.${locale}`);
-    return result;
+    return readLocalized(raw, path, Object.keys(locales));
+  }
+  function captions(raw: unknown, path: string) {
+    const track = object(raw, path, ["src", "language", "label"]);
+    return {
+      src: encoded(track.src, `${path}.src`, "captions"),
+      language: string(track.language, `${path}.language`),
+      label: localized(track.label, `${path}.label`),
+    };
   }
   function image(raw: unknown, path: string) {
     const item = object(raw, path, ["src", "width", "height", "alt", "credit"]);
@@ -271,6 +310,7 @@ export function parseRecipe(value: unknown): RecipeData {
         "captions",
         "sourceUrl",
         "youtube",
+        "native",
       ]);
       const src = optional(video.src, `${path}.src`, (value, path) =>
         encoded(value, path, "video"),
@@ -286,6 +326,19 @@ export function parseRecipe(value: unknown): RecipeData {
         src,
         poster,
         sourceUrl,
+        native: optional(video.native, `${path}.native`, (raw, path) => {
+          const native = object(raw, path, ["durationSeconds"]);
+          if (video.youtube)
+            fail(path, "choose either YouTube or native step clips");
+          if (!sourceUrl)
+            fail(path, "native step clips require a public sourceUrl");
+          return {
+            durationSeconds: number(
+              native.durationSeconds,
+              `${path}.durationSeconds`,
+            ),
+          };
+        }),
         youtube: optional(video.youtube, `${path}.youtube`, (raw, path) => {
           const youtube = object(raw, path, ["id", "durationSeconds"]);
           const videoId = string(youtube.id, `${path}.id`);
@@ -317,12 +370,7 @@ export function parseRecipe(value: unknown): RecipeData {
         credit: optional(video.credit, `${path}.credit`, localized),
         captions: optional(video.captions, `${path}.captions`, (raw, path) => {
           if (!src) fail(path, "captions require an embedded video");
-          const captions = object(raw, path, ["src", "language", "label"]);
-          return {
-            src: encoded(captions.src, `${path}.src`, "captions"),
-            language: string(captions.language, `${path}.language`),
-            label: localized(captions.label, `${path}.label`),
-          };
+          return captions(raw, path);
         }),
       };
     }),
@@ -367,6 +415,7 @@ export function parseRecipe(value: unknown): RecipeData {
         "text",
         "timing",
         "videoRange",
+        "videoClip",
       ]);
       const timing = object(step.timing, `${path}.timing`, [
         "min",
@@ -391,28 +440,28 @@ export function parseRecipe(value: unknown): RecipeData {
         videoRange: optional(
           step.videoRange,
           `${path}.videoRange`,
+          (raw, path) => parseVideoRange(raw, path, Object.keys(locales)),
+        ),
+        videoClip: optional(
+          step.videoClip,
+          `${path}.videoClip`,
           (raw, path) => {
             const clip = object(raw, path, [
-              "startSeconds",
-              "endSeconds",
-              "evidence",
+              "src",
+              "poster",
+              "durationSeconds",
+              "captions",
+              "note",
             ]);
-            const start = clip.startSeconds;
-            if (
-              typeof start !== "number" ||
-              !Number.isSafeInteger(start) ||
-              start < 0
-            )
-              fail(
-                `${path}.startSeconds`,
-                "expected nonnegative integer seconds",
-              );
-            const end = number(clip.endSeconds, `${path}.endSeconds`, true);
-            if (end <= start) fail(path, "end must be greater than start");
             return {
-              startSeconds: start,
-              endSeconds: end,
-              evidence: localized(clip.evidence, `${path}.evidence`),
+              src: encoded(clip.src, `${path}.src`, "video"),
+              poster: encoded(clip.poster, `${path}.poster`, "image"),
+              durationSeconds: number(
+                clip.durationSeconds,
+                `${path}.durationSeconds`,
+              ),
+              captions: optional(clip.captions, `${path}.captions`, captions),
+              note: optional(clip.note, `${path}.note`, localized),
             };
           },
         ),
@@ -441,24 +490,50 @@ export function parseRecipe(value: unknown): RecipeData {
   if (!data.ingredientGroups.length || !data.steps.length)
     fail("recipe", "ingredients and steps are required");
   for (const [index, step] of data.steps.entries()) {
-    if (data.video?.youtube) {
+    const duration =
+      data.video?.youtube?.durationSeconds ??
+      data.video?.native?.durationSeconds;
+    if (duration !== undefined) {
       if (!step.videoRange)
         fail(
           `steps[${index}].videoRange`,
-          "required for every YouTube-backed step",
+          "required for every video-backed step",
         );
-      if (step.videoRange.endSeconds > data.video.youtube.durationSeconds)
+      if (step.videoRange.endSeconds > duration)
         fail(
           `steps[${index}].videoRange`,
           "range exceeds the source video duration",
         );
     } else if (step.videoRange) {
-      fail(`steps[${index}].videoRange`, "requires video.youtube metadata");
+      fail(
+        `steps[${index}].videoRange`,
+        "requires video.youtube or video.native metadata",
+      );
+    }
+    if (data.video?.native) {
+      if (!step.videoClip)
+        fail(`steps[${index}].videoClip`, "required for every native step");
+      if (
+        step.videoRange &&
+        Math.abs(
+          step.videoClip.durationSeconds -
+            (step.videoRange.endSeconds - step.videoRange.startSeconds),
+        ) > 0.1
+      )
+        fail(
+          `steps[${index}].videoClip.durationSeconds`,
+          "must match the source range within 0.1 seconds",
+        );
+    } else if (step.videoClip) {
+      fail(`steps[${index}].videoClip`, "requires video.native metadata");
     }
   }
-  if (data.video?.youtube) {
+  if (data.video?.youtube || data.video?.native) {
+    const required = data.video.native
+      ? NATIVE_STEP_VIDEO_UI_KEYS
+      : STEP_VIDEO_UI_KEYS;
     for (const [locale, config] of Object.entries(locales))
-      for (const key of STEP_VIDEO_UI_KEYS)
+      for (const key of required)
         string(config.ui[key], `locales.${locale}.ui.${key}`);
   }
   const ingredients = data.ingredientGroups.flatMap((group) => group.items);
