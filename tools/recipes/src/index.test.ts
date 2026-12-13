@@ -27,7 +27,7 @@ test("index JSON generates static navigation and cards, escaping untrusted text"
     "\\u003c/script\\u003e",
   );
   expect(extractIndex(rendered).title.he).toBe(data.title.he);
-  expect(rendered.match(/class="recipe-card"/g)).toHaveLength(
+  expect(rendered.match(/class="recipe-card(?: has-image)?"/g)).toHaveLength(
     data.recipes.length,
   );
   expect(rendered).toContain('<nav aria-label="ניווט מהיר">');
@@ -76,6 +76,45 @@ test("index filters titles, descriptions, ingredients and slugs using all query 
     "Missing index translation",
   );
 });
+test("index embeds credited photos in cards and decorative menu thumbnails, with text-only support", () => {
+  const data = fixture();
+  const first = data.recipes[0];
+  if (!first?.image) throw new Error("Missing fixture image");
+  data.recipes = [first];
+  first.image.alt.he = 'Dish "photo" <test>';
+  first.image.credit = { he: "Photo credit <test>" };
+  const rendered = renderIndex(data, template);
+  expect(rendered).toContain('class="recipe-card has-image"');
+  expect(rendered).toContain('alt="Dish &quot;photo&quot; &lt;test&gt;"');
+  expect(rendered).toContain('alt="" loading="lazy" decoding="async"');
+  expect(rendered).toContain(
+    "<figcaption>Photo credit &lt;test&gt;</figcaption>",
+  );
+  expect(rendered.match(/<img /g)).toHaveLength(2);
+  expect(rendered).toContain(
+    `width="${first.image.width}" height="${first.image.height}"`,
+  );
+  expect(renderIndex(extractIndex(rendered), template)).toBe(rendered);
+  delete first.image;
+  const textOnly = renderIndex(data, template);
+  expect(textOnly).not.toContain("<img ");
+  expect(textOnly).not.toContain("<figure");
+  expect(textOnly).toContain('class="recipe-card"');
+});
+test("index rejects external images, invalid dimensions, and missing image translations", () => {
+  const data = fixture();
+  const first = data.recipes[0];
+  if (!first?.image) throw new Error("Missing fixture image");
+  const original = first.image.src;
+  first.image.src = "https://example.com/photo.jpg";
+  expect(() => parseIndex(data)).toThrow("embedded base64 image");
+  first.image.src = original;
+  first.image.width = 0;
+  expect(() => parseIndex(data)).toThrow("image.width");
+  first.image.width = 480;
+  first.image.alt = {};
+  expect(() => parseIndex(data)).toThrow("image.alt.he");
+});
 test("index validates references, locales and schema before rendering", () => {
   const data = fixture();
   const first = data.recipes[0];
@@ -120,6 +159,12 @@ test("index selects a complete author-supplied locale without language fallback"
       recipe.description,
       recipe.details,
       recipe.keywords,
+      ...(recipe.image
+        ? [
+            recipe.image.alt,
+            ...(recipe.image.credit ? [recipe.image.credit] : []),
+          ]
+        : []),
     ]),
   ])
     value.en = `English ${value.he}`;

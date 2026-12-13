@@ -6,6 +6,7 @@ import {
   type Quantity,
   type RecipeData,
   type VideoRange,
+  type EmbeddedImage,
 } from "./types.ts";
 
 function fail(path: string, message: string): never {
@@ -154,6 +155,23 @@ export function readLocalized(
   );
 }
 
+export function readEmbeddedImage(
+  raw: unknown,
+  path: string,
+  locales: readonly string[],
+): EmbeddedImage {
+  const item = object(raw, path, ["src", "width", "height", "alt", "credit"]);
+  const localized = (value: unknown, path: string) =>
+    readLocalized(value, path, locales);
+  return {
+    src: encoded(item.src, `${path}.src`, "image"),
+    width: number(item.width, `${path}.width`, true),
+    height: number(item.height, `${path}.height`, true),
+    alt: localized(item.alt, `${path}.alt`),
+    credit: optional(item.credit, `${path}.credit`, localized),
+  };
+}
+
 export function parseVideoRange(
   raw: unknown,
   path: string,
@@ -232,14 +250,7 @@ export function parseRecipe(value: unknown): RecipeData {
     };
   }
   function image(raw: unknown, path: string) {
-    const item = object(raw, path, ["src", "width", "height", "alt", "credit"]);
-    return {
-      src: encoded(item.src, `${path}.src`, "image"),
-      width: number(item.width, `${path}.width`, true),
-      height: number(item.height, `${path}.height`, true),
-      alt: localized(item.alt, `${path}.alt`),
-      credit: optional(item.credit, `${path}.credit`, localized),
-    };
+    return readEmbeddedImage(raw, path, Object.keys(locales));
   }
   const source = object(v.source, "source", [
     "url",

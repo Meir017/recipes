@@ -4,13 +4,14 @@ import {
   id,
   object,
   recipeDataScript,
+  readEmbeddedImage,
   string,
   text,
   url,
 } from "./data.ts";
 import { escapeHtml, richText, serializeRecipe } from "./render.ts";
 import { indexInteractions, filterIndex } from "./index-interactions.ts";
-import type { Localized } from "./types.ts";
+import type { EmbeddedImage, Localized } from "./types.ts";
 
 const UI_KEYS = [
   "skip",
@@ -40,6 +41,7 @@ export interface IndexData {
     description: Localized;
     details: Localized;
     keywords: Localized;
+    image?: EmbeddedImage;
   }[];
 }
 export function parseIndex(value: unknown): IndexData {
@@ -95,6 +97,7 @@ export function parseIndex(value: unknown): IndexData {
       "description",
       "details",
       "keywords",
+      "image",
     ]);
     return {
       id: id(recipe.id, `${path}.id`),
@@ -102,6 +105,14 @@ export function parseIndex(value: unknown): IndexData {
       description: localized(recipe.description, `${path}.description`),
       details: localized(recipe.details, `${path}.details`),
       keywords: localized(recipe.keywords, `${path}.keywords`),
+      image:
+        recipe.image === undefined
+          ? undefined
+          : readEmbeddedImage(
+              recipe.image,
+              `${path}.image`,
+              Object.keys(locales),
+            ),
     };
   });
   if (new Set(recipes.map((recipe) => recipe.id)).size !== recipes.length)
@@ -134,6 +145,7 @@ export function renderIndex(
 ): string {
   const data = parseIndex(value);
   locale ??= data.defaultLocale;
+  const selectedLocale = locale;
   const config = Object.hasOwn(data.locales, locale)
     ? data.locales[locale]
     : undefined;
@@ -144,6 +156,14 @@ export function renderIndex(
     return string(config?.ui[key], `ui.${key}`);
   }
   const href = (recipe: IndexData["recipes"][number]) => `${recipe.id}.html`;
+  function image(recipe: IndexData["recipes"][number], navigation = false) {
+    const photo = recipe.image;
+    if (!photo) return "";
+    const img = `<img class="${navigation ? "navigation-image" : "recipe-image"}" src="${e(photo.src)}" width="${photo.width}" height="${photo.height}" alt="${navigation ? "" : e(text(photo.alt, selectedLocale))}" loading="lazy" decoding="async">`;
+    return navigation
+      ? img
+      : `<figure class="recipe-photo">${img}${photo.credit ? `<figcaption>${t(photo.credit)}</figcaption>` : ""}</figure>`;
+  }
   const count = ui("resultsCount")
     .replaceAll("{count}", String(data.recipes.length))
     .replaceAll("{total}", String(data.recipes.length));
@@ -157,11 +177,11 @@ export function renderIndex(
       <noscript><p class="no-script">${e(ui("noScript"))}</p></noscript>
     </header>
     <div class="layout"><aside class="sidebar"><details id="navigation-disclosure" open><summary>${e(ui("navigation"))}</summary>
-      <nav aria-label="${e(ui("navigation"))}"><ul id="recipe-navigation">${data.recipes.map((recipe) => `<li data-recipe="${recipe.id}"><a href="${e(href(recipe))}">${t(recipe.title)}</a></li>`).join("")}</ul></nav>
+      <nav aria-label="${e(ui("navigation"))}"><ul id="recipe-navigation">${data.recipes.map((recipe) => `<li data-recipe="${recipe.id}"><a href="${e(href(recipe))}">${image(recipe, true)}<span>${t(recipe.title)}</span></a></li>`).join("")}</ul></nav>
     </details></aside>
     <main id="recipes" tabindex="-1" aria-labelledby="recipes-title"><h2 class="visually-hidden" id="recipes-title">${e(ui("recipes"))}</h2>
       <p class="results-count" id="results-count" role="status" aria-live="polite" aria-atomic="true">${e(count)}</p>
-      <ul class="recipe-list" id="recipe-list">${data.recipes.map((recipe) => `<li data-recipe="${recipe.id}"><a class="recipe-card" href="${e(href(recipe))}"><h3>${t(recipe.title)}</h3><p>${t(recipe.description)}</p><p class="details">${t(recipe.details)}</p><span class="cta">${e(ui("openRecipe"))} <span aria-hidden="true">${config.dir === "rtl" ? "←" : "→"}</span></span></a></li>`).join("")}</ul>
+      <ul class="recipe-list" id="recipe-list">${data.recipes.map((recipe) => `<li data-recipe="${recipe.id}"><a class="recipe-card${recipe.image ? " has-image" : ""}" href="${e(href(recipe))}">${image(recipe)}<div class="recipe-summary"><h3>${t(recipe.title)}</h3><p>${t(recipe.description)}</p><p class="details">${t(recipe.details)}</p><span class="cta">${e(ui("openRecipe"))} <span aria-hidden="true">${config.dir === "rtl" ? "←" : "→"}</span></span></div></a></li>`).join("")}</ul>
       <p class="empty-state" id="no-results"${data.recipes.length ? " hidden" : ""}>${e(ui("noResults"))}</p>
     </main></div>
     <footer><a href="${e(data.repositoryUrl)}">${e(ui("project"))}</a></footer>`;

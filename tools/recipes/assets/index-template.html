@@ -42,7 +42,9 @@
       summary { padding: 16px 20px; color: #4a5940; font-weight: bold; cursor: pointer; min-height: 56px; }
       nav { max-height: calc(100vh - 130px); overflow-y: auto; padding: 0 12px 12px; scrollbar-width: thin; }
       ul { margin: 0; padding: 0; list-style: none; }
-      nav a { display: flex; align-items: center; min-height: 44px; padding: 10px 8px; border-radius: 8px; font-size: 0.9rem; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; }
+      nav a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 8px; border-radius: 8px; font-size: 0.9rem; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; }
+      nav a span { min-width: 0; }
+      .navigation-image { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
       nav a:hover { background: #e4e8d9; }
       nav a:focus-visible { outline-offset: -2px; }
       main { min-width: 0; scroll-margin-block-start: 24px; }
@@ -54,6 +56,11 @@
         box-shadow: 0 12px 40px #44341d08; overflow-wrap: anywhere;
       }
       .recipe-card:hover { border-color: #859173; background: #fafbf3; }
+      .recipe-card.has-image { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); align-items: center; gap: 24px; }
+      .recipe-photo { min-width: 0; margin: 0; }
+      .recipe-image { display: block; width: 100%; height: auto; max-height: 320px; object-fit: contain; border-radius: 12px; background: #f4f0e9; }
+      .recipe-photo figcaption { margin-top: 8px; color: #71695f; font-size: 0.75rem; line-height: 1.6; }
+      .recipe-summary { min-width: 0; }
       .recipe-card h3 { margin: 0 0 8px; color: #4a5940; font-size: 1.5rem; line-height: 1.5; }
       .recipe-card p { margin: 0; color: #71695f; }
       .recipe-card .details { margin-top: 16px; font-size: 0.9rem; }
@@ -68,6 +75,7 @@
       @media (max-width: 600px) {
         body { padding: 28px 16px; }
         .recipe-card { padding: 22px; }
+        .recipe-card.has-image { grid-template-columns: minmax(0, 1fr); gap: 20px; }
         input { padding-inline: 12px; }
         button { padding-inline: 12px; }
       }
@@ -78,6 +86,8 @@
         .layout, .recipe-list { display: block; }
         .recipe-list > li[hidden] { display: block !important; }
         .recipe-card { margin-bottom: 12px; padding: 12px; box-shadow: none; break-inside: avoid; }
+        .recipe-card.has-image { display: block; }
+        .recipe-photo { display: none; }
         footer { margin-top: 20px; }
       }
     </style>

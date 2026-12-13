@@ -38,6 +38,13 @@ locale must be complete. Add new recipes to the index JSON and the root README,
 not directly to its generated lists. Tests check that the index registers every
 root recipe exactly once, as well as deterministic rendering and search behavior.
 
+An entry's optional `image` uses the recipe `hero` image contract: embedded raster
+`src`, intrinsic `width`/`height`, localized `alt` and optional `credit`. Use a
+small thumbnail of that recipe's source photo (at most 480px on the longest
+edge), retaining its alt text and credit. The renderer reuses it in the card and
+quick-navigation menu, with no network fetches or JavaScript needed. Omit `image`
+when no suitable source photo exists; text-only entries remain supported.
+
 ## Commands
 
 From this directory, using the pinned Bun version in `package.json`:
