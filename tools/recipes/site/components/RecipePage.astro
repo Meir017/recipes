@@ -5,6 +5,7 @@ import Ingredients from "./Ingredients.astro";
 import Method from "./Method.astro";
 import RecipeCost from "./RecipeCost.astro";
 import PrintButton from "./PrintButton.astro";
+import NativeVideo from "./NativeVideo.astro";
 import { recipeView } from "../../src/view.ts";
 import type { Localized } from "../../src/types.ts";
 interface Props {
@@ -119,32 +120,13 @@ const video = data.video;
         <section class="media-section" aria-labelledby="video-title">
           <h2 id="video-title">{v.ui("video")}</h2>
           {video.src ? (
-            <video
-              controls
-              preload="none"
-              playsinline
-              style="max-block-size: 80vh; object-fit: contain"
+            <NativeVideo
+              src={video.src}
               poster={video.poster}
-              aria-label={v.local(video.label)}
-            >
-              <source
-                src={video.src}
-                type={
-                  video.src.startsWith("data:video/mp4")
-                    ? "video/mp4"
-                    : "video/webm"
-                }
-              />
-              {video.captions && (
-                <track
-                  kind="captions"
-                  src={video.captions.src}
-                  srclang={video.captions.language}
-                  label={v.local(video.captions.label)}
-                  default
-                />
-              )}
-            </video>
+              label={v.local(video.label)}
+              captions={video.captions}
+              locale={v.locale}
+            />
           ) : (
             <a href={video.sourceUrl}>{v.ui("sourceVideo")}</a>
           )}

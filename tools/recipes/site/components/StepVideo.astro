@@ -2,6 +2,7 @@
 import { format, type RecipeView } from "../../src/view.ts";
 import { videoTimestamp, youtubeClipUrls } from "../../src/step-video.ts";
 import type { RecipeData } from "../../src/types.ts";
+import NativeVideo from "./NativeVideo.astro";
 interface Props {
   view: RecipeView;
   step: RecipeData["steps"][number];
@@ -39,31 +40,13 @@ const label = range
       ></iframe>
     ) : (
       media && (
-        <video
-          controls
-          preload="none"
-          playsinline
+        <NativeVideo
+          src={media.src}
           poster={media.poster}
-          aria-label={label}
-        >
-          <source
-            src={media.src}
-            type={
-              media.src.startsWith("data:video/mp4")
-                ? "video/mp4"
-                : "video/webm"
-            }
-          />
-          {media.captions && (
-            <track
-              kind="captions"
-              src={media.captions.src}
-              srclang={media.captions.language}
-              label={v.local(media.captions.label)}
-              default
-            />
-          )}
-        </video>
+          label={label}
+          captions={media.captions}
+          locale={v.locale}
+        />
       )
     )}
     <figcaption>

@@ -143,6 +143,9 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   accessible label, and captions when available. Never autoplay.
   Keep native players within the viewport height and use `object-fit: contain`
   so portrait reels retain their proportions and their controls fit on screen.
+  `NativeVideo.astro` owns native players and captions for both full videos and
+  step clips; keep common sizing/containment in the template and only step-specific
+  overrides in `nativeClipStyles`.
 - Embed small video files and captions when practical. Ask before downloading or
   embedding large videos. If a video cannot be embedded, use a clearly labeled
   source-video link that notes it requires internet, or omit the optional section.

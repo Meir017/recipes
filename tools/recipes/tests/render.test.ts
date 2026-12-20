@@ -117,6 +117,13 @@ function nativeFixture() {
 describe("native step clips", () => {
   test("renders actual offline players with original time ranges, notes and honest source links", async () => {
     const data = nativeFixture();
+    const clip = data.steps[0]?.videoClip;
+    if (!clip) throw new Error("Missing fixture clip");
+    clip.captions = {
+      src: "data:text/vtt;base64,V0VCVlRU",
+      language: "he",
+      label: { he: 'כתוביות "מקור" & קטע' },
+    };
     const html = await renderRecipe(data, template);
     expect(html.match(/<video\b/g)).toHaveLength(1);
     expect(html).not.toContain("<iframe");
@@ -127,6 +134,9 @@ describe("native step clips", () => {
       '<source src="data:video/mp4;base64,Y2xpcA==" type="video/mp4">',
     );
     expect(html).toContain("Original reel (internet)");
+    expect(html).toContain(
+      'kind="captions" src="data:text/vtt;base64,V0VCVlRU" srclang="he" label="כתוביות &quot;מקור&quot; &amp; קטע" default',
+    );
     expect(html).toContain('class="step-clip-note"');
     expect(html).not.toContain("?t=");
     expect(extractRecipe(html).steps[0]?.timing).toEqual(data.steps[0]?.timing);
@@ -411,6 +421,21 @@ describe("static JSON authoring", () => {
     expect(html).toContain("Fixture author");
     expect(html).toContain(">Archive</a>");
     expect(html).not.toContain("<video ");
+    data.video.src = "data:video/webm;base64,dmlkZW8=";
+    data.video.poster = image.src;
+    data.video.captions = {
+      src: "data:text/vtt;base64,V0VCVlRU",
+      language: "he",
+      label: { he: "כתוביות" },
+    };
+    const embedded = await renderRecipe(data, template);
+    expect(embedded).toContain(
+      '<source src="data:video/webm;base64,dmlkZW8=" type="video/webm">',
+    );
+    expect(embedded).toContain(
+      'kind="captions" src="data:text/vtt;base64,V0VCVlRU" srclang="he" label="כתוביות" default',
+    );
+    expect(embedded).not.toContain('style="max-block-size');
     data.hero.src = "https://example.com/photo.jpg";
     expect(() => renderRecipe(data, template)).toThrow("embedded base64 image");
   });

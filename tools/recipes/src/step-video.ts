@@ -45,5 +45,5 @@ export const stepVideoStyles = `
       }`;
 
 export const nativeClipStyles = `
-      .step-clip video { display: block; width: 100%; height: auto; min-block-size: 200px; max-block-size: min(360px, 80vh); object-fit: contain; border-radius: 12px; background: var(--ingredients); }
+      .step-clip video { min-block-size: 200px; max-block-size: min(360px, 80vh); border-radius: 12px; background: var(--ingredients); }
       .step-clip-note { flex-basis: 100%; margin: 0; font-size: 0.8rem; }`;

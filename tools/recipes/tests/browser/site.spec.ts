@@ -581,6 +581,7 @@ test("native step clips decode and play offline with the verified durations", as
     const clips = page.locator(".step-clip video");
     await expect(clips).toHaveCount(source.data.steps.length);
     for (let index = 0; index < source.data.steps.length; index++) {
+      await expect(clips.nth(index)).toHaveCSS("object-fit", "contain");
       const duration = await clips.nth(index).evaluate(async (node) => {
         if (!(node instanceof HTMLVideoElement))
           throw new Error("Expected native video");

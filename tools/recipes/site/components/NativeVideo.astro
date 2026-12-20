@@ -1,0 +1,28 @@
+---
+import { text } from "../../src/data.ts";
+import type { VideoCaptions } from "../../src/types.ts";
+interface Props {
+  src: string;
+  poster?: string;
+  label: string;
+  captions?: VideoCaptions;
+  locale: string;
+}
+const { src, poster, label, captions, locale } = Astro.props;
+---
+
+<video controls preload="none" playsinline poster={poster} aria-label={label}>
+  <source
+    src={src}
+    type={src.startsWith("data:video/mp4") ? "video/mp4" : "video/webm"}
+  />
+  {captions && (
+    <track
+      kind="captions"
+      src={captions.src}
+      srclang={captions.language}
+      label={text(captions.label, locale)}
+      default
+    />
+  )}
+</video>
