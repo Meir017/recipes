@@ -148,7 +148,6 @@ export const UI_KEYS = [
   "gallery",
   "video",
   "sourceVideo",
-  "closeOffer",
   "viewProduct",
   "viewProductShort",
   "offerMoreDetails",

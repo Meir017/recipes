@@ -134,6 +134,8 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   `<details>/<summary>`, including nested provenance details and normal product
   links. Shopping disclosures and the price switch must work offline without
   JavaScript; keep offer titles out of ingredient-copy heading selectors.
+  Remove unused UI labels from the JSON and schema when their controls are
+  removed.
 
 ## Images and videos
 
