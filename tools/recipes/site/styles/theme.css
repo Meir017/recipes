@@ -1,3 +1,13 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+a {
+  color: var(--green);
+  text-underline-offset: 3px;
+}
 :root {
   color-scheme: light dark;
   --page: light-dark(#f4f0e9, #1c1b18);

@@ -59,9 +59,146 @@
   }
   document.documentElement.dataset.theme = theme;
 })();</script>
-    <style>
+    <style>* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+a {
+  color: var(--green);
+  text-underline-offset: 3px;
+}
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f0e9, #1c1b18);
+  --text: light-dark(#322e29, #eee9df);
+  --muted: light-dark(#71695f, #beb6a9);
+  --green: light-dark(#4a5940, #becda6);
+  --accent: light-dark(#91472e, #f1b298);
+  --focus: var(--accent);
+  --surface: light-dark(#fffdf8, #282722);
+  --control-border: light-dark(#b8b2a5, #837d70);
+  --disabled: light-dark(#eeece4, #34332c);
+  --sidebar: light-dark(#f0f1e7, #292d23);
+  --sidebar-border: light-dark(#dedfce, #525945);
+  --nav-hover: light-dark(#e4e8d9, #394030);
+  --border: light-dark(#e4ddd1, #514c42);
+  --line: var(--border);
+  --hover-border: light-dark(#859173, #a2b386);
+  --hover: light-dark(#fafbf3, #303329);
+  --on-accent: light-dark(#fff, #20271a);
+  --page-glow: light-dark(#e8eada, #292d23);
+  --photo-background: light-dark(#e5dfd3, #34332c);
+  --control-hover: light-dark(#eeeee4, #394030);
+  --primary-hover: light-dark(#35432d, #cfdcb9);
+  --ingredients: light-dark(#f1f2e9, #292d23);
+  --ingredients-border: light-dark(#e3e6d7, #525945);
+  --switch: light-dark(#e4e6dc, #394030);
+  --step: light-dark(#f4e8df, #402e26);
+  --note: light-dark(#f7f5ee, #302e27);
+  --store-border: light-dark(#d5dacb, #59614e);
+  --store-hover: light-dark(#e8eddf, #394030);
+  --media: light-dark(#ece9df, #34332c);
+  font-family: Arial, "Noto Sans Hebrew", sans-serif;
+  color: var(--text);
+  background: var(--page);
+  line-height: 1.8;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1100px;
+  margin-inline: auto;
+  margin-block-end: 16px;
+}
+.site-header .eyebrow {
+  margin: 0;
+}
+.site-navigation {
+  min-width: 0;
+}
+.catalog-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-inline: 8px;
+  color: var(--green);
+  font-weight: bold;
+  text-underline-offset: 4px;
+}
+.catalog-link svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+:dir(rtl) .catalog-link svg {
+  transform: rotate(180deg);
+}
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 1px solid var(--control-border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--green);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.theme-toggle:hover {
+  background: var(--nav-hover);
+}
+.theme-toggle svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.theme-toggle .sun-icon {
+  display: none;
+}
+.theme-toggle[aria-pressed="true"] .moon-icon {
+  display: none;
+}
+.theme-toggle[aria-pressed="true"] .sun-icon {
+  display: block;
+}
+.site-header :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+@media print {
+  :root {
+    color-scheme: light !important;
+    background: #fff;
+    color: #000;
+    --surface: #fff;
+  }
+  .site-header {
+    display: none !important;
+  }
+}
 
-      * { box-sizing: border-box; }
+
 
       body {
         margin: 0;
@@ -356,7 +493,6 @@
       .gallery img, .gallery svg { aspect-ratio: auto; object-fit: contain; }
 
       .hero.hero-text-only { grid-template-columns: minmax(0, 1fr); }
-      [hidden] { display: none !important; }
       .store-shufersal::before { background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAEZSURBVFhH7ZUhDsJQEERrUDUEhUNzCMIBOAGaW3ADLoBFcYHangBfi8GgMDgUzCPbppAPvyU0CHaSl0Da3ZmFv23icrlcrp+r6E9HNYZiIHp2uRPR30j5cjD2ohA7kYuNWIqZIFw0FPcIBhiLiaB2IeizEmuxFZnAI6foGuEiCEcgmlZB+CwwmwsMaMwQR3EW1IZ6VjQJUOckMOKvYjqm4dcL3duItgGAqZiSCUPXW/FJgK/iAQjAoSqprwnryAGLnuQ3UMtZYSue1xwyW6hH6UK5z+w/p51wFL4KgwkGNGUI9p7VpJY1BXrRMzXuDyOzjMuKeagwBaaEIRRmPB8wSO327iQTpmFKJuzeMCQZd/qucLlc/6QkuQFUlUFR3xsB8wAAAABJRU5ErkJggg=="); }
 .store-hahishook::before { background-image: url("data:image/png;base64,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"); }
       .recipe.recipe-with-video { display: block; }
@@ -387,7 +523,6 @@
         color: var(--muted);
       }
 
-      a { color: var(--green); text-underline-offset: 3px; }
       :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
       @media (max-width: 760px) {
@@ -410,7 +545,6 @@
 
       @media print {
         @page { margin: 12mm; }
-        :root { background: white; color: black; }
         body { padding: 0; background: white; font-size: 11pt; }
         main { max-width: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
         .hero { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; padding: 0 0 16px; }
@@ -435,136 +569,7 @@
         footer { margin: 0; padding: 12px 0 0; }
         a { color: inherit; }
       }
-
-:root {
-  color-scheme: light dark;
-  --page: light-dark(#f4f0e9, #1c1b18);
-  --text: light-dark(#322e29, #eee9df);
-  --muted: light-dark(#71695f, #beb6a9);
-  --green: light-dark(#4a5940, #becda6);
-  --accent: light-dark(#91472e, #f1b298);
-  --focus: var(--accent);
-  --surface: light-dark(#fffdf8, #282722);
-  --control-border: light-dark(#b8b2a5, #837d70);
-  --disabled: light-dark(#eeece4, #34332c);
-  --sidebar: light-dark(#f0f1e7, #292d23);
-  --sidebar-border: light-dark(#dedfce, #525945);
-  --nav-hover: light-dark(#e4e8d9, #394030);
-  --border: light-dark(#e4ddd1, #514c42);
-  --line: var(--border);
-  --hover-border: light-dark(#859173, #a2b386);
-  --hover: light-dark(#fafbf3, #303329);
-  --on-accent: light-dark(#fff, #20271a);
-  --page-glow: light-dark(#e8eada, #292d23);
-  --photo-background: light-dark(#e5dfd3, #34332c);
-  --control-hover: light-dark(#eeeee4, #394030);
-  --primary-hover: light-dark(#35432d, #cfdcb9);
-  --ingredients: light-dark(#f1f2e9, #292d23);
-  --ingredients-border: light-dark(#e3e6d7, #525945);
-  --switch: light-dark(#e4e6dc, #394030);
-  --step: light-dark(#f4e8df, #402e26);
-  --note: light-dark(#f7f5ee, #302e27);
-  --store-border: light-dark(#d5dacb, #59614e);
-  --store-hover: light-dark(#e8eddf, #394030);
-  --media: light-dark(#ece9df, #34332c);
-  font-family: Arial, "Noto Sans Hebrew", sans-serif;
-  color: var(--text);
-  background: var(--page);
-  line-height: 1.8;
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-}
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  max-width: 1100px;
-  margin-inline: auto;
-  margin-block-end: 16px;
-}
-.site-header .eyebrow {
-  margin: 0;
-}
-.site-navigation {
-  min-width: 0;
-}
-.catalog-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding-inline: 8px;
-  color: var(--green);
-  font-weight: bold;
-  text-underline-offset: 4px;
-}
-.catalog-link svg {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-}
-:dir(rtl) .catalog-link svg {
-  transform: rotate(180deg);
-}
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
-  min-height: 48px;
-  padding: 0;
-  border: 1px solid var(--control-border);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--green);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.theme-toggle:hover {
-  background: var(--nav-hover);
-}
-.theme-toggle svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.theme-toggle .sun-icon {
-  display: none;
-}
-.theme-toggle[aria-pressed="true"] .moon-icon {
-  display: none;
-}
-.theme-toggle[aria-pressed="true"] .sun-icon {
-  display: block;
-}
-.site-header :focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 4px;
-}
-@media print {
-  :root {
-    color-scheme: light !important;
-    background: #fff;
-    color: #000;
-    --surface: #fff;
-  }
-  .site-header {
-    display: none !important;
-  }
-}
-</style>
+    </style>
   </head>
   <body>
 

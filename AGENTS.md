@@ -83,6 +83,8 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   Recipe headers include a localized `backToCatalog` link to `index.html`;
   every page has the shared `darkMode` toggle. Keep both labels in locale UI JSON.
 - Keep shared light/dark tokens in `tools\recipes\site\styles\theme.css`.
+  Keep shared box sizing, hidden-element and link rules and print-root overrides
+  there too; templates own only page-specific styles.
   Use BWS Astro UI's `ThemeScript` in the head with `defaultTheme="system"` and
   its `bws-astro-ui/theme` helpers, not a custom theme engine. The library uses
   localStorage key `theme`; `ThemePreference.astro` migrates valid legacy

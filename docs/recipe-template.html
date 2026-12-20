@@ -7,8 +7,6 @@
     <title>{{TITLE}}</title>
     <style>
 
-      * { box-sizing: border-box; }
-
       body {
         margin: 0;
         padding: 48px 24px;
@@ -302,7 +300,6 @@
       .gallery img, .gallery svg { aspect-ratio: auto; object-fit: contain; }
 
       .hero.hero-text-only { grid-template-columns: minmax(0, 1fr); }
-      [hidden] { display: none !important; }
       {{STORE_STYLES}}{{STEP_VIDEO_STYLES}}
 
       footer {
@@ -313,7 +310,6 @@
         color: var(--muted);
       }
 
-      a { color: var(--green); text-underline-offset: 3px; }
       :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
       @media (max-width: 760px) {
@@ -336,7 +332,6 @@
 
       @media print {
         @page { margin: 12mm; }
-        :root { background: white; color: black; }
         body { padding: 0; background: white; font-size: 11pt; }
         main { max-width: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
         .hero { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; padding: 0 0 16px; }

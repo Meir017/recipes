@@ -49,7 +49,31 @@ for (const source of pages) {
       for (const image of document.images) image.loading = "eager";
       await Promise.all([...document.images].map((image) => image.decode()));
       const ids = [...document.querySelectorAll("[id]")].map((node) => node.id);
+      const rules = [...document.styleSheets].flatMap((sheet) => [
+        ...sheet.cssRules,
+      ]);
       return {
+        sharedStyleRules: [
+          ...["*", "[hidden]", "a"].map(
+            (selector) =>
+              rules.filter(
+                (rule) =>
+                  rule instanceof CSSStyleRule &&
+                  rule.selectorText === selector,
+              ).length,
+          ),
+          rules
+            .filter(
+              (rule): rule is CSSMediaRule =>
+                rule instanceof CSSMediaRule &&
+                rule.media.mediaText === "print",
+            )
+            .flatMap((rule) => [...rule.cssRules])
+            .filter(
+              (rule) =>
+                rule instanceof CSSStyleRule && rule.selectorText === ":root",
+            ).length,
+        ],
         overflow: document.documentElement.scrollWidth > innerWidth,
         uniqueIds: new Set(ids).size === ids.length,
         brokenJumps: [
@@ -83,6 +107,7 @@ for (const source of pages) {
       };
     });
     expect(structure).toEqual({
+      sharedStyleRules: [1, 1, 1, 1],
       overflow: false,
       uniqueIds: true,
       brokenJumps: 0,

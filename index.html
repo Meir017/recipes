@@ -59,85 +59,16 @@
   }
   document.documentElement.dataset.theme = theme;
 })();</script>
-    <style>
-      * { box-sizing: border-box; }
-      [hidden] { display: none !important; }
-      body { max-width: 1160px; margin-inline: auto; padding: 48px 24px; }
-      a { color: var(--green); text-underline-offset: 3px; }
-      a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
-        outline: 2px solid var(--focus); outline-offset: 4px;
-      }
-      .visually-hidden, .skip-link:not(:focus) {
-        position: absolute; width: 1px; height: 1px; padding: 0;
-        overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-      }
-      .skip-link:focus { display: inline-block; padding: 12px; background: var(--surface); }
-      .eyebrow { margin: 0; color: var(--green); font-size: 0.9rem; font-weight: bold; }
-      h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.2; }
-      .intro { max-width: 740px; margin: 16px 0 24px; color: var(--muted); font-size: 1.1rem; }
-      .search-panel { max-width: 740px; margin-block: 0 28px; }
-      .search-panel label { display: block; margin-bottom: 8px; color: var(--green); font-weight: bold; }
-      .search-controls { display: flex; gap: 10px; }
-      input, button { min-height: 48px; border: 1px solid var(--control-border); border-radius: 12px; font: inherit; }
-      input { flex: 1; min-width: 0; width: 100%; padding: 10px 16px; background: var(--surface); color: inherit; }
-      input::placeholder { color: var(--muted); opacity: 1; }
-      button { padding: 10px 16px; background: var(--green); color: var(--on-accent); cursor: pointer; }
-      button:disabled { background: var(--disabled); color: var(--muted); cursor: default; }
-      #search-help, .no-script { margin-block: 8px 0; color: var(--muted); font-size: 0.85rem; }
-      .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 28px; }
-      .sidebar { position: sticky; top: 24px; min-width: 0; border: 1px solid var(--sidebar-border); border-radius: 18px; background: var(--sidebar); }
-      summary { padding: 16px 20px; color: var(--green); font-weight: bold; cursor: pointer; min-height: 56px; }
-      nav { max-height: calc(100vh - 130px); overflow-y: auto; padding: 0 12px 12px; scrollbar-width: thin; }
-      ul { margin: 0; padding: 0; list-style: none; }
-      nav a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 8px; border-radius: 8px; font-size: 0.9rem; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; }
-      nav a span { min-width: 0; }
-      .navigation-image { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
-      nav a:hover { background: var(--nav-hover); }
-      nav a:focus-visible { outline-offset: -2px; }
-      main { min-width: 0; scroll-margin-block-start: 24px; }
-      .results-count { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
-      .recipe-list { display: grid; gap: 20px; }
-      .recipe-card {
-        display: block; padding: 28px; border: 1px solid var(--border); border-radius: 18px;
-        background: var(--surface); color: inherit; text-decoration: none;
-        box-shadow: 0 12px 40px #44341d08; overflow-wrap: anywhere;
-      }
-      .recipe-card:hover { border-color: var(--hover-border); background: var(--hover); }
-      .recipe-card.has-image { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); align-items: center; gap: 24px; }
-      .recipe-photo { min-width: 0; margin: 0; }
-      .recipe-image { display: block; width: 100%; height: auto; max-height: 320px; object-fit: contain; border-radius: 12px; background: var(--page); }
-      .recipe-photo figcaption { margin-top: 8px; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
-      .recipe-summary { min-width: 0; }
-      .recipe-card h3 { margin: 0 0 8px; color: var(--green); font-size: 1.5rem; line-height: 1.5; }
-      .recipe-card p { margin: 0; color: var(--muted); }
-      .recipe-card .details { margin-top: 16px; font-size: 0.9rem; }
-      .recipe-card .cta { display: inline-block; margin-top: 20px; color: var(--green); font-weight: bold; }
-      .empty-state { padding: 28px; border: 1px dashed var(--control-border); border-radius: 18px; background: var(--surface); color: var(--muted); }
-      footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.85rem; }
-      @media (max-width: 899px) {
-        .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-        .sidebar { position: static; }
-        nav { max-height: 280px; }
-      }
-      @media (max-width: 600px) {
-        body { padding: 28px 16px; }
-        .recipe-card { padding: 22px; }
-        .recipe-card.has-image { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-        input { padding-inline: 12px; }
-        button { padding-inline: 12px; }
-      }
-      @media print {
-        :root { color-scheme: light !important; background: #fff; color: #000; }
-        body { max-width: none; padding: 0; font-size: 11pt; }
-        .skip-link, .theme-toggle, .search-panel, .sidebar, .no-script, .results-count, .empty-state, .cta { display: none !important; }
-        .layout, .recipe-list { display: block; }
-        .recipe-list > li[hidden] { display: block !important; }
-        .recipe-card { margin-bottom: 12px; padding: 12px; box-shadow: none; break-inside: avoid; }
-        .recipe-card.has-image { display: block; }
-        .recipe-photo { display: none; }
-        footer { margin-top: 20px; }
-      }
-
+    <style>* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+a {
+  color: var(--green);
+  text-underline-offset: 3px;
+}
 :root {
   color-scheme: light dark;
   --page: light-dark(#f4f0e9, #1c1b18);
@@ -266,7 +197,82 @@
     display: none !important;
   }
 }
-</style>
+
+
+      body { max-width: 1160px; margin-inline: auto; padding: 48px 24px; }
+      a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+        outline: 2px solid var(--focus); outline-offset: 4px;
+      }
+      .visually-hidden, .skip-link:not(:focus) {
+        position: absolute; width: 1px; height: 1px; padding: 0;
+        overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+      }
+      .skip-link:focus { display: inline-block; padding: 12px; background: var(--surface); }
+      .eyebrow { margin: 0; color: var(--green); font-size: 0.9rem; font-weight: bold; }
+      h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.2; }
+      .intro { max-width: 740px; margin: 16px 0 24px; color: var(--muted); font-size: 1.1rem; }
+      .search-panel { max-width: 740px; margin-block: 0 28px; }
+      .search-panel label { display: block; margin-bottom: 8px; color: var(--green); font-weight: bold; }
+      .search-controls { display: flex; gap: 10px; }
+      input, button { min-height: 48px; border: 1px solid var(--control-border); border-radius: 12px; font: inherit; }
+      input { flex: 1; min-width: 0; width: 100%; padding: 10px 16px; background: var(--surface); color: inherit; }
+      input::placeholder { color: var(--muted); opacity: 1; }
+      button { padding: 10px 16px; background: var(--green); color: var(--on-accent); cursor: pointer; }
+      button:disabled { background: var(--disabled); color: var(--muted); cursor: default; }
+      #search-help, .no-script { margin-block: 8px 0; color: var(--muted); font-size: 0.85rem; }
+      .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 28px; }
+      .sidebar { position: sticky; top: 24px; min-width: 0; border: 1px solid var(--sidebar-border); border-radius: 18px; background: var(--sidebar); }
+      summary { padding: 16px 20px; color: var(--green); font-weight: bold; cursor: pointer; min-height: 56px; }
+      nav { max-height: calc(100vh - 130px); overflow-y: auto; padding: 0 12px 12px; scrollbar-width: thin; }
+      ul { margin: 0; padding: 0; list-style: none; }
+      nav a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 8px; border-radius: 8px; font-size: 0.9rem; line-height: 1.6; text-decoration: none; overflow-wrap: anywhere; }
+      nav a span { min-width: 0; }
+      .navigation-image { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+      nav a:hover { background: var(--nav-hover); }
+      nav a:focus-visible { outline-offset: -2px; }
+      main { min-width: 0; scroll-margin-block-start: 24px; }
+      .results-count { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+      .recipe-list { display: grid; gap: 20px; }
+      .recipe-card {
+        display: block; padding: 28px; border: 1px solid var(--border); border-radius: 18px;
+        background: var(--surface); color: inherit; text-decoration: none;
+        box-shadow: 0 12px 40px #44341d08; overflow-wrap: anywhere;
+      }
+      .recipe-card:hover { border-color: var(--hover-border); background: var(--hover); }
+      .recipe-card.has-image { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); align-items: center; gap: 24px; }
+      .recipe-photo { min-width: 0; margin: 0; }
+      .recipe-image { display: block; width: 100%; height: auto; max-height: 320px; object-fit: contain; border-radius: 12px; background: var(--page); }
+      .recipe-photo figcaption { margin-top: 8px; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
+      .recipe-summary { min-width: 0; }
+      .recipe-card h3 { margin: 0 0 8px; color: var(--green); font-size: 1.5rem; line-height: 1.5; }
+      .recipe-card p { margin: 0; color: var(--muted); }
+      .recipe-card .details { margin-top: 16px; font-size: 0.9rem; }
+      .recipe-card .cta { display: inline-block; margin-top: 20px; color: var(--green); font-weight: bold; }
+      .empty-state { padding: 28px; border: 1px dashed var(--control-border); border-radius: 18px; background: var(--surface); color: var(--muted); }
+      footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.85rem; }
+      @media (max-width: 899px) {
+        .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+        .sidebar { position: static; }
+        nav { max-height: 280px; }
+      }
+      @media (max-width: 600px) {
+        body { padding: 28px 16px; }
+        .recipe-card { padding: 22px; }
+        .recipe-card.has-image { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+        input { padding-inline: 12px; }
+        button { padding-inline: 12px; }
+      }
+      @media print {
+        body { max-width: none; padding: 0; font-size: 11pt; }
+        .skip-link, .theme-toggle, .search-panel, .sidebar, .no-script, .results-count, .empty-state, .cta { display: none !important; }
+        .layout, .recipe-list { display: block; }
+        .recipe-list > li[hidden] { display: block !important; }
+        .recipe-card { margin-bottom: 12px; padding: 12px; box-shadow: none; break-inside: avoid; }
+        .recipe-card.has-image { display: block; }
+        .recipe-photo { display: none; }
+        footer { margin-top: 20px; }
+      }
+    </style>
   </head>
   <body>
     <a class="skip-link" href="#recipes">

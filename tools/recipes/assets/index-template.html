@@ -6,10 +6,7 @@
     <meta name="description" content="{{DESCRIPTION}}">
     <title>{{TITLE}}</title>
     <style>
-      * { box-sizing: border-box; }
-      [hidden] { display: none !important; }
       body { max-width: 1160px; margin-inline: auto; padding: 48px 24px; }
-      a { color: var(--green); text-underline-offset: 3px; }
       a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
         outline: 2px solid var(--focus); outline-offset: 4px;
       }
@@ -73,7 +70,6 @@
         button { padding-inline: 12px; }
       }
       @media print {
-        :root { color-scheme: light !important; background: #fff; color: #000; }
         body { max-width: none; padding: 0; font-size: 11pt; }
         .skip-link, .theme-toggle, .search-panel, .sidebar, .no-script, .results-count, .empty-state, .cta { display: none !important; }
         .layout, .recipe-list { display: block; }
