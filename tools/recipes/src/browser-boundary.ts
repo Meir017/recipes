@@ -56,13 +56,13 @@ export function validateBrowserBoundary(
     )
   )
     fail("unsupported executable script type");
-  if (executable.length > (kind === "recipe" ? 5 : 4))
+  if (executable.length > (kind === "recipe" ? 4 : 3))
     fail("executable script count exceeds the browser budget");
   const bytes = executable.reduce(
     (total, script) => total + Buffer.byteLength(script.text, "utf8"),
     0,
   );
-  if (bytes > (kind === "recipe" ? 4785 : 5947))
+  if (bytes > (kind === "recipe" ? 4153 : 5315))
     fail("executable script bytes exceed the browser budget");
   if (
     executable.some(

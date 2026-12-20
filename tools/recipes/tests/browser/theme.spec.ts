@@ -113,7 +113,7 @@ test("every page restores the saved theme before its body is parsed", async ({
   page,
 }) => {
   await context.addInitScript(() => {
-    localStorage.setItem("recipes:theme", "dark");
+    localStorage.setItem("theme", "dark");
     const observer = new MutationObserver(() => {
       if (document.body) {
         Reflect.set(
@@ -183,20 +183,17 @@ test("blocked storage reports the limitation without breaking the toggle or othe
     "true",
   );
   await expect(page.locator("#copy-ingredients")).toBeVisible();
-  expect(warnings.some((message) => message.includes("Could not read"))).toBe(
-    true,
-  );
   expect(warnings.some((message) => message.includes("Could not save"))).toBe(
     true,
   );
   expect(errors).toEqual([]);
 });
 
-test("invalid saved values use the system preference and cached history restores the latest saved choice", async ({
+test("cached history restores the latest saved choice", async ({
   context,
   page,
 }) => {
-  await context.addInitScript(() => localStorage.setItem("theme", "invalid"));
+  await context.addInitScript(() => localStorage.setItem("theme", "system"));
   await page.goto(url("index"));
   await expect(page.locator("#theme-toggle")).toHaveAttribute(
     "aria-pressed",
@@ -212,22 +209,6 @@ test("invalid saved values use the system preference and cached history restores
   await expect(page.locator("#theme-toggle")).toHaveAttribute(
     "aria-pressed",
     "true",
-  );
-});
-
-test("Astro UI preferences take precedence over legacy choices", async ({
-  context,
-  page,
-}) => {
-  await context.addInitScript(() => {
-    localStorage.setItem("recipes:theme", "dark");
-    localStorage.setItem("theme", "light");
-  });
-  await page.goto(url("index"));
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator("#theme-toggle")).toHaveAttribute(
-    "aria-pressed",
-    "false",
   );
 });
 

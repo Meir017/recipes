@@ -40,9 +40,8 @@ package is MIT-licensed; generated pages retain the notice. Import the component
 directly from `bws-astro-ui/components/ThemeScript.astro`, avoiding unrelated UI
 components and styles. No Tailwind build or library stylesheet is needed.
 The library still emits inline JavaScript: static HTML cannot remember browser
-preferences without it. `ThemePreference.astro` migrates valid `recipes:theme`
-choices to the library's `theme` localStorage key before restoration and rejects
-invalid values. New choices use only the library key. Without a saved choice,
+preferences without it. Theme choices use only the library's `theme` localStorage
+key, without migration of obsolete keys. Without a saved choice,
 system changes remain live through CSS. `ThemeToggle.astro` uses library helpers
 and keeps only accessible-state synchronization, storage diagnostics and
 browser-history restoration. Blocked storage logs a warning and leaves the toggle functional;
@@ -146,13 +145,13 @@ relaxing the checks:
 
 | Page    | Inline executable scripts | Script bytes (UTF-8, uncompressed) | Inline event handlers |
 | ------- | ------------------------- | ---------------------------------- | --------------------- |
-| Recipe  | At most 5                 | At most 4,785                      | None                  |
-| Catalog | At most 4                 | At most 5,947                      | None                  |
+| Recipe  | At most 4                 | At most 4,153                      | None                  |
+| Catalog | At most 3                 | At most 5,315                      | None                  |
 
 Recipe scripts cover shared theme persistence, ingredient copying and printing;
 the catalog uses theme persistence and search/navigation.
-These measured ceilings include the upstream head script, legacy preference
-migration and the library-backed toggle module; the remaining recipe controls
+These measured ceilings include the upstream head script and the library-backed
+toggle module; the remaining recipe controls
 are unchanged. Catalog search uses the processed metadata-driven module.
 Each page also has one non-executable `application/json` data block, excluded
 from the byte budget. External script assets, hydrated islands and

@@ -28,9 +28,9 @@ const regressions: [string, string][] = [
     "must not read recipe-data",
   ],
   ["<script>JSON.parse('{}')</script>", "must not read recipe-data"],
-  ["<script></script>".repeat(6), "script count"],
-  [`<script>${"x".repeat(4786)}</script>`, "script bytes"],
-  [`<script>${"א".repeat(2393)}</script>`, "script bytes"],
+  ["<script></script>".repeat(5), "script count"],
+  [`<script>${"x".repeat(4154)}</script>`, "script bytes"],
+  [`<script>${"א".repeat(2077)}</script>`, "script bytes"],
 ];
 for (const [markup, error] of regressions) {
   test(`rejects a generated runtime regression: ${error}`, () => {
@@ -55,7 +55,7 @@ test("counts all executable scripts together and keeps catalog limits separate",
   expect(() =>
     validateBrowserBoundary(
       page(
-        `<script>${"x".repeat(2000)}</script><script type="module">${"x".repeat(2785)}</script>${"<script></script>".repeat(3)}`,
+        `<script>${"x".repeat(2000)}</script><script type="module">${"x".repeat(2153)}</script>${"<script></script>".repeat(2)}`,
       ),
       "recipe",
       "fixture",
@@ -64,7 +64,7 @@ test("counts all executable scripts together and keeps catalog limits separate",
   expect(() =>
     validateBrowserBoundary(
       page(
-        `<script>${"x".repeat(2000)}</script><script>${"x".repeat(2786)}</script>`,
+        `<script>${"x".repeat(2000)}</script><script>${"x".repeat(2154)}</script>`,
       ),
       "recipe",
       "fixture",
@@ -90,14 +90,14 @@ test("counts all executable scripts together and keeps catalog limits separate",
     ).toThrow("index scripts must not read index-data or parse JSON");
   expect(() =>
     validateBrowserBoundary(
-      page("<script></script>".repeat(5), "index"),
+      page("<script></script>".repeat(4), "index"),
       "index",
       "catalog",
     ),
   ).toThrow("script count");
   expect(() =>
     validateBrowserBoundary(
-      page(`<script>${"x".repeat(5948)}</script>`, "index"),
+      page(`<script>${"x".repeat(5316)}</script>`, "index"),
       "index",
       "catalog",
     ),

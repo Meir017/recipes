@@ -39,6 +39,10 @@ extract the recipe into a clean page, not a copy of the publisher's website.
 - For remote video recipes, use `create-recipe-from-video` to extract verified
   content, then hand it to `create-recipe` for HTML generation and validation.
 - Do not modify existing recipes unless requested.
+- Preserve the current UI and functionality when cleaning up. Do not add
+  compatibility shims or migrations for retired internal formats or storage
+  keys unless explicitly requested. Keep user-visible accessibility and offline
+  fallbacks.
 
 ## Repository tools
 
@@ -90,8 +94,8 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   there too; templates own only page-specific styles.
   Use BWS Astro UI's `ThemeScript` in the head with `defaultTheme="system"` and
   its `bws-astro-ui/theme` helpers, not a custom theme engine. The library uses
-  localStorage key `theme`; `ThemePreference.astro` migrates valid legacy
-  `recipes:theme` choices before restoration. Keep only accessibility, storage
+  localStorage key `theme`; do not migrate obsolete preference keys.
+  Keep only accessibility, storage
   diagnostics and history glue in `ThemeToggle.astro`. Inline the library code
   for offline use and retain its MIT notice in generated pages. Always print
   light; blocked storage must not break reading or theme controls.

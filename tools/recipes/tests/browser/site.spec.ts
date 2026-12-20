@@ -125,7 +125,7 @@ for (const source of pages) {
       (script) => script.type !== "application/json",
     );
     expect(executable.length).toBeLessThanOrEqual(
-      source.kind === "index" ? 4 : 5,
+      source.kind === "index" ? 3 : 4,
     );
     expect(
       executable.every((script) =>
@@ -134,7 +134,7 @@ for (const source of pages) {
     ).toBe(true);
     expect(
       executable.reduce((bytes, script) => bytes + script.bytes, 0),
-    ).toBeLessThanOrEqual(source.kind === "index" ? 5947 : 4785);
+    ).toBeLessThanOrEqual(source.kind === "index" ? 5315 : 4153);
     expect(runtime.handlers).toEqual([]);
     expect(executable.every((script) => !script.readsAuthoringData)).toBe(true);
     expect(runtime.javascriptLinks).toEqual([]);

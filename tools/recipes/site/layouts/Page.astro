@@ -2,7 +2,6 @@
 import { serializeRecipe } from "../../src/render.ts";
 import SiteHeader from "../components/SiteHeader.astro";
 import ThemeScript from "bws-astro-ui/components/ThemeScript.astro";
-import ThemePreference from "../components/ThemePreference.astro";
 import themeStyles from "../styles/theme.css?raw";
 interface Props {
   locale: string;
@@ -57,7 +56,6 @@ const {
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
     -->
-    <ThemePreference />
     <ThemeScript defaultTheme="system" />
     <style is:inline set:html={`${themeStyles}\n${css}`}></style>
   </head>

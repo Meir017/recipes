@@ -27,27 +27,6 @@
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
     -->
-    <!-- Migrate existing preferences before Astro UI restores the theme. -->
-<script>(function(){const key = "theme";
-
-  try {
-    const saved = localStorage.getItem(key);
-    if (saved !== null && !["light", "dark", "system"].includes(saved)) {
-      console.warn("Ignoring an unrecognized saved recipe theme.");
-      localStorage.removeItem(key);
-    }
-    if (localStorage.getItem(key) === null) {
-      const legacy = localStorage.getItem("recipes:theme");
-      if (legacy === "light" || legacy === "dark")
-        localStorage.setItem(key, legacy);
-    }
-  } catch (error) {
-    console.warn(
-      "Could not read or migrate the saved recipe theme; using the system preference.",
-      error,
-    );
-  }
-})();</script>
 
 <script>(function(){const defaultTheme = "system";
 
