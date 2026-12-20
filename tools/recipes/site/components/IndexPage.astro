@@ -4,10 +4,6 @@ import RecipeCard from "./RecipeCard.astro";
 import { parseIndex } from "../../src/index.ts";
 import { text, string } from "../../src/data.ts";
 import { richText } from "../../src/render.ts";
-import {
-  indexInteractions,
-  filterIndex,
-} from "../../src/index-interactions.ts";
 import { readTemplate, templateStyles } from "../../src/view.ts";
 interface Props {
   data: unknown;
@@ -27,7 +23,6 @@ const ui = (key: string) => string(config.ui[key], `ui.${key}`);
 const count = ui("resultsCount")
   .replaceAll("{count}", String(data.recipes.length))
   .replaceAll("{total}", String(data.recipes.length));
-const interactions = `(${indexInteractions.toString()})(JSON.parse(document.getElementById("index-data").textContent), ${filterIndex.toString()});`;
 ---
 
 <Page
@@ -38,7 +33,6 @@ const interactions = `(${indexInteractions.toString()})(JSON.parse(document.getE
   css={templateStyles(template ?? readTemplate("index"))}
   dataId="index-data"
   data={data}
-  interactions={interactions}
   themeLabel={ui("darkMode")}
 >
   <a slot="skip-link" class="skip-link" href="#recipes">
@@ -105,6 +99,7 @@ const interactions = `(${indexInteractions.toString()})(JSON.parse(document.getE
         role="status"
         aria-live="polite"
         aria-atomic="true"
+        data-results-label={ui("resultsCount")}
       >
         {count}
       </p>
@@ -126,4 +121,9 @@ const interactions = `(${indexInteractions.toString()})(JSON.parse(document.getE
   <footer>
     <a href={data.repositoryUrl}>{ui("project")}</a>
   </footer>
+  <script>
+    import { indexInteractions } from "../../src/index-interactions.ts";
+
+    indexInteractions();
+  </script>
 </Page>

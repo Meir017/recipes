@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { loadPages, repositoryRoot } from "../../src/site-data.ts";
+import { filterIndex } from "../../src/index-interactions.ts";
 
 const pages = await loadPages();
 const url = (slug: string) =>
@@ -88,7 +89,7 @@ for (const source of pages) {
             id: script.id,
             bytes: new TextEncoder().encode(script.textContent ?? "")
               .byteLength,
-            readsRecipeData: /recipe-data|JSON\.parse/.test(
+            readsAuthoringData: /(?:recipe|index)-data|JSON\.parse/.test(
               script.textContent ?? "",
             ),
           })),
@@ -133,10 +134,9 @@ for (const source of pages) {
     ).toBe(true);
     expect(
       executable.reduce((bytes, script) => bytes + script.bytes, 0),
-    ).toBeLessThanOrEqual(source.kind === "index" ? 6027 : 4785);
+    ).toBeLessThanOrEqual(source.kind === "index" ? 5947 : 4785);
     expect(runtime.handlers).toEqual([]);
-    if (source.kind === "recipe")
-      expect(executable.every((script) => !script.readsRecipeData)).toBe(true);
+    expect(executable.every((script) => !script.readsAuthoringData)).toBe(true);
     expect(runtime.javascriptLinks).toEqual([]);
     const json = await page
       .locator(
@@ -358,6 +358,66 @@ test("index search, theme keyboard toggle, system changes and light printing", a
       .evaluate((node) => getComputedStyle(node).backgroundColor),
   ).toBe("rgb(255, 255, 255)");
   await expect(toggle).toBeHidden();
+});
+
+test("catalog search uses localized metadata without parsing the authoring JSON", async ({
+  context,
+  page,
+}) => {
+  const catalog = pages.find((source) => source.kind === "index");
+  if (!catalog || catalog.kind !== "index")
+    throw new Error("Missing catalog fixture");
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await context.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      const data = document.getElementById("index-data");
+      if (data) {
+        data.remove();
+        observer.disconnect();
+      }
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto(url("index"));
+  await expect(page.locator("#index-data")).toHaveCount(0);
+  await expect(
+    page.locator("#recipe-list > [data-search-keywords]"),
+  ).toHaveCount(catalog.data.recipes.length);
+  await expect(
+    page.locator("#recipe-navigation [data-search-keywords]"),
+  ).toHaveCount(0);
+  for (const query of [
+    "ריקוטה",
+    " פִּטְרִיּוֹת ",
+    "פטריות ריקוטה",
+    "GLUTEN FREE",
+    "no-such-recipe",
+    "  ",
+  ]) {
+    await page.locator("#recipe-search").fill(query);
+    const expected = filterIndex(catalog.data.recipes, catalog.locale, query);
+    for (const list of ["recipe-list", "recipe-navigation"])
+      expect(
+        await page
+          .locator(`#${list} > li:not([hidden])`)
+          .evaluateAll((rows) =>
+            rows.map((row) => row.getAttribute("data-recipe")),
+          ),
+      ).toEqual(expected);
+    await expect(page.locator("#results-count")).toHaveText(
+      (catalog.data.locales[catalog.locale]?.ui.resultsCount ?? "")
+        .replaceAll("{count}", String(expected.length))
+        .replaceAll("{total}", String(catalog.data.recipes.length)),
+    );
+  }
+  await page.locator("#recipe-search").fill("no-such-recipe");
+  await page.locator("#recipe-search").press("Escape");
+  await expect(page.locator("#recipe-search")).toHaveValue("");
+  await expect(page.locator("#recipe-list > li:not([hidden])")).toHaveCount(
+    catalog.data.recipes.length,
+  );
+  expect(errors).toEqual([]);
 });
 
 test("print action invokes the browser print command", async ({ page }) => {

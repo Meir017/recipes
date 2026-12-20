@@ -31,6 +31,9 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   `npm run build -- --check` detects stale output without writing.
   Astro generates both cards and quick-navigation links; keep search
   entirely client-side and all links usable without scripts.
+  Use `IndexPage.astro`'s processed script, rendered card text and localized
+  `data-search-keywords`; do not duplicate visible search text, serialize
+  functions or parse `index-data` in the browser.
 - The `.github\skills\create-recipe\SKILL.md` skill describes the URL-to-page
   workflow and reuses these guidelines and the template.
 - For remote video recipes, use `create-recipe-from-video` to extract verified

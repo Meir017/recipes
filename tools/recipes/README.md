@@ -23,8 +23,9 @@ styles and validated data. `CopyIngredients.astro` and `PrintButton.astro` own
 their markup and standard Astro-processed TypeScript scripts. Astro inlines
 these small modules, preserving offline/file-URL use without imported assets.
 Module execution waits for the document to be parsed before showing controls.
-Copy feedback is supplied through escaped data attributes; recipe actions do
-not parse the embedded JSON or serialize functions with `toString()`.
+Copy feedback and catalog search metadata are supplied through escaped data
+attributes. Browser controls do not parse the embedded authoring JSON or
+serialize functions with `toString()`.
 There are no hydrated islands, client router or external stylesheet/script assets.
 The recipe template supplies starter JSON and base CSS; `assets\index-template.html`
 supplies index CSS. Edit components for layout changes, not generated root markup.
@@ -81,6 +82,12 @@ The renderer generates both cards and sidebar links as static HTML. The browser
 filters both lists locally across titles, descriptions, details, keywords and
 file slugs; all search terms must match. Search ignores case, diacritics and
 apostrophe variants. No fetching, storage, server or deployment build is used.
+`IndexPage.astro` runs a normal Astro-processed inline module. Search text is
+read from the existing title, description and details markup, with only hidden
+ingredient keywords in `data-search-keywords` once per card. The localized count
+pattern uses `data-results-label`; navigation rows share matched recipe IDs.
+Search never duplicates visible text or parses the image-bearing `index-data`
+authoring block.
 The sidebar is sticky on desktop and a native expandable panel on mobile.
 Without JavaScript, the search controls stay hidden and all recipe links work.
 Printing includes the full collection even when a search is active.
@@ -140,13 +147,13 @@ relaxing the checks:
 | Page    | Inline executable scripts | Script bytes (UTF-8, uncompressed) | Inline event handlers |
 | ------- | ------------------------- | ---------------------------------- | --------------------- |
 | Recipe  | At most 5                 | At most 4,785                      | None                  |
-| Catalog | At most 4                 | At most 6,027                      | None                  |
+| Catalog | At most 4                 | At most 5,947                      | None                  |
 
 Recipe scripts cover shared theme persistence, ingredient copying and printing;
 the catalog uses theme persistence and search/navigation.
 These measured ceilings include the upstream head script, legacy preference
 migration and the library-backed toggle module; the remaining recipe controls
-and catalog search are unchanged.
+are unchanged. Catalog search uses the processed metadata-driven module.
 Each page also has one non-executable `application/json` data block, excluded
 from the byte budget. External script assets, hydrated islands and
 `javascript:` links are not allowed.

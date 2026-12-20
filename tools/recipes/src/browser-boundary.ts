@@ -62,11 +62,13 @@ export function validateBrowserBoundary(
     (total, script) => total + Buffer.byteLength(script.text, "utf8"),
     0,
   );
-  if (bytes > (kind === "recipe" ? 4785 : 6027))
+  if (bytes > (kind === "recipe" ? 4785 : 5947))
     fail("executable script bytes exceed the browser budget");
   if (
-    kind === "recipe" &&
-    executable.some((script) => /recipe-data|JSON\.parse/.test(script.text))
+    executable.some(
+      (script) =>
+        script.text.includes(`${kind}-data`) || /JSON\.parse/.test(script.text),
+    )
   )
-    fail("recipe scripts must not read recipe-data or parse JSON");
+    fail(`${kind} scripts must not read ${kind}-data or parse JSON`);
 }

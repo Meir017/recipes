@@ -72,11 +72,22 @@ test("counts all executable scripts together and keeps catalog limits separate",
   ).toThrow("script bytes");
   expect(() =>
     validateBrowserBoundary(
-      page(`<script>JSON.parse('{}');${"x".repeat(4000)}</script>`, "index"),
+      page(`<script>${"x".repeat(4000)}</script>`, "index"),
       "index",
       "catalog",
     ),
   ).not.toThrow();
+  for (const text of [
+    "JSON.parse('{}')",
+    "document.getElementById('index-data')",
+  ])
+    expect(() =>
+      validateBrowserBoundary(
+        page(`<script>${text}</script>`, "index"),
+        "index",
+        "catalog",
+      ),
+    ).toThrow("index scripts must not read index-data or parse JSON");
   expect(() =>
     validateBrowserBoundary(
       page("<script></script>".repeat(5), "index"),
@@ -86,7 +97,7 @@ test("counts all executable scripts together and keeps catalog limits separate",
   ).toThrow("script count");
   expect(() =>
     validateBrowserBoundary(
-      page(`<script>${"x".repeat(6028)}</script>`, "index"),
+      page(`<script>${"x".repeat(5948)}</script>`, "index"),
       "index",
       "catalog",
     ),

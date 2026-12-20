@@ -1,22 +1,35 @@
 import type { IndexData } from "./index.ts";
 
+function normalize(value: string) {
+  return value
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/['"‘’׳״]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+function filterSearch(
+  entries: { id: string; content: string }[],
+  query: string,
+): string[] {
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  return entries
+    .filter((entry) => {
+      const content = normalize(entry.content);
+      return terms.every((term) => content.includes(term));
+    })
+    .map((entry) => entry.id);
+}
+
 export function filterIndex(
   recipes: IndexData["recipes"],
   locale: string,
   query: string,
 ): string[] {
-  function normalize(value: string) {
-    return value
-      .normalize("NFKD")
-      .replace(/\p{M}/gu, "")
-      .toLowerCase()
-      .replace(/['"‘’׳״]/g, "")
-      .replace(/[^\p{L}\p{N}]+/gu, " ")
-      .trim();
-  }
-  const terms = normalize(query).split(/\s+/).filter(Boolean);
-  return recipes
-    .filter((recipe) => {
+  return filterSearch(
+    recipes.map((recipe) => {
       const fields = [
         recipe.title,
         recipe.description,
@@ -28,18 +41,13 @@ export function filterIndex(
           throw new Error(`Missing index translation: ${locale}`);
         return localized;
       });
-      const content = normalize([recipe.id, ...fields].join(" "));
-      return terms.every((term) => content.includes(term));
-    })
-    .map((recipe) => recipe.id);
+      return { id: recipe.id, content: [recipe.id, ...fields].join(" ") };
+    }),
+    query,
+  );
 }
 
-export function indexInteractions(data: IndexData, filter: typeof filterIndex) {
-  const locale = document.documentElement.lang;
-  const config = Object.hasOwn(data.locales, locale)
-    ? data.locales[locale]
-    : undefined;
-  if (!config) throw new Error(`Unknown rendered locale: ${locale}`);
+export function indexInteractions() {
   const input = document.getElementById("recipe-search");
   const clear = document.getElementById("clear-search");
   const count = document.getElementById("results-count");
@@ -48,54 +56,60 @@ export function indexInteractions(data: IndexData, filter: typeof filterIndex) {
   if (
     !(input instanceof HTMLInputElement) ||
     !(clear instanceof HTMLButtonElement) ||
-    !count ||
+    !(count instanceof HTMLElement) ||
     !empty ||
     !(navigation instanceof HTMLDetailsElement)
   )
     throw new Error("Missing generated index controls");
-  const search = input;
-  const clearButton = clear;
-  const resultsCount = count;
-  const emptyState = empty;
-  const disclosure = navigation;
-  const countLabel = config.ui.resultsCount;
+  const countLabel = count.dataset.resultsLabel;
   if (!countLabel) throw new Error("Missing index results-count label");
-  const label = countLabel;
+  const panel = input.closest<HTMLElement>(".search-panel");
+  if (!panel) throw new Error("Missing generated index search panel");
   const rows = Array.from(
     document.querySelectorAll<HTMLElement>("[data-recipe]"),
   );
-  function update() {
-    const matches = new Set(filter(data.recipes, locale, search.value));
+  const entries = Array.from(
+    document.querySelectorAll<HTMLElement>("#recipe-list > [data-recipe]"),
+    (row) => {
+      const id = row.dataset.recipe;
+      const keywords = row.dataset.searchKeywords;
+      const fields = Array.from(
+        row.querySelectorAll(".recipe-summary h3, .recipe-summary p"),
+        (field) => field.textContent,
+      );
+      if (!id || keywords === undefined || fields.length !== 3)
+        throw new Error("Missing generated index search text");
+      return { id, content: [id, ...fields, keywords].join(" ") };
+    },
+  );
+  const update = () => {
+    const matches = new Set(filterSearch(entries, input.value));
     for (const row of rows) row.hidden = !matches.has(row.dataset.recipe ?? "");
-    resultsCount.textContent = label
+    count.textContent = countLabel
       .replaceAll("{count}", String(matches.size))
-      .replaceAll("{total}", String(data.recipes.length));
-    emptyState.hidden = matches.size !== 0;
-    clearButton.disabled = search.value.length === 0;
-  }
-  function reset() {
-    search.value = "";
+      .replaceAll("{total}", String(entries.length));
+    empty.hidden = matches.size !== 0;
+    clear.disabled = input.value.length === 0;
+  };
+  const reset = () => {
+    input.value = "";
     update();
-    search.focus();
-  }
-  search.addEventListener("input", update);
-  search.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !event.isComposing && search.value) {
+    input.focus();
+  };
+  input.addEventListener("input", update);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.isComposing && input.value) {
       event.preventDefault();
       reset();
     }
   });
-  clearButton.addEventListener("click", reset);
+  clear.addEventListener("click", reset);
   const desktop = matchMedia("(min-width: 900px)");
-  function setNavigation() {
-    disclosure.open = desktop.matches;
-  }
+  const setNavigation = () => {
+    navigation.open = desktop.matches;
+  };
   desktop.addEventListener("change", setNavigation);
   setNavigation();
   update();
-  document
-    .querySelectorAll<HTMLElement>("[data-interactive]")
-    .forEach((element) => {
-      element.hidden = false;
-    });
+  panel.hidden = false;
 }

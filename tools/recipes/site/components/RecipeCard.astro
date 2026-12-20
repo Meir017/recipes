@@ -14,7 +14,10 @@ const t = (value: Record<string, string>) => richText(text(value, locale), dir);
 const photo = recipe.image;
 ---
 
-<li data-recipe={recipe.id}>
+<li
+  data-recipe={recipe.id}
+  data-search-keywords={navigation ? undefined : text(recipe.keywords, locale)}
+>
   <a
     class={navigation ? undefined : `recipe-card${photo ? " has-image" : ""}`}
     href={`${recipe.id}.html`}
