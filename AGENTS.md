@@ -21,6 +21,8 @@ extract the recipe into a clean page, not a copy of the publisher's website.
   generated markup. Astro components in `tools\recipes\site` own the markup;
   the bundled templates supply recipe starter data and shared styles. Finished
   pages must remain readable/printable without JavaScript, Node.js or Bun.
+  Root pages' embedded JSON is the authoring source; do not maintain unused JSON
+  mirrors.
 - Replace all `{{PLACEHOLDERS}}` and remove template notes and unused sections.
   The template itself intentionally keeps its placeholders.
 - Add each new recipe to `index.html` and the recipe table in `README.md`.
