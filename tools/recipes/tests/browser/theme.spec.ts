@@ -68,9 +68,9 @@ for (const theme of ["dark", "light"] as const) {
     await page.goto(url("index"));
     await page.locator("#theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    expect(
-      await page.evaluate(() => localStorage.getItem("recipes:theme")),
-    ).toBe(theme);
+    expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
+      theme,
+    );
     await page
       .locator('.recipe-card[href="homemade-veal-shawarma.html"]')
       .click();
@@ -102,9 +102,9 @@ for (const theme of ["dark", "light"] as const) {
       "background-color",
       "rgb(255, 255, 255)",
     );
-    expect(
-      await page.evaluate(() => localStorage.getItem("recipes:theme")),
-    ).toBe(changed);
+    expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
+      changed,
+    );
   });
 }
 
@@ -156,9 +156,7 @@ test("system changes are followed without saving an implicit preference", async 
     "aria-pressed",
     "false",
   );
-  expect(
-    await page.evaluate(() => localStorage.getItem("recipes:theme")),
-  ).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBeNull();
 });
 
 test("blocked storage reports the limitation without breaking the toggle or other controls", async ({
@@ -198,22 +196,57 @@ test("invalid saved values use the system preference and cached history restores
   context,
   page,
 }) => {
-  await context.addInitScript(() =>
-    localStorage.setItem("recipes:theme", "invalid"),
-  );
+  await context.addInitScript(() => localStorage.setItem("theme", "invalid"));
   await page.goto(url("index"));
   await expect(page.locator("#theme-toggle")).toHaveAttribute(
     "aria-pressed",
     "false",
   );
   await page.evaluate(() => {
-    localStorage.setItem("recipes:theme", "dark");
+    localStorage.setItem("theme", "dark");
     window.dispatchEvent(
       new PageTransitionEvent("pageshow", { persisted: true }),
     );
   });
+
   await expect(page.locator("#theme-toggle")).toHaveAttribute(
     "aria-pressed",
     "true",
+  );
+});
+
+test("Astro UI preferences take precedence over legacy choices", async ({
+  context,
+  page,
+}) => {
+  await context.addInitScript(() => {
+    localStorage.setItem("recipes:theme", "dark");
+    localStorage.setItem("theme", "light");
+  });
+  await page.goto(url("index"));
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("#theme-toggle")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+});
+
+test("a saved system preference follows device changes and toggles from the resolved theme", async ({
+  context,
+  page,
+}) => {
+  await context.addInitScript(() => localStorage.setItem("theme", "system"));
+  await page.goto(url("index"));
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "system");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("#theme-toggle")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".sun-icon")).toBeVisible();
+  await page.locator("#theme-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
+    "light",
   );
 });

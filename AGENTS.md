@@ -82,11 +82,14 @@ extract the recipe into a clean page, not a copy of the publisher's website.
 - Every page uses the shared `Page.astro` layout and `SiteHeader.astro`.
   Recipe headers include a localized `backToCatalog` link to `index.html`;
   every page has the shared `darkMode` toggle. Keep both labels in locale UI JSON.
-- Keep shared light/dark tokens in `tools\recipes\site\styles\theme.css` and the
-  inline theme script in `tools\recipes\site\components\ThemeScript.astro`.
-  Restore explicit choices from `recipes:theme` localStorage in the head before
-  paint, persist changes across navigation, otherwise follow the system, and
-  always print light. Blocked storage must not break reading or theme controls.
+- Keep shared light/dark tokens in `tools\recipes\site\styles\theme.css`.
+  Use BWS Astro UI's `ThemeScript` in the head with `defaultTheme="system"` and
+  its `bws-astro-ui/theme` helpers, not a custom theme engine. The library uses
+  localStorage key `theme`; `ThemePreference.astro` migrates valid legacy
+  `recipes:theme` choices before restoration. Keep only accessibility, storage
+  diagnostics and history glue in `ThemeToggle.astro`. Inline the library code
+  for offline use and retain its MIT notice in generated pages. Always print
+  light; blocked storage must not break reading or theme controls.
 
 - Use the template's warm off-white background, cream card, muted olive accents,
   terracotta step numbers, generous spacing, and rounded corners.

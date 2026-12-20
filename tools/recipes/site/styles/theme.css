@@ -105,10 +105,10 @@
 .theme-toggle .sun-icon {
   display: none;
 }
-:root[data-theme="dark"] .theme-toggle .moon-icon {
+.theme-toggle[aria-pressed="true"] .moon-icon {
   display: none;
 }
-:root[data-theme="dark"] .theme-toggle .sun-icon {
+.theme-toggle[aria-pressed="true"] .sun-icon {
   display: block;
 }
 .site-header :focus-visible {

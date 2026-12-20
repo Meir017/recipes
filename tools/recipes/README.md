@@ -32,12 +32,19 @@ Keep the canonical recipe template and its `docs` copy identical when changing C
 `Page.astro` also composes `SiteHeader.astro`: recipes get a localized catalog
 link to `index.html`, and every page gets the same theme toggle. Shared palette
 and header styles live in `site\styles\theme.css`, imported as raw text and
-embedded in the HTML. `ThemeScript.astro` uses Astro's
-[documented inline-script theme pattern](https://docs.astro.build/en/tutorial/6-islands/2/),
-running in the head before styles/body to prevent a wrong-theme flash.
-Only explicit choices are saved under `recipes:theme` in localStorage; without
-a saved choice, system changes remain live. Browser-history restores re-read
-the choice. Blocked storage logs a warning and leaves the toggle functional;
+embedded in the HTML. [BWS Astro UI's theme API](https://astro-ui.banachwebsolutions.com/guides/themes/)
+provides the head `ThemeScript` (`defaultTheme="system"`) and the
+`setTheme`, `toggleTheme` and resolved-theme helpers. Its pinned authoring-only
+package is MIT-licensed; generated pages retain the notice. Import the component
+directly from `bws-astro-ui/components/ThemeScript.astro`, avoiding unrelated UI
+components and styles. No Tailwind build or library stylesheet is needed.
+The library still emits inline JavaScript: static HTML cannot remember browser
+preferences without it. `ThemePreference.astro` migrates valid `recipes:theme`
+choices to the library's `theme` localStorage key before restoration and rejects
+invalid values. New choices use only the library key. Without a saved choice,
+system changes remain live through CSS. `ThemeToggle.astro` uses library helpers
+and keeps only accessible-state synchronization, storage diagnostics and
+browser-history restoration. Blocked storage logs a warning and leaves the toggle functional;
 cross-file persistence for `file:` URLs is browser-dependent. No client router
 or external JavaScript is needed. Recipe locales require `darkMode` and
 `backToCatalog` UI labels; index locales retain their existing `darkMode` label.
@@ -132,11 +139,14 @@ relaxing the checks:
 
 | Page    | Inline executable scripts | Script bytes (UTF-8, uncompressed) | Inline event handlers |
 | ------- | ------------------------- | ---------------------------------- | --------------------- |
-| Recipe  | At most 3                 | At most 3,564                      | None                  |
-| Catalog | At most 2                 | At most 4,806                      | None                  |
+| Recipe  | At most 5                 | At most 4,785                      | None                  |
+| Catalog | At most 4                 | At most 6,027                      | None                  |
 
 Recipe scripts cover shared theme persistence, ingredient copying and printing;
 the catalog uses theme persistence and search/navigation.
+These measured ceilings include the upstream head script, legacy preference
+migration and the library-backed toggle module; the remaining recipe controls
+and catalog search are unchanged.
 Each page also has one non-executable `application/json` data block, excluded
 from the byte budget. External script assets, hydrated islands and
 `javascript:` links are not allowed.

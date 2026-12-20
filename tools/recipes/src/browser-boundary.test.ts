@@ -28,9 +28,9 @@ const regressions: [string, string][] = [
     "must not read recipe-data",
   ],
   ["<script>JSON.parse('{}')</script>", "must not read recipe-data"],
-  ["<script></script>".repeat(4), "script count"],
-  [`<script>${"x".repeat(3565)}</script>`, "script bytes"],
-  [`<script>${"א".repeat(1783)}</script>`, "script bytes"],
+  ["<script></script>".repeat(6), "script count"],
+  [`<script>${"x".repeat(4786)}</script>`, "script bytes"],
+  [`<script>${"א".repeat(2393)}</script>`, "script bytes"],
 ];
 for (const [markup, error] of regressions) {
   test(`rejects a generated runtime regression: ${error}`, () => {
@@ -55,7 +55,7 @@ test("counts all executable scripts together and keeps catalog limits separate",
   expect(() =>
     validateBrowserBoundary(
       page(
-        `<script>${"x".repeat(2000)}</script><script type="module">${"x".repeat(1564)}</script><script></script>`,
+        `<script>${"x".repeat(2000)}</script><script type="module">${"x".repeat(2785)}</script>${"<script></script>".repeat(3)}`,
       ),
       "recipe",
       "fixture",
@@ -64,7 +64,7 @@ test("counts all executable scripts together and keeps catalog limits separate",
   expect(() =>
     validateBrowserBoundary(
       page(
-        `<script>${"x".repeat(2000)}</script><script>${"x".repeat(1565)}</script>`,
+        `<script>${"x".repeat(2000)}</script><script>${"x".repeat(2786)}</script>`,
       ),
       "recipe",
       "fixture",
@@ -79,14 +79,14 @@ test("counts all executable scripts together and keeps catalog limits separate",
   ).not.toThrow();
   expect(() =>
     validateBrowserBoundary(
-      page("<script></script>".repeat(3), "index"),
+      page("<script></script>".repeat(5), "index"),
       "index",
       "catalog",
     ),
   ).toThrow("script count");
   expect(() =>
     validateBrowserBoundary(
-      page(`<script>${"x".repeat(4807)}</script>`, "index"),
+      page(`<script>${"x".repeat(6028)}</script>`, "index"),
       "index",
       "catalog",
     ),

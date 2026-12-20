@@ -309,7 +309,7 @@ describe("static JSON authoring", () => {
     expect(html).toContain(
       'data-copy-failed="Failed &quot; safely &amp; <fallback>"',
     );
-    expect(html.match(/<script\b/g)?.length).toBe(4);
+    expect(html.match(/<script\b/g)?.length).toBe(6);
   });
   test("generates static text, accessible controls and RTL-safe numeric sequences", async () => {
     expect(template).toBe(referenceTemplate);

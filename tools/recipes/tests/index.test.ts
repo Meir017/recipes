@@ -75,10 +75,13 @@ test("index filters titles, descriptions, ingredients and slugs using all query 
     "Missing index translation",
   );
 });
-test("the shared Astro theme script runs in the document head before styles", async () => {
+test("Astro UI restores the theme in the head after legacy migration and before styles", async () => {
   const rendered = await renderIndex(fixture(), template);
   const head = rendered.slice(0, rendered.indexOf("</head>"));
   expect(head).toContain("recipes:theme");
+  expect(head).toContain('const defaultTheme = "system"');
+  expect(head).toContain("localStorage.getItem('theme')");
+  expect(head).not.toContain("DOMContentLoaded");
   expect(head.indexOf("<script")).toBeLessThan(head.indexOf("<style"));
   expect(head).not.toContain('src="');
 });

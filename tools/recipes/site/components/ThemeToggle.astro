@@ -37,3 +37,52 @@ const { label } = Astro.props;
     <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path>
   </svg>
 </button>
+
+<script>
+  import {
+    getResolvedTheme,
+    getTheme,
+    setTheme,
+    toggleTheme,
+    THEME_STORAGE_KEY,
+  } from "bws-astro-ui/theme";
+
+  const button = document.getElementById("theme-toggle");
+  if (!(button instanceof HTMLButtonElement))
+    throw new Error("Missing theme toggle");
+  const root = document.documentElement;
+  const syncButton = () =>
+    button.setAttribute("aria-pressed", String(getResolvedTheme() === "dark"));
+
+  root.addEventListener("theme:change", syncButton);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener(
+    "change",
+    syncButton,
+  );
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      setTheme(saved === "dark" || saved === "light" ? saved : "system", {
+        persist: false,
+      });
+    } catch (error) {
+      console.warn("Could not read the saved recipe theme.", error);
+    }
+    syncButton();
+  });
+  button.addEventListener("click", () => {
+    toggleTheme();
+    try {
+      if (localStorage.getItem(THEME_STORAGE_KEY) !== getTheme())
+        throw new Error("Theme preference was not saved");
+    } catch (error) {
+      console.warn(
+        "Could not save the recipe theme; this choice applies only to the current page.",
+        error,
+      );
+    }
+  });
+  syncButton();
+  button.hidden = false;
+</script>

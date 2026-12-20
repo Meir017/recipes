@@ -5,68 +5,60 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="פנקייקים עם בננות מעוכות, להכנה במחבת. במקור מופיעות גם חלופה ללא ביצה וחלופות לחלב.">
     <title>פנקייק בננה</title>
-    <script>
-  (() => {
-    const key = "recipes:theme";
-    const root = document.documentElement;
-    const preference = matchMedia("(prefers-color-scheme: dark)");
-    let manual = false;
+    <!--
+    BWS Astro UI (https://github.com/jvkb/bws-astro-component-lib), MIT License
+    Copyright (c) 2026 Jakub Banach
 
-    function apply(dark) {
-      root.dataset.theme = dark ? "dark" : "light";
-      document
-        .getElementById("theme-toggle")
-        ?.setAttribute("aria-pressed", String(dark));
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+    -->
+    <!-- Migrate existing preferences before Astro UI restores the theme. -->
+<script>(function(){const key = "theme";
+
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved !== null && !["light", "dark", "system"].includes(saved)) {
+      console.warn("Ignoring an unrecognized saved recipe theme.");
+      localStorage.removeItem(key);
     }
-
-    function restore() {
-      let saved = null;
-      try {
-        saved = window.localStorage.getItem(key);
-      } catch (error) {
-        console.warn(
-          "Could not read the saved recipe theme; using the system preference.",
-          error,
-        );
-      }
-      manual = saved === "dark" || saved === "light";
-      if (saved !== null && !manual)
-        console.warn("Ignoring an unrecognized saved recipe theme.");
-      apply(manual ? saved === "dark" : preference.matches);
+    if (localStorage.getItem(key) === null) {
+      const legacy = localStorage.getItem("recipes:theme");
+      if (legacy === "light" || legacy === "dark")
+        localStorage.setItem(key, legacy);
     }
-
-    restore();
-    document.addEventListener(
-      "DOMContentLoaded",
-      () => {
-        const button = document.getElementById("theme-toggle");
-        if (!(button instanceof HTMLButtonElement))
-          throw new Error("Missing theme toggle");
-        apply(root.dataset.theme === "dark");
-        button.hidden = false;
-        button.addEventListener("click", () => {
-          manual = true;
-          apply(root.dataset.theme !== "dark");
-          try {
-            window.localStorage.setItem(key, root.dataset.theme);
-          } catch (error) {
-            console.warn(
-              "Could not save the recipe theme; this choice applies only to the current page.",
-              error,
-            );
-          }
-        });
-      },
-      { once: true },
+  } catch (error) {
+    console.warn(
+      "Could not read or migrate the saved recipe theme; using the system preference.",
+      error,
     );
-    preference.addEventListener("change", () => {
-      if (!manual) apply(preference.matches);
-    });
-    window.addEventListener("pageshow", (event) => {
-      if (event.persisted) restore();
-    });
-  })();
-</script>
+  }
+})();</script>
+
+<script>(function(){const defaultTheme = "system";
+
+  let theme = defaultTheme;
+  try {
+    theme = localStorage.getItem('theme') || defaultTheme;
+  } catch {
+    // Storage unavailable — keep the default.
+  }
+  document.documentElement.dataset.theme = theme;
+})();</script>
     <style>
 
       * { box-sizing: border-box; }
@@ -532,10 +524,10 @@
 .theme-toggle .sun-icon {
   display: none;
 }
-:root[data-theme="dark"] .theme-toggle .moon-icon {
+.theme-toggle[aria-pressed="true"] .moon-icon {
   display: none;
 }
-:root[data-theme="dark"] .theme-toggle .sun-icon {
+.theme-toggle[aria-pressed="true"] .sun-icon {
   display: block;
 }
 .site-header :focus-visible {
@@ -575,6 +567,60 @@
     <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path>
   </svg>
 </button>
+
+<script type="module">// node_modules/bws-astro-ui/src/theme.ts
+/** localStorage key shared with ThemeScript. */
+var THEME_STORAGE_KEY = "theme";
+var root$1 = () => document.documentElement;
+function getTheme() {
+	const theme = root$1().dataset.theme;
+	return theme === "dark" || theme === "system" ? theme : "light";
+}
+/** The theme actually shown — `system` resolved to light or dark. */
+function getResolvedTheme() {
+	const theme = getTheme();
+	if (theme !== "system") return theme;
+	return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+/** Sets the page theme and remembers it (unless `persist` is false). */
+function setTheme(theme, { persist = true } = {}) {
+	root$1().dataset.theme = theme;
+	if (persist) try {
+		localStorage.setItem(THEME_STORAGE_KEY, theme);
+	} catch {}
+	root$1().dispatchEvent(new CustomEvent("theme:change", { detail: { theme } }));
+}
+/** Switches between light and dark (from `system`, to the opposite of what's shown). */
+function toggleTheme() {
+	setTheme(getResolvedTheme() === "dark" ? "light" : "dark");
+}
+// site/components/ThemeToggle.astro?astro&type=script&index=0&lang.ts
+var button = document.getElementById("theme-toggle");
+if (!(button instanceof HTMLButtonElement)) throw new Error("Missing theme toggle");
+var root = document.documentElement;
+var syncButton = () => button.setAttribute("aria-pressed", String(getResolvedTheme() === "dark"));
+root.addEventListener("theme:change", syncButton);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncButton);
+window.addEventListener("pageshow", (event) => {
+	if (!event.persisted) return;
+	try {
+		const saved = localStorage.getItem(THEME_STORAGE_KEY);
+		setTheme(saved === "dark" || saved === "light" ? saved : "system", { persist: false });
+	} catch (error) {
+		console.warn("Could not read the saved recipe theme.", error);
+	}
+	syncButton();
+});
+button.addEventListener("click", () => {
+	toggleTheme();
+	try {
+		if (localStorage.getItem("theme") !== getTheme()) throw new Error("Theme preference was not saved");
+	} catch (error) {
+		console.warn("Could not save the recipe theme; this choice applies only to the current page.", error);
+	}
+});
+syncButton();
+button.hidden = false;</script>
 </header>
 
   <main>
